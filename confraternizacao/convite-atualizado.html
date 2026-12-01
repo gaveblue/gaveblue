@@ -39,9 +39,29 @@
 .guest-page .save-the-date h2{margin:0 0 14px;font-family:Manrope,"DM Sans",sans-serif;font-weight:800;font-size:clamp(17px,4.5vw,21px);line-height:1.35;color:#0b5e32}
 .guest-page .save-the-date-frame{box-sizing:border-box;max-width:360px;margin:0 auto;padding:4px;border:1.5px solid #c6a453;border-radius:18px;background:#fff;box-shadow:0 4px 18px rgba(11,94,50,.10)}
 .guest-page .save-the-date video{display:block;width:100%;height:auto;aspect-ratio:576/976;object-fit:contain;background:#101510;border-radius:13px}
+
+/* v34 — estado encerrado legível e localização abaixo do vídeo. */
+.guest-page .rsvp-info-row{grid-template-columns:minmax(0,1fr);margin:0 0 10px}
+.guest-page .rsvp-info-row:has(>#rsvp-urgency.hidden){display:none}
+.guest-page #guest-locked{max-width:440px;padding:4px 2px 2px;margin:0 auto;position:relative;z-index:1}
+.guest-page #guest-locked .big-icon{display:inline-grid;width:42px;height:42px;border-radius:12px;background:#ffffff1a;color:#f7d775;border:1px solid #ffffff33}
+.guest-page #guest-locked .big-icon svg{width:23px;height:23px}
+.guest-page #guest-locked h2{color:#fff;font-size:clamp(17px,4.6vw,22px);font-weight:800;line-height:1.25;margin:9px 0 6px;letter-spacing:-.025em}
+.guest-page #guest-locked p{color:#e0eee3;font-size:clamp(12px,3.25vw,14px);line-height:1.55;max-width:340px;margin:0 auto}
+.guest-page #invite-card:has(>#guest-locked:not(.hidden)){min-height:0;padding:16px 18px;background:linear-gradient(135deg,#11643a,#084a2a);box-shadow:0 5px 16px #164a2720}
+.guest-page #invite-card:has(>#guest-locked:not(.hidden))::before{opacity:.35}
+.guest-page .guest-shell>.guest-details.guest-location-only{display:block;width:100%;box-sizing:border-box;margin:16px 0 0;padding:14px 16px;border:1px solid #dce8d9;border-radius:16px;background:#fff;box-shadow:0 3px 12px #164a270a}
+.guest-page .guest-shell>.guest-location-only .event-location{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;gap:12px;min-height:0}
+.guest-page .guest-shell>.guest-location-only .event-location-copy{flex:1;min-width:0;align-items:flex-start}
+.guest-page .guest-shell>.guest-location-only .location-label{display:inline-flex;align-items:center;gap:5px;color:#4c7459;font-size:10px;letter-spacing:.10em;margin:0 0 5px}
+.guest-page .guest-shell>.guest-location-only .location-label svg{width:14px;height:14px;color:#207c47}
+.guest-page .guest-shell>.guest-location-only .event-location strong{font-size:15px;line-height:1.35;color:#16482b}
+.guest-page .guest-shell>.guest-location-only .event-map-link{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:750;color:#12683a;background:#edf6ed;border-radius:9px;padding:8px 12px;margin:10px 0 0;text-decoration:none}
+.guest-page .guest-shell>.guest-location-only .event-map-link svg{width:13px;height:13px}
+
 </style>
 </head>
-<body class="guest-page invite-booting" data-invite-version="33">
+<body class="guest-page invite-booting" data-invite-version="34">
 <div id="invite-boot" class="invite-boot" role="status" aria-live="polite">
   <div class="invite-boot-inner">
     <span class="invite-boot-symbol" aria-hidden="true"><i data-lucide="calendar-heart"></i></span>
@@ -83,10 +103,7 @@
     <p id="countdown-status" class="countdown-status hidden" role="status" aria-live="polite"></p>
     <p class="event-countdown-datetime"><i data-lucide="calendar-days" aria-hidden="true"></i><span>Dia <strong id="event-date-long">12 de dezembro</strong>, a partir das <strong id="event-time-inline">15h</strong></span></p>
   </section>
-  <div class="rsvp-info-row" aria-label="Local e prazo de confirmação">
-  <section class="guest-details guest-location-only" aria-label="Local do evento">
-    <div class="event-location"><div class="event-location-copy"><small class="location-label"><i data-lucide="map-pin" aria-hidden="true"></i> LOCAL</small><strong id="event-place">Loja Maçônica Fenelon Barbosa</strong><a class="event-map-link" href="https://maps.app.goo.gl/YYeyFWafrcbeTBfd8?g_st=ac" target="_blank" rel="noopener noreferrer">Ver no mapa <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></div>
-  </section>
+  <div class="rsvp-info-row" aria-label="Prazo de confirmação">
   <section class="rsvp-urgency" id="rsvp-urgency" aria-label="Prazo para confirmar presença">
     <div class="rsvp-urgency-head"><i data-lucide="alert-circle" aria-hidden="true"></i><div><strong id="rsvp-deadline-title">Confirme até 25/11</strong><small id="rsvp-urgency-caption">O prazo está acabando — não deixe para depois!</small></div></div>
     <div class="rsvp-urgency-grid" id="rsvp-urgency-grid" role="timer" aria-live="off" aria-label="Tempo restante para confirmar presença">
@@ -123,6 +140,9 @@
       </video>
     </div>
     <p class="save-the-date-fallback" style="font-size:12px;margin:10px 0 0;color:#0b5e32"><a href="./assets/VID-20261125-WA0000.mp4?v=33" target="_blank" rel="noopener" style="text-decoration:underline">Abrir vídeo em outra aba</a></p>
+  </section>
+  <section class="guest-details guest-location-only" aria-label="Local do evento">
+    <div class="event-location"><div class="event-location-copy"><small class="location-label"><i data-lucide="map-pin" aria-hidden="true"></i> LOCAL</small><strong id="event-place">Loja Maçônica Fenelon Barbosa</strong><a class="event-map-link" href="https://maps.app.goo.gl/YYeyFWafrcbeTBfd8?g_st=ac" target="_blank" rel="noopener noreferrer">Ver no mapa <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></div>
   </section>
   <footer class="guest-footer" aria-label="Créditos e direitos autorais">
     <p class="footer-credit">Desenvolvido com <span class="footer-heart" aria-label="amor" role="img">❤️</span> por <a href="https://gaveblue.com.br/" target="_blank" rel="noopener noreferrer">gaveblue.com.br</a></p>
