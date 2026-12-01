@@ -1,5 +1,8 @@
 (() => {
   "use strict";
+  // Comunicado de abertura desativado pela organização após o encerramento das inscrições.
+  const openingNoticeEnabled = false;
+  if (!openingNoticeEnabled) return;
   function init() {
     const dialog=document.getElementById("opening-notice"),button=document.getElementById("opening-notice-close"),counter=document.getElementById("opening-notice-counter");
     if(!dialog||!button||!counter)return;
