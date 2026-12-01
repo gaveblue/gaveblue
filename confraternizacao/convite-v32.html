@@ -36,6 +36,13 @@
 <link href="./guest-notice-v31.css?v=31" rel="stylesheet">
 <link href="./guest-v32.css?v=32" rel="stylesheet">
 <script defer src="./guest-notice-v29.js?v=29"></script>
+<style>
+.guest-page .save-the-date[hidden]{display:none!important}
+.guest-page .save-the-date{box-sizing:border-box;width:100%;max-width:390px;margin:24px auto 20px;padding:0 14px;text-align:center}
+.guest-page .save-the-date h2{margin:0 0 14px;font-family:Manrope,"DM Sans",sans-serif;font-weight:800;font-size:clamp(17px,4.5vw,21px);line-height:1.35;color:#0b5e32}
+.guest-page .save-the-date-frame{box-sizing:border-box;max-width:360px;margin:0 auto;padding:4px;border:1.5px solid #c6a453;border-radius:18px;background:#fff;box-shadow:0 4px 18px rgba(11,94,50,.10)}
+.guest-page .save-the-date video{display:block;width:100%;height:auto;aspect-ratio:576/976;object-fit:contain;background:#101510;border-radius:13px}
+</style>
 </head>
 <body class="guest-page invite-booting" data-invite-version="32">
 <div id="invite-boot" class="invite-boot" role="status" aria-live="polite">
@@ -111,6 +118,28 @@
       <button id="open-receipt" class="guest-receipt-button" type="button">Ver <i data-lucide="chevron-right"></i></button>
     </div>
   </section>
+  <section class="save-the-date" id="save-the-date" aria-labelledby="save-the-date-title" hidden>
+    <h2 id="save-the-date-title">Confira nosso Save The Date na íntegra</h2>
+    <div class="save-the-date-frame">
+      <video id="save-the-date-video" controls playsinline preload="none" aria-label="Save The Date da Confraternização 2026">
+        Seu navegador não oferece suporte à reprodução de vídeo.
+      </video>
+    </div>
+  </section>
+  <script>
+  (() => {
+    const section = document.getElementById('save-the-date');
+    const video = document.getElementById('save-the-date-video');
+    const url = new URL('./assets/VID-20261125-WA0000.mp4', document.baseURI);
+    fetch(url, {method:'HEAD', cache:'no-cache'}).then(response => {
+      const type = response.headers.get('content-type') || '';
+      if (!response.ok || !/^(video\/|application\/octet-stream)/i.test(type)) return;
+      video.src = url.href;
+      section.hidden = false;
+    }).catch(() => {});
+    video.addEventListener('error', () => { section.hidden = true; });
+  })();
+  </script>
   <footer class="guest-footer" aria-label="Créditos e direitos autorais">
     <p class="footer-credit">Desenvolvido com <span class="footer-heart" aria-label="amor" role="img">❤️</span> por <a href="https://gaveblue.com.br/" target="_blank" rel="noopener noreferrer">gaveblue.com.br</a></p>
     <p class="footer-copyright">© Copyright 2026 - Todos os direitos reservados</p>
