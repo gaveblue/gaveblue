@@ -32,8 +32,6 @@
 <link href="./guest-v27.css?v=27" rel="stylesheet">
 <link href="./guest-v28.css?v=28" rel="stylesheet">
 <script defer src="./guest-app-v28.js?v=28"></script>
-<link href="./guest-notice-v29.css?v=29" rel="stylesheet">
-<link href="./guest-notice-v31.css?v=31" rel="stylesheet">
 <link href="./guest-v32.css?v=32" rel="stylesheet">
 <style>
 .guest-page .save-the-date[hidden]{display:none!important}
@@ -43,7 +41,7 @@
 .guest-page .save-the-date video{display:block;width:100%;height:auto;aspect-ratio:576/976;object-fit:contain;background:#101510;border-radius:13px}
 </style>
 </head>
-<body class="guest-page invite-booting" data-invite-version="32">
+<body class="guest-page invite-booting" data-invite-version="33">
 <div id="invite-boot" class="invite-boot" role="status" aria-live="polite">
   <div class="invite-boot-inner">
     <span class="invite-boot-symbol" aria-hidden="true"><i data-lucide="calendar-heart"></i></span>
@@ -117,28 +115,15 @@
       <button id="open-receipt" class="guest-receipt-button" type="button">Ver <i data-lucide="chevron-right"></i></button>
     </div>
   </section>
-  <section class="save-the-date" id="save-the-date" aria-labelledby="save-the-date-title" hidden>
+  <section class="save-the-date" id="save-the-date" aria-labelledby="save-the-date-title">
     <h2 id="save-the-date-title">Confira nosso Save The Date na íntegra</h2>
     <div class="save-the-date-frame">
-      <video id="save-the-date-video" controls playsinline preload="none" aria-label="Save The Date da Confraternização 2026">
+      <video id="save-the-date-video" controls playsinline preload="metadata" aria-label="Save The Date da Confraternização 2026" src="./assets/VID-20261125-WA0000.mp4?v=33">
         Seu navegador não oferece suporte à reprodução de vídeo.
       </video>
     </div>
+    <p class="save-the-date-fallback" style="font-size:12px;margin:10px 0 0;color:#0b5e32"><a href="./assets/VID-20261125-WA0000.mp4?v=33" target="_blank" rel="noopener" style="text-decoration:underline">Abrir vídeo em outra aba</a></p>
   </section>
-  <script>
-  (() => {
-    const section = document.getElementById('save-the-date');
-    const video = document.getElementById('save-the-date-video');
-    const url = new URL('./assets/VID-20261125-WA0000.mp4', document.baseURI);
-    fetch(url, {method:'HEAD', cache:'no-cache'}).then(response => {
-      const type = response.headers.get('content-type') || '';
-      if (!response.ok || !/^(video\/|application\/octet-stream)/i.test(type)) return;
-      video.src = url.href;
-      section.hidden = false;
-    }).catch(() => {});
-    video.addEventListener('error', () => { section.hidden = true; });
-  })();
-  </script>
   <footer class="guest-footer" aria-label="Créditos e direitos autorais">
     <p class="footer-credit">Desenvolvido com <span class="footer-heart" aria-label="amor" role="img">❤️</span> por <a href="https://gaveblue.com.br/" target="_blank" rel="noopener noreferrer">gaveblue.com.br</a></p>
     <p class="footer-copyright">© Copyright 2026 - Todos os direitos reservados</p>
@@ -201,16 +186,5 @@
   </div>
 </div>
 
-<dialog id="opening-notice" class="opening-notice" aria-labelledby="opening-notice-title" aria-describedby="opening-notice-description">
-  <div class="opening-notice-frame">
-    <button id="opening-notice-close" class="opening-notice-close" type="button" disabled aria-label="Aguarde 5 segundos para fechar"><span id="opening-notice-counter" aria-hidden="true">5s</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="opening-notice-art">
-      <div class="opening-notice-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 26c13 0 24-5 35-16l7 31c-14-4-25-5-37-1C6 43 4 29 12 26Z"/><path d="m20 40 5 12a4 4 0 0 0 7-3l-4-12M45 10l7 31M55 10l5-5M57 23l6-2M57 35l6 3"/></svg></div>
-      <h2 id="opening-notice-title" tabindex="-1">Comunicado Importante</h2>
-      <div class="opening-notice-rule"></div>
-      <div id="opening-notice-description"><p class="opening-notice-intro">O acompanhante deve ser exclusivamente:</p><div class="opening-notice-allowed"><span class="notice-section-label">QUEM PODE ACOMPANHAR</span><div class="notice-allowed-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Esposo(a) / cônjuge</span></div><div class="notice-allowed-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Namorado(a)</span></div><div class="notice-allowed-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span>Filho(a)</span></div></div><div class="opening-notice-warning"><span class="notice-section-label">NÃO PERMITIDOS</span><p>Outros parentes, amigos, conhecidos e demais pessoas.</p></div></div>
-    </div>
-  </div>
-</dialog>
 </body>
 </html>
