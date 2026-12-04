@@ -1,5 +1,12 @@
 # Civilização Zero
 
+## 0.9.0 — 2026-12-04
+- Interface mobile-first: navegação inferior, mapa em primeiro plano, seções de construção, sociedade, história e recursos; controles de toque maiores.
+- Mapa com zoom por botões, rolagem em dois eixos, centralização e textura/representações gráficas procedurais próprias. Camada de terreno em cache na memória.
+- Guia contextual de seis objetivos, localização automática de terrenos elegíveis, filtros de construções e ajuda para reabrir o guia.
+- Paleta e hierarquia revisadas; sem fontes, imagens ou serviços externos. Motor e schema de partidas inalterados. Cache PWA atualizado.
+- Referências de design: Polytopia e Northgard mobile (princípios, não cópia de ativos). Teste visual e toque em aparelho real pendentes.
+
 ## 0.8.0 — 2026-12-04
 - Seis módulos integrados: profissões (distribuição percentual), árvore de 9 tecnologias, moedas/mercado, 3 vizinhos simulados com diplomacia e conflitos, 4 eras e governos/leis.
 - Mercado, escola de escribas, quartel e bairro urbano; NPCs no mapa, efeitos no fluxo econômico, estabilidade e história.
