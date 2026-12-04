@@ -317,7 +317,7 @@
       document.querySelectorAll('[data-central-section="usuarios"]').forEach((node) => node.classList.toggle('hidden', !isAdmin));
       document.querySelectorAll('[data-central-section="notificacoes"]').forEach((node) => node.classList.toggle('hidden', !isAdmin));
       document.querySelectorAll('[data-central-section="configuracoes"]').forEach((node) => node.classList.toggle('hidden', !canManageSettings));
-      const approverHiddenModules = new Set(['orders', 'financeiro', 'veiculos', 'motoristas', 'fornecedores']);
+      const approverHiddenModules = new Set(['orders', 'financeiro', 'veiculos', 'motoristas', 'fornecedores', 'substituicoes']);
       document.querySelectorAll('#app-sidebar button[onclick*="showModule("]').forEach((button) => {
         const module = button.getAttribute('onclick')?.match(/showModule\('([^']+)'/)?.[1] || '';
         button.classList.toggle('permission-hidden', roleLabel === 'Aprovador' && approverHiddenModules.has(module));
@@ -3969,6 +3969,7 @@
     }
 
     const moduleHeaderContent = {
+      substituicoes: {title: 'Substituições', subtitle: 'Gerencie veículos titulares, carros reserva e suas ordens de serviço.'},
       home: {
         title: 'Home',
         subtitle: 'Acompanhe a frota, os lançamentos e os principais indicadores em um só lugar.'
@@ -5327,7 +5328,7 @@
         showToast('Seu acesso ainda não foi validado. Entre novamente.');
         return;
       }
-      if (currentWefrotasRoleLabel === 'Aprovador' && ['orders', 'financeiro', 'veiculos', 'motoristas', 'fornecedores'].includes(module)) {
+      if (currentWefrotasRoleLabel === 'Aprovador' && ['orders', 'financeiro', 'veiculos', 'motoristas', 'fornecedores', 'substituicoes'].includes(module)) {
         showToast('O perfil Aprovador atua somente na Central de Registros e em consultas autorizadas.');
         return;
       }
@@ -5346,11 +5347,13 @@
       if (activeButton) activeButton.classList.add('active');
       setCentralNavExpanded(module === 'central');
       updateModuleHeader(module);
+      if (module === 'substituicoes') window.WeFrotasSubstitutionCenter?.render();
       updateContextualSearchUi();
       if (window.innerWidth <= 1120 && sidebarCollapsed) {
         toggleSidebar(false);
       }
       if (module === 'central') showCentralSection(legacyCentralSection || activeCentralSection);
+      if (module === 'substituicoes') window.WeFrotasSubstitutionCenter?.render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -5580,6 +5583,7 @@
     }
 
     const contextualModuleSearchFields = {
+      substituicoes: 'wf-sc-search',
       orders: 'order-filter-search',
       financeiro: 'finance-filter-search',
       veiculos: 'vehicle-filter-search',
@@ -13141,7 +13145,8 @@
           .toUpperCase() || 'OS';
         const serviceLabel = order.descricao || 'Serviço não informado';
         const incident = order.operationalIncident;
-        const incidentState = incident?.perdaTotalConfirmada ? 'Perda total' : incident?.substitutionId ? 'Carro reserva vinculado' : incident?.stopped ? 'Veículo parado' : '';
+        const linkedReplacement = incident?.substitutionId ? (vehicle?.vehicleSubstitutions || []).find(r=>r.id===incident.substitutionId) : null;
+        const incidentState = incident?.perdaTotalConfirmada ? 'Perda total' : incident?.substitutionId ? (linkedReplacement ? linkedReplacement.endDate ? 'Reserva devolvido' : 'Carro reserva vinculado' : 'Revisar vínculo do reserva') : incident?.stopped ? 'Veículo parado' : '';
         const incidentCss = incident?.perdaTotalConfirmada ? 'is-pt' : 'is-stopped';
         return `
           <div class="orders-table-row ${selectedOrders.has(order.id) ? 'selected' : ''}" role="button" tabindex="0" onclick="toggleOrderSelection(event, '${order.id}')" onkeydown="handleOrderRowSelectionKey(event, '${order.id}')">
@@ -13176,7 +13181,7 @@
             </div>
             <div class="orders-table-cell">
               <div class="orders-main-text">${escapeHtml(serviceLabel)}</div>
-              ${incidentState ? `<span class="wf-os-order-pill ${incidentCss}">${escapeHtml(incidentState)}</span>` : ''}
+              ${incidentState ? `<span class="wf-os-order-pill ${incidentCss}">${escapeHtml(incidentState)}</span>${incident?.stopped || incident?.substitutionId ? `<button type="button" class="wf-sc-row-link" data-sc-focus="${escapeHtml(order.id)}" onclick="event.stopPropagation();window.WeFrotasReplacementBridge?.openCenterFromOrder(this.dataset.scFocus)">Substituição</button>` : ''}` : ''}
             </div>
             <div class="orders-table-cell orders-table-cell--value">
               <span class="orders-value-text">${formatCurrency(totalFinance)}</span>
@@ -13899,12 +13904,14 @@
         return;
       }
       const selectedCount = selectedOrders.size;
+      const related = (window.WeFrotasSubstitutions?.all() || []).filter(r => selectedOrders.has(r.orderId) || allOrders.some(o=>selectedOrders.has(o.id)&&o.operationalIncident?.substitutionId===r.id));
+      const warning = related.length ? ' ATENÇÃO: há '+related.length+' substituição(ões) vinculada(s). O histórico do carro reserva será preservado. Após a exclusão, revise e, se necessário, exclua o vínculo na Central de Substituições.' : '';
       openPromptModal({
         mode: 'confirm',
         title: selectedCount === 1 ? 'Excluir OS' : 'Excluir OS em lote',
-        text: selectedCount === 1
+        text: (selectedCount === 1
           ? 'Tem certeza que deseja excluir esta OS? Os lançamentos financeiros vinculados serão estornados e voltarão para pendente.'
-          : `Tem certeza que deseja excluir ${selectedCount} OS? Os lançamentos financeiros vinculados serão estornados e voltarão para pendente.`,
+          : `Tem certeza que deseja excluir ${selectedCount} OS? Os lançamentos financeiros vinculados serão estornados e voltarão para pendente.`) + warning,
         confirmLabel: 'Excluir',
         cancelLabel: 'Cancelar',
         onConfirm: async () => {
@@ -13948,6 +13955,11 @@
             await persistOperationalDataImmediately();
           } catch (error) {
             showToast(`Exclusão NÃO confirmada no servidor. Cópia local pendente: ${error?.message || 'falha de sincronização'}`);
+            return;
+          }
+          if (related.length) {
+            showToast('OS excluída. Revise os vínculos preservados na Central de Substituições.');
+            window.WeFrotasSubstitutionCenter?.openForOrder(related.length===1 ? related[0].orderId : '');
             return;
           }
           showToast(linkedEntryIds.size
@@ -15130,6 +15142,32 @@
 
     // Substituições ficam no JSONB do titular e não alteram a placa abastecida.
     window.WeFrotasReplacementBridge = Object.freeze({
+      orders: () => allOrders,
+      canManage: () => !wefrotasRecoveryRequired && hasWefrotasPermission('editOperations'),
+      openOrder(orderId) {
+        if (!hasWefrotasPermission('read')) return;
+        const order=allOrders.find(o=>String(o.id)===String(orderId));
+        if (!order) {showToast('OS não localizada.');return;}
+        openOrderFromHome(order.id);
+        if (wefrotasRecoveryRequired || !hasWefrotasPermission('editOperations')) return;
+        selectedOrders=new Set([order.id]);
+        renderOrders();editSelectedOrder();
+      },
+      newIncident() {
+        if (wefrotasRecoveryRequired || !requireWefrotasPermission('editOperations')) return;
+        openCadastroModal('order');
+        setOrderTypeValue('sinistro');
+        syncCustomSelectById('order-tipo-os');
+        document.getElementById('order-tipo-os')?.dispatchEvent(new Event('change',{bubbles:true}));
+        window.WeFrotasOsGuide?.startWizard?.();
+      },
+      openCenterFromOrder(orderId) {
+        if (currentModalType==='order' && document.getElementById('modal-backdrop')?.classList.contains('show')) {
+          if (!window.confirm('Abrir a Central de Substituições? Alterações não salvas nesta OS serão descartadas.')) return;
+          closeCadastroModal();
+        }
+        window.WeFrotasSubstitutionCenter?.openForOrder(String(orderId));
+      },
       vehicles: () => allVehicles,
       drivers: () => allDrivers,
       finance: () => allFinanceEntries,
@@ -15161,6 +15199,10 @@
             }
             : vehicle);
         }
+        if (existing.some(item=>item.id===record.id)) {
+          allOrders=allOrders.map(o=>o.operationalIncident?.substitutionId===record.id && String(o.vehicleId)===String(sourceId)
+            ? {...o,operationalIncident:{...o.operationalIncident,reserveStatus:record.endDate?'devolvido':'em_uso',reserveVehicleId:record.reserveVehicleId,startDate:record.startDate,startKm:record.startKm}} : o);
+        }
         renderAll();
         const confirmation = await persistOperationalDataImmediately();
         if (!['supabase-saved', 'supabase-verified', 'supabase-rebased'].includes(confirmation?.mode)) {
@@ -15180,6 +15222,7 @@
       renderFinance();
       renderDocuments();
       renderReports();
+      window.WeFrotasSubstitutionCenter?.render();
     }
 
     function getBatchOrderRevisionKm(vehicle) {
