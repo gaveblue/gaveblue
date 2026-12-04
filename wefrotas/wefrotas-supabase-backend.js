@@ -681,6 +681,28 @@
     return{mode:'remote-refreshed',snapshot:clone(remote),revision};
   }
 
+  async function deleteSubstitution(sourceId, substitutionId) {
+    assertPermission('manageOperations');
+    const scope=captureContext();
+    if(!snapshotReady || applyingSnapshot)throw new Error('Aguarde a sincronização dos dados.');
+    if(!sourceId || !substitutionId)throw new Error('Identificação da substituição inválida.');
+    clearTimeout(syncTimer);syncTimer=null;
+    return serialize(scope,async()=>{
+      await flushPending(scope);
+      await refreshChanges(scope);
+      assertContext(scope);
+      const {data,error}=await ensureClient().rpc('wefrotas_remove_substitution',{
+        target_organization_id:scope.organizationId,source_vehicle_id:String(sourceId),target_substitution_id:String(substitutionId)
+      });
+      assertContext(scope);if(error)throw error;
+      const committedRevision=Number(data);
+      if(!Number.isSafeInteger(committedRevision))throw new Error('Confirmação inválida do servidor.');
+      try {await refreshChanges(scope);}
+      catch(error){throw new Error('Exclusão confirmada no servidor. Atualize a página para sincronizar a tela.');}
+      return {revision:committedRevision};
+    });
+  }
+
   async function refreshFromServer() {
     const scope=captureContext();
     return serialize(scope,()=>refreshChanges(scope));
@@ -836,7 +858,7 @@
     config,isConfigured,initialize,signIn,signOut,setOrganizationContext,isSnapshotReady:()=>snapshotReady&&!applyingSnapshot,isContingencyMode:()=>false,
     isDatabaseReadQuotaError:()=>false,getOrganizationContext:()=>organizationContext,getUser:()=>currentUser,updateAuthenticatedUserName,
     executeAdministrativeFunction,getDatabaseCapacity,getAccessRole,hasPermission,loadRemoteSnapshot:async()=> (await loadRemote()).snapshot,
-    adoptRemoteOrUploadLocal,queueSnapshot,syncNow,recoverFromServer,refreshFromServer,inspectPendingReconciliation,
+    adoptRemoteOrUploadLocal,queueSnapshot,syncNow,recoverFromServer,refreshFromServer,deleteSubstitution,inspectPendingReconciliation,
     reconcileSelectedPending:async()=>{throw new Error('Recarregue a versão Supabase e reaplique manualmente apenas as alterações desejadas.');},
     uploadReceipt:file=>uploadFile(file,'receipts'),uploadVehicleImage:file=>uploadFile(file,'vehicles'),
     listCentralPendingRecords,updateCentralPendingRecord,deleteCentralPendingRecord,
