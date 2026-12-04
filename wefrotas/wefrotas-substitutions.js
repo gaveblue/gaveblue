@@ -187,6 +187,7 @@
       <label class="wf-reserve-wide">Custo adicional (R$) — informativo<input id="wf-extra" type="number" min="0" step=".01" value="${esc(record.extraCost||0)}"></label>
       <label class="wf-reserve-wide">Observações<textarea id="wf-notes" rows="2">${esc(record.notes)}</textarea></label>
       </div><p class="wf-reserve-hint">${locked?'Já há abastecimentos vinculados. Veículo, motorista, motivo e dados de entrega foram bloqueados para preservar a auditoria.':'O veículo reserva precisa ter cadastro próprio para receber KM e abastecimentos.'} Para encerrar, informe data e KM de devolução.</p>
+      ${current && record.endDate && window.WeFrotasBackend?.hasPermission?.('manageOperations') ? `<button type="button" data-wf-delete="1" class="wf-reserve-button" style="color:#dc2626;border-color:#dc2626;margin-top:8px;width:100%">Excluir substituição</button>` : ''}
       <div class="wf-reserve-actions"><button type="button" data-wf-close="1">Cancelar</button><button class="wf-reserve-primary" id="wf-save" type="submit">${record.endDate?'Salvar alterações':current?'Salvar / encerrar':'Iniciar substituição'}</button></div>
       </form></section>`;
     document.body.append(overlay);document.body.classList.add('wf-reserve-lock');
@@ -228,7 +229,28 @@
     } catch(e) {bridge().toast(`Substituição não confirmada no servidor: ${e.message||'falha na conexão'}`);}
     finally {saving=false;form.removeAttribute('aria-busy');btn.disabled=false;btn.textContent='Salvar';}
   }
+  async function deleteRecord(button) {
+    if(saving)return;
+    const form=button.closest('#wf-reserve-form');
+    const record=all().find(r=>r.id===form?.dataset.recordId && r.sourceVehicleId===form?.dataset.sourceId);
+    if(!record?.endDate)return;
+    if(!window.WeFrotasBackend?.hasPermission?.('manageOperations') || !window.WeFrotasBackend?.deleteSubstitution){
+      bridge().toast('Sem permissão ou serviço indisponível. Atualize a página.');return;
+    }
+    if(!window.confirm('Excluir o histórico desta substituição? Os cadastros dos veículos serão preservados. A exclusão é definitiva e não apaga registros financeiros.'))return;
+    saving=true;button.disabled=true;
+    const saveButton=form.querySelector('#wf-save');if(saveButton)saveButton.disabled=true;
+    button.textContent='Excluindo...';
+    try {
+      await window.WeFrotasBackend.deleteSubstitution(record.sourceVehicleId,record.id);
+      saving=false;closeSheet();window.WeFrotasVehicleProfile?.refresh();
+      bridge().toast('Substituição excluída. Cadastros dos veículos preservados.');
+    }catch(e){bridge().toast(e.message||'Não foi possível excluir. Atualize a página e tente novamente.');}
+    finally{saving=false;button.disabled=false;button.textContent='Excluir substituição';if(saveButton)saveButton.disabled=false;}
+  }
   document.addEventListener('click',event=>{
+    const remove=event.target.closest?.('[data-wf-delete]');
+    if(remove){event.preventDefault();deleteRecord(remove);return;}
     const close=event.target.closest?.('[data-wf-close]');
     if(close){event.preventDefault();closeSheet();return;}
     const target=event.target.closest?.('[data-wf-open]');
