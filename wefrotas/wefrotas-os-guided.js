@@ -154,7 +154,8 @@
     doc.querySelectorAll('input[name="os-guide-stopped"]').forEach(el=>{el.disabled=linked()});
     const linkedBox=byId('os-guide-linked');
     if(linkedBox&&linked()){
-      linkedBox.innerHTML='<strong>Carro reserva já vinculado</strong><p>A substituição desta OS tem histórico protegido. Para informar devolução ou acompanhar custos, abra a aba Carro reserva na ficha do veículo titular.</p>';
+      const r=currentRecord();
+      linkedBox.innerHTML='<strong>'+(r?(r.endDate?'Carro reserva devolvido':'Carro reserva vinculado'):'Vínculo precisa de revisão')+'</strong><p>'+(r?'Consulte o veículo, o período, a devolução e os custos na Central de Substituições.':'O histórico da substituição não foi localizado. Revise o vínculo antes de editar a OS.')+'</p><button type="button" class="wf-reserve-button" data-sc-focus="'+esc(existingOrder?.id||'')+'">Abrir Central de Substituições</button>';
     }
     const s=byId('os-guide-summary');
     if(s){
