@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./wefrotas.css?v=20261008-report-period-3">
   <link rel="stylesheet" href="./wefrotas-vehicle-profile.css?v=20261018-monthly-2248">
   <link rel="stylesheet" href="./wefrotas-substitutions.css?v=20261109-carro-reserva-prod1">
+  <link rel="stylesheet" href="./wefrotas-substitution-center.css?v=20261204-center1">
   <link rel="stylesheet" href="./wefrotas-os-guided.css?v=20261109-os-hotfix-sinistro-2">
   <link rel="stylesheet" href="./wefrotas-vehicle-list.css?v=20261018-monthly-2248">
   <link rel="stylesheet" href="./wefrotas-reports-layout.css?v=20261019-1">
@@ -103,6 +104,11 @@
               <circle cx="18" cy="18" r="2"></circle>
             </svg>
             <span class="nav-label">Veículos</span>
+          </button>
+
+          <button class="nav-btn" onclick="showModule('substituicoes', this)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>
+            <span class="nav-label">Substituições</span>
           </button>
 
           <button class="nav-btn" onclick="showModule('motoristas', this)">
@@ -496,6 +502,8 @@
             </div>
           </div>
         </section>
+
+        <section id="panel-substituicoes" class="module-panel content-card orders-page-shell p-4 sm:p-6" aria-label="Central de substituições"></section>
 
         <section id="panel-motoristas" class="module-panel content-card orders-page-shell p-8 sm:p-10">
           <div class="orders-filter-shell contextual-module-filter-source">
@@ -1844,10 +1852,11 @@
   <script src="./wefrotas-supabase-core.js?v=20260904-supabase-auth-isolation-3"></script>
   <script src="./wefrotas-supabase-backend.js?v=20261204-reserve-delete1"></script>
   <script src="./wefrotas-db-capacity.js?v=20260906-db-capacity-1"></script>
-  <script src="./wefrotas-os-guided.js?v=20261109-os-direct-click-4"></script>
+  <script src="./wefrotas-os-guided.js?v=20261204-center1"></script>
   <script src="./wefrotas-reserve-allocation.js?v=20261110-os-allocation1"></script>
-  <script src="./wefrotas.js?v=20261110-os-allocation1"></script>
+  <script src="./wefrotas.js?v=20261204-center1"></script>
   <script src="./wefrotas-substitutions.js?v=20261204-reserve-delete1"></script>
+  <script src="./wefrotas-substitution-center.js?v=20261204-center1"></script>
   <script src="./wefrotas-reports-v2.js?v=20261018-arla-1"></script>
   <script src="./wefrotas-presence.js?v=20260904-contingency-2"></script>
   <script src="./wefrotas-batch-orders.js?v=20261008-vehicle-reports-1"></script>
