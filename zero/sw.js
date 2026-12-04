@@ -1,4 +1,4 @@
-const CACHE='civilizacao-zero-v0.1.1';
+const CACHE='civilizacao-zero-v0.2.0';
 const base=new URL('./',self.location.href);
 const files=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'].map(x=>new URL(x,base).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
