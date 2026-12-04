@@ -53,7 +53,7 @@
   function filterRows(rows,state='all',search='',orderId=''){
     const q=norm(search);
     return rows.filter(r=>(state==='all'||r.status===state)&&(!orderId||r.orderId===orderId)&&
-      (!q||[r.source?.numeroFrota,r.source?.placa,r.source?.modelo,r.reserve?.numeroFrota,r.reserve?.placa,r.reserve?.modelo,
+      (!q||['Frota '+(r.source?.numeroFrota||''),'Frota '+(r.reserve?.numeroFrota||''),r.source?.numeroFrota,r.source?.placa,r.source?.modelo,r.reserve?.numeroFrota,r.reserve?.placa,r.reserve?.modelo,
         r.order?.numero,r.record?.orderNumber,osNum(r.order?.numero||r.record?.orderNumber),reason(r.reason),statusLabel[r.status]]
         .some(v=>norm(v).includes(q))||norm('OS '+osNum(r.order?.numero||r.record?.orderNumber)).includes(q)));
   }
@@ -87,12 +87,15 @@
       (!r&&o&&canEdit&&row.status==='pending'?'<button type="button" class="wf-sc-primary" data-sc-os="'+esc(o.id)+'">Vincular pela OS</button>':'')+
       '</footer></article>';
   }
+  function syncTenant(){
+    const org=global.WeFrotasBackend?.getOrganizationContext?.()?.id||'';
+    if(tenant!==org){tenant=org;filter='all';query='';focusedOrder='';expanded.clear();}
+  }
   function render(){
     const root=doc?.getElementById('panel-substituicoes');
     if(!root?.classList.contains('active'))return;
     const backend=global.WeFrotasBackend, b=bridge();
-    const org=backend?.getOrganizationContext?.()?.id||'';
-    if(tenant!==org){tenant=org;filter='all';query='';focusedOrder='';expanded.clear();}
+    syncTenant();
     if(!b||!api()||!backend?.hasPermission?.('read')||doc.body.dataset.accessRole==='aprovador'){
       root.innerHTML='<p class="wf-sc-empty">Aguarde a sessão autorizada para consultar as substituições.</p>';return;
     }
@@ -110,10 +113,17 @@
     root.querySelector('#wf-sc-list').innerHTML=visible.length?visible.map(r=>card(r,orders,canEdit)).join(''):'<div class="wf-sc-empty"><strong>'+(rows.length?'Nenhuma substituição corresponde aos filtros.':'Nenhuma substituição registrada.')+'</strong><p>'+(rows.length?'Limpe os filtros para ver todas as ocorrências.':'Abra uma OS de sinistro e indique se haverá carro reserva.')+'</p></div>';
   }
   function openForOrder(orderId){
-    filter='all';query='';focusedOrder=id(orderId);
+    syncTenant();filter='all';query='';focusedOrder=id(orderId);
     if(global.showModule)global.showModule('substituicoes');
     render();
   }
+  // The OS dialog stops bubbling clicks. Capture only its explicit navigation link.
+  doc?.addEventListener('click',e=>{
+    const target=e.target.closest?.('#os-guide-linked [data-sc-focus]');
+    if(!target)return;
+    e.preventDefault();e.stopPropagation();
+    bridge()?.openCenterFromOrder?.(target.dataset.scFocus);
+  },true);
   doc?.addEventListener('click',e=>{
     const target=e.target.closest?.('[data-sc-filter],[data-sc-clear],[data-sc-os],[data-sc-source],[data-sc-new],[data-sc-focus]');
     if(!target)return;
