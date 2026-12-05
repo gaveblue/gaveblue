@@ -1,5 +1,11 @@
 # Civilização Zero
 
+## 1.1.0 — Cidade 3D
+- Renderização WebGL com Three.js fixado em 0.160.1, câmera ortográfica, zoom, rotação, arrastar, pinça e seleção de lotes por raycast.
+- Modelos low poly originais separados da interface: 14 tipos de lotes, árvores, vias conectadas, zonas vazias e desenvolvidas. SVG próprio para controles e catálogo de construções.
+- Fallback 2D, cache PWA atualizado; primeira carga 3D depende da CDN. Motor e salvamentos preservados.
+- Catálogo e referências em assets/README.md. Sem GLB importado, trânsito animado, sombras projetadas ou teste visual em navegador real nesta etapa.
+
 ## 1.0.0 — Zero Cidade
 - Nova direção: simulador urbano com 10 pioneiros e 35.000 créditos, ruas, casas, zonas R/C/I, quatro serviços essenciais, polícia, bombeiros, hospital, escola e praça.
 - Zonas se desenvolvem com conexão viária, capacidade de infraestrutura e demanda. Migração, emprego, poluição, cobertura, impostos, despesas mensais e felicidade simplificados.
