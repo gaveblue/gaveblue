@@ -1,4 +1,4 @@
-const CACHE='civilizacao-zero-v1.1.0-3d';const base=new URL('./',self.location.href);
+const CACHE='civilizacao-zero-v1.2.0-city';const base=new URL('./',self.location.href);
 const files=['index.html','city-core.js','legacy.html','city-3d.js','assets/models/city-models.js','assets/icons/city-icons.svg','manifest.webmanifest','icon-192.png','icon-512.png'].map(x=>new URL(x,base).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(files.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('civilizacao-zero-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
