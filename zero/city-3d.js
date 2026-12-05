@@ -1,0 +1,32 @@
+/* Real orthographic WebGL renderer. The simulation stays independent. */
+(function(root){'use strict';
+const CDN='https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
+async function create(host,C,onSelect){
+const T=await import(CDN);const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0xb8d7df);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const canvas=renderer.domElement;canvas.tabIndex=0;canvas.setAttribute('aria-label','Mapa 3D: arraste para mover, dois dedos para zoom, toque para selecionar.');host.append(canvas);
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-5,5,5,-5,.1,150),target=new T.Vector3(3,0,C.H/2);let light=new T.DirectionalLight(0xffefcd,2);light.position.set(-8,16,5);scene.add(light,new T.HemisphereLight(0xe5f6ff,0x536345,1.6));
+const ground=new T.Group(),objects=new T.Group();scene.add(ground,objects);const models=ZeroModels.factory(T),nodes=new Map,natural=new Map;let yaw=Math.PI/4,pitch=.94,span=9,selected=C.ENTRY+3,frame=0;
+const unit=new T.BoxGeometry(.998,.16,.998),colors=[0x82aa72,0x88ae75,0x83a96f,0x8eb27a],land=[],water=[];for(let i=0;i<C.W*C.H;i++)(C.terrain(i)==='water'?water:land).push(i);
+const dummy=new T.Object3D();function tiles(indices,wet){let m=new T.InstancedMesh(unit,new T.MeshStandardMaterial({color:0xffffff,roughness:.94}),indices.length);for(let j=0;j<indices.length;j++){let i=indices[j],[x,z]=C.coords(i);dummy.position.set(x+.5,wet?-.12:-.085,z+.5);dummy.updateMatrix();m.setMatrixAt(j,dummy.matrix);m.setColorAt(j,new T.Color(wet?(i%3===0?0x5796b1:0x62a2bb):colors[i%4]))}ground.add(m)}
+tiles(land,false);tiles(water,true);
+let border=new T.Mesh(new T.BoxGeometry(C.W+.1,.4,C.H+.1),new T.MeshStandardMaterial({color:0x667f61}));border.position.set(C.W/2,-.31,C.H/2);ground.add(border);
+const selector=new T.Mesh(new T.BoxGeometry(.98,.025,.98),new T.MeshBasicMaterial({color:0xffe3a0,transparent:true,opacity:.55,depthWrite:false}));scene.add(selector);
+const outline=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.99,.02,.99)),new T.LineBasicMaterial({color:0xfff0bd}));scene.add(outline);
+const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),hit=new T.Vector3(),ndc=new T.Vector2(),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+function invalidate(){if(!frame)frame=requestAnimationFrame(render)}
+function resize(){let w=host.clientWidth,h=host.clientHeight;if(w<2||h<2)return;renderer.setSize(w,h,false);let a=w/h;camera.left=-span*a/2;camera.right=span*a/2;camera.top=span/2;camera.bottom=-span/2;camera.updateProjectionMatrix();invalidate()}
+function position(){let r=30;camera.position.set(target.x+Math.cos(yaw)*Math.cos(pitch)*r,Math.sin(pitch)*r,target.z+Math.sin(yaw)*Math.cos(pitch)*r);camera.lookAt(target);camera.updateMatrixWorld()}
+function render(){frame=0;if(!host.clientWidth||!host.clientHeight)return;position();renderer.render(scene,camera)}
+function cell(i){let [x,z]=C.coords(i);return [x+.5,z+.5]}
+function links(s,i){let [x,z]=C.coords(i);return C.neighbors(i).filter(j=>s.grid[j]?.type==='road').map(j=>{let [a,b]=C.coords(j);return [a-x,b-z]})}
+function sync(s,p,i){selected=i;for(let j=0;j<s.grid.length;j++){let b=s.grid[j],l=b?.type==='road'?links(s,j):[],key=b?b.type+':'+b.level+':'+JSON.stringify(l):'',old=nodes.get(j);if(old?.key!==key){if(old){objects.remove(old.g);nodes.delete(j)}if(b){let g=models.build(b.type,b.level,j,l),[x,z]=cell(j);g.position.set(x,0,z);objects.add(g);nodes.set(j,{key,g})}}if(!b&&C.terrain(j)==='land'&&j%9===0){if(!natural.has(j)){let g=models.nature(j),[x,z]=cell(j);g.position.set(x+.24,0,z-.23);objects.add(g);natural.set(j,g)}}else if(natural.has(j)){objects.remove(natural.get(j));natural.delete(j)}}let [x,z]=cell(i);selector.position.set(x,.035,z);outline.position.set(x,.075,z);invalidate()}
+function focus(i){let [x,z]=cell(i);target.set(x,0,z);invalidate()}function zoom(d){span=clamp(span*d,3.4,25);resize()}function rotate(d){yaw+=d;invalidate()}
+function pan(dx,dy){let k=span/Math.max(1,host.clientHeight),right=new T.Vector3(Math.sin(yaw),0,-Math.cos(yaw)),forward=new T.Vector3(Math.cos(yaw),0,Math.sin(yaw));target.addScaledVector(right,-dx*k);target.addScaledVector(forward,-dy*k/Math.sin(pitch));target.x=clamp(target.x,-1,C.W+1);target.z=clamp(target.z,-1,C.H+1);invalidate()}
+function pick(x,y){let r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;ndc.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);position();ray.setFromCamera(ndc,camera);if(ray.ray.intersectPlane(plane,hit)){let a=Math.floor(hit.x),b=Math.floor(hit.z);if(a>=0&&a<C.W&&b>=0&&b<C.H)onSelect(b*C.W+a)}}
+const pointers=new Map();let gesture=false,drag=0,pinch=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture?.(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){gesture=false;drag=0;pinch=0}else{gesture=true;let a=[...pointers.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
+canvas.addEventListener('pointermove',e=>{let old=pointers.get(e.pointerId);if(!old)return;let dx=e.clientX-old.x,dy=e.clientY-old.y;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){drag+=Math.hypot(dx,dy);if(drag>7||gesture){gesture=true;if(e.shiftKey||e.buttons===2)rotate(dx*.009);else pan(dx,dy)}}else{let a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>5&&d>5)zoom(pinch/d);pinch=d;gesture=true}});
+function release(e){if(!pointers.has(e.pointerId))return;let tap=!gesture&&pointers.size===1&&e.type==='pointerup'&&e.button===0;pointers.delete(e.pointerId);if(tap)pick(e.clientX,e.clientY);if(!pointers.size)pinch=0}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+canvas.addEventListener('keydown',e=>{let [x,z]=C.coords(selected),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();let i=clamp(z+d[1],0,C.H-1)*C.W+clamp(x+d[0],0,C.W-1);onSelect(i);focus(i)}});
+const observer=new ResizeObserver(resize);observer.observe(host);resize();return {sync,focus,zoom,rotate,resize}}
+root.Zero3D={create};})(globalThis);
