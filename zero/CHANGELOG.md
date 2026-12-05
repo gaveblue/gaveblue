@@ -1,5 +1,12 @@
 # Civilização Zero
 
+## 1.0.0 — Zero Cidade
+- Nova direção: simulador urbano com 10 pioneiros e 35.000 créditos, ruas, casas, zonas R/C/I, quatro serviços essenciais, polícia, bombeiros, hospital, escola e praça.
+- Zonas se desenvolvem com conexão viária, capacidade de infraestrutura e demanda. Migração, emprego, poluição, cobertura, impostos, despesas mensais e felicidade simplificados.
+- Novo mapa e interface mobile; salvamento separado em zero-city-save-v1. Versão anterior preservada em legacy.html com o armazenamento original.
+- Infraestrutura distribuída por vias conectadas (não há tubulações/cabos individuais nesta versão); sem trânsito animado, incêndios reais, simulação individual ou multiplayer. Nenhum custo novo.
+- QA: 110 verificações de motor, referências e sintaxe; não homologado em navegador real.
+
 ## 0.9.0 — 2026-12-04
 - Interface mobile-first: navegação inferior, mapa em primeiro plano, seções de construção, sociedade, história e recursos; controles de toque maiores.
 - Mapa com zoom por botões, rolagem em dois eixos, centralização e textura/representações gráficas procedurais próprias. Camada de terreno em cache na memória.

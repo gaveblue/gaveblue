@@ -1,14 +1,14 @@
 {
   "id": "./",
-  "name": "Civilização Zero",
-  "short_name": "Civilização Zero",
-  "description": "Simulador de civilização no modo Fundador.",
+  "name": "Zero — Construa sua cidade",
+  "short_name": "Zero Cidade",
+  "description": "Simulador urbano de construção, infraestrutura e gestão municipal.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101815",
-  "theme_color": "#111a17",
+  "background_color": "#101d22",
+  "theme_color": "#132327",
   "icons": [
     {
       "src": "icon-192.png",
