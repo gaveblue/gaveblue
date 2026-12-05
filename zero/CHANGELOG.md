@@ -1,5 +1,12 @@
 # Civilização Zero
 
+## 1.2.0 — Experiência de cidade
+- Mapa 3D em tela inteira; HUD compacto sobre a cena, painel de construção e gestão flutuantes, em retrato e paisagem.
+- Obras de 5 segundos reais, inclusive quando o calendário está pausado; marcadores sobre os lotes, conclusão automática e aceleração por 1 diamante fictício. 25 diamantes iniciais, sem compra real.
+- Prédios residenciais, comerciais e industriais construídos diretamente; ampliação opcional até nível 3 (25/60 habitantes), aumento de capacidade e modelos mais altos. Serviços só operam após conclusão e acesso viário.
+- Migração schema 1→2 no mesmo armazenamento, preservando cidade e obras antigas. Recuperação de cidades com zero habitantes quando há infraestrutura, moradia e emprego.
+- QA: 80 verificações do motor e sintaxe. Layout e WebGL reais ainda pendentes de validação.
+
 ## 1.1.0 — Cidade 3D
 - Renderização WebGL com Three.js fixado em 0.160.1, câmera ortográfica, zoom, rotação, arrastar, pinça e seleção de lotes por raycast.
 - Modelos low poly originais separados da interface: 14 tipos de lotes, árvores, vias conectadas, zonas vazias e desenvolvidas. SVG próprio para controles e catálogo de construções.
