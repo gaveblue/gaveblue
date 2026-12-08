@@ -100,3 +100,23 @@ test('aprovação antiga pode ser reclassificada apenas por confirmação explí
   assert.match(main,/getEligibleOpenOrdersForFinance\(correctedEntry\)/);
   assert.match(main,/validateFuelMileageForVehicle\(\{/);
 });
+
+test('agrupamento usa a mesma elegibilidade no seletor e no salvamento',()=>{
+  const main=fs.readFileSync(path.join(__dirname,'../wefrotas/wefrotas.js'),'utf8');
+  const fragment=main.match(/    function getEligibleOpenOrdersForFinance\(entry, groupChildren\) \{[\s\S]*?(?=\r?\n    function getOrderFinanceReservePrintNote)/);
+  assert.ok(fragment);
+  const {vehicles,fuel,regular,monthly,incident}=setup();
+  const own={id:'os-reserva',vehicleId:'reserva',status:'aberta'};
+  const foreign={id:'os-outro',vehicleId:'outro',status:'aberta'};
+  const closed={...incident,id:'closed',status:'fechada'};
+  const canceled={...incident,id:'cancel',status:'cancelada'};
+  const eligible=new Function('window','allVehicles','getOpenOrdersSorted','isFuelGroupEntry','getFuelGroupChildren',
+    fragment[0]+'\nreturn getEligibleOpenOrdersForGrouping;')(
+      {WeFrotasReserveAllocation:api},vehicles,()=>[own,monthly,incident,foreign,closed,canceled],
+      entry=>entry.entryType==='combustivel_agrupado',()=>[]);
+  assert.deepEqual(eligible('reserva',[fuel,{...fuel,id:'f-3'}],false).map(o=>o.id),['os-reserva','os-mensal','os-sinistro']);
+  assert.deepEqual(eligible('reserva',[fuel,regular],false).map(o=>o.id),['os-reserva']);
+  assert.match(main,/const groupOpenOrders = getEligibleOpenOrdersForGrouping\(vehicleId, selectedEntries, isExpenseGrouping\)/);
+  assert.match(main,/const eligibleGroupOrders = getEligibleOpenOrdersForGrouping\(vehicleId, entries, isExpenseGrouping\)/);
+  assert.match(main,/resolveOrderFromSearch\(groupOrderSearch, eligibleGroupOrders\)/);
+});

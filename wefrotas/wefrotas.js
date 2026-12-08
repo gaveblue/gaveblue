@@ -6853,12 +6853,20 @@
       return api.reserveForEntry(entry, allVehicles);
     }
 
-    function getEligibleOpenOrdersForFinance(entry) {
-      const physicalVehicleId = String(entry?.vehicleId || '');
-      const reserveRelation = getVerifiedReserveRelation(entry);
-      return getOpenOrdersSorted().filter(order =>
-        !physicalVehicleId || String(order.vehicleId) === physicalVehicleId ||
-        (reserveRelation && String(order.vehicleId) === String(reserveRelation.sourceVehicleId)));
+    function getEligibleOpenOrdersForFinance(entry, groupChildren) {
+      const children = groupChildren || (isFuelGroupEntry(entry) ? getFuelGroupChildren(entry) : []);
+      const api = window.WeFrotasReserveAllocation;
+      return getOpenOrdersSorted().filter(order => {
+        if (api) return api.canAllocateToOrder(entry, order, allVehicles, children);
+        return !['fechada', 'cancelada'].includes(order.status) &&
+          (!entry?.vehicleId || String(order.vehicleId) === String(entry.vehicleId));
+      });
+    }
+
+    function getEligibleOpenOrdersForGrouping(vehicleId, entries, isExpenseGrouping) {
+      return getEligibleOpenOrdersForFinance({
+        vehicleId, entryType: isExpenseGrouping ? 'despesa_agrupada' : 'combustivel_agrupado'
+      }, entries);
     }
 
     function getOrderFinanceReservePrintNote(entry, order) {
@@ -9162,8 +9170,7 @@
       const vehicleIds = [...new Set(selectedEntries.map(entry => getEntryVehicleId(entry)).filter(Boolean))];
       const vehicleId = isExpenseGrouping ? (vehicleIds.length === 1 ? vehicleIds[0] : '') : vehicleIds[0];
       const vehicle = allVehicles.find(item => item.id === vehicleId);
-      const groupOpenOrders = getOpenOrdersSorted()
-        .filter(order => !vehicleId || order.vehicleId === vehicleId);
+      const groupOpenOrders = getEligibleOpenOrdersForGrouping(vehicleId, selectedEntries, isExpenseGrouping);
       const orderOptions = groupOpenOrders
         .map(order => `<option value="${escapeHtml(getOrderAutocompleteLabel(order))}"></option>`)
         .join('');
@@ -15810,13 +15817,20 @@
         const isExpenseGrouping = groupingMode === 'expense';
         const vehicleIds = [...new Set(entries.map(entry => getEntryVehicleId(entry)).filter(Boolean))];
         const vehicleId = isExpenseGrouping ? (vehicleIds.length === 1 ? vehicleIds[0] : '') : getEntryVehicleId(entries[0]);
+        const eligibleGroupOrders = getEligibleOpenOrdersForGrouping(vehicleId, entries, isExpenseGrouping);
         const groupOrderSearch = document.getElementById('finance-group-order-search')?.value || '';
         let orderId = document.getElementById('finance-group-order-id').value;
         if (!orderId && groupOrderSearch.trim() && groupOrderSearch.trim().toLowerCase() !== 'deixar pendente') {
-          const resolvedOrder = resolveOrderFromSearch(groupOrderSearch, getOpenOrdersSorted().filter(order => !vehicleId || order.vehicleId === vehicleId));
+          const resolvedOrder = resolveOrderFromSearch(groupOrderSearch, eligibleGroupOrders);
           orderId = resolvedOrder?.id || '';
           const hiddenOrderField = document.getElementById('finance-group-order-id');
           if (hiddenOrderField) hiddenOrderField.value = orderId;
+        }
+        if ((orderId && !eligibleGroupOrders.some(order => String(order.id) === String(orderId))) ||
+            (!orderId && groupOrderSearch.trim() && groupOrderSearch.trim().toLowerCase() !== 'deixar pendente')) {
+          showToast('Selecione uma OS aberta do veículo ou do titular da substituição comprovada.');
+          document.getElementById('finance-group-order-search')?.focus();
+          return;
         }
         const dataVencimento = document.getElementById('finance-group-data-vencimento').value;
         const nf = normalizeFinanceNoteLabel(document.getElementById('finance-group-nf').value.trim());
