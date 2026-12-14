@@ -1,13 +1,12 @@
 {
-  "version": "3.1.1",
-  "build": 3101,
-  "published_at": "2026-12-14T13:25:00Z",
-  "title": "Dinheiro físico e correção de atualização",
+  "version": "3.1.2",
+  "build": 3102,
+  "published_at": "2026-12-14",
+  "title": "Nova interface de dinheiro físico",
   "notes": [
-    "Controle de 7 cédulas e 5 moedas nas contas personalizadas.",
-    "Depósitos e retiradas por denominação, sem duplicar receitas ou despesas.",
-    "Conferência física do cofre e comparação com o saldo financeiro.",
-    "Correção da identificação da versão e dos destaques da atualização no celular e no computador."
+    "Novo layout de dinheiro físico integrado ao padrão da Carteira.",
+    "Botões de mais e menos e digitação direta da quantidade.",
+    "Subtotais atualizados instantaneamente e limite de retirada por denominação."
   ],
   "assets": [
     "./splash.css",
@@ -216,23 +215,18 @@
   "highlights": [
     {
       "icon": "wallet",
-      "title": "Dinheiro físico",
-      "description": "Conte 7 cédulas e 5 moedas do Real na sua conta personalizada."
-    },
-    {
-      "icon": "repeat",
-      "title": "Depósitos e retiradas",
-      "description": "Movimente dinheiro por quantidade de cédulas e moedas entre suas contas."
+      "title": "Dinheiro físico redesenhado",
+      "description": "Lista compacta e controles no padrão visual do GB+."
     },
     {
       "icon": "check",
-      "title": "Conferência do cofre",
-      "description": "Compare a contagem física com o saldo financeiro sem duplicar registros."
+      "title": "Quantidade mais prática",
+      "description": "Aumente, diminua ou digite diretamente a quantidade."
     },
     {
-      "icon": "gear",
-      "title": "Atualização corrigida",
-      "description": "Versão e novidades alinhadas no celular e no computador."
+      "icon": "repeat",
+      "title": "Totais instantâneos",
+      "description": "Confira o subtotal de cada denominação e o valor total."
     }
   ],
   "release_status": "qa_partial",

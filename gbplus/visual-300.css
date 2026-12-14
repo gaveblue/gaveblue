@@ -163,3 +163,36 @@
  dialog#gb-picker-sheet[data-snap="partial"]{height:min(63dvh,710px)}
  dialog#gb-picker-sheet .gb-sheet-results{padding-bottom:16px}
 }
+
+/* GB+ 3.1.2 — dinheiro físico: mesmos tokens e superfícies da Carteira. */
+#cash-count-form{display:grid;gap:17px;min-width:0}
+#cash-count-form .detail-summary{margin:0;border:1px solid var(--border);border-radius:17px;background:var(--soft);padding:18px;text-align:center}
+#cash-count-form .detail-summary>strong{font-size:clamp(27px,6vw,34px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.gb-cash-section{min-width:0;display:grid;gap:8px}
+#cash-count-form .gb-cash-section>h3{font-size:14px;letter-spacing:-.015em;display:flex;align-items:center;justify-content:space-between;margin:0;color:var(--ink)}
+.gb-cash-section>h3>small{font-size:11px;font-weight:500;color:var(--muted)}
+.gb-cash-list{border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
+.gb-cash-row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 12px;min-height:70px;min-width:0}
+.gb-cash-row+.gb-cash-row{border-top:1px solid var(--border)}
+.gb-cash-identity{display:flex;align-items:center;gap:9px;min-width:0;flex:1;margin:0}
+.gb-cash-art{display:grid;place-items:center;flex:0 0 60px;width:60px;height:42px}
+.gb-cash-art svg{display:block;width:60px;height:38px}
+.gb-cash-label{display:grid;gap:3px;min-width:0}
+.gb-cash-label>b{font-size:13px;line-height:1.15;font-weight:650;color:var(--ink)}
+.gb-cash-label>small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gb-cash-stepper{display:grid;grid-template-columns:34px minmax(38px,48px) 34px;align-items:center;gap:2px;flex:none;background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:2px}
+#cash-count-form .gb-cash-stepper>button{display:grid;place-items:center;width:34px;height:38px;padding:0;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font:600 21px/1 system-ui;cursor:pointer;touch-action:manipulation}
+#cash-count-form .gb-cash-stepper>button:disabled{opacity:.38;cursor:default;background:transparent}
+#cash-count-form .gb-cash-stepper>button:not(:disabled):active{background:var(--ink);color:var(--surface)}
+#cash-count-form .gb-cash-stepper>input{display:block;width:100%;min-width:0;height:38px;min-height:38px;padding:0 2px;margin:0;border:0;background:transparent;box-shadow:none;text-align:center;font:650 16px/1 system-ui;color:var(--ink);font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+#cash-count-form .gb-cash-stepper>input::-webkit-inner-spin-button,#cash-count-form .gb-cash-stepper>input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#cash-count-form .gb-cash-stepper>:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media(max-width:380px){
+ .gb-cash-row{padding:9px 8px;gap:6px}
+ .gb-cash-identity{gap:6px}
+ .gb-cash-art{flex-basis:44px;width:44px}
+ .gb-cash-art svg{width:44px;height:32px}
+ .gb-cash-label>b{font-size:12px}
+ .gb-cash-stepper{grid-template-columns:30px minmax(33px,42px) 30px;gap:1px}
+ #cash-count-form .gb-cash-stepper>button{width:30px}
+}
