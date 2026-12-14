@@ -2026,6 +2026,15 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(busy||!db)ret
 }catch(error){fail(error);}});
 
 const CASH_DENOMS=[["n200",20000,"R$ 200"],["n100",10000,"R$ 100"],["n50",5000,"R$ 50"],["n20",2000,"R$ 20"],["n10",1000,"R$ 10"],["n5",500,"R$ 5"],["n2",200,"R$ 2"],["n1",100,"R$ 1 (antiga)"],["m100",100,"R$ 1"],["m50",50,"50 centavos"],["m25",25,"25 centavos"],["m10",10,"10 centavos"],["m5",5,"5 centavos"],["m1",1,"1 centavo"]];
+function cashIcon(key){
+ const colors={n200:'#59605b',n100:'#236c9a',n50:'#946124',n20:'#8b6b13',n10:'#aa4547',n5:'#7c4b9c',n2:'#397d83',n1:'#448253',m100:'#8a671e',m50:'#647080',m25:'#947020',m10:'#997121',m5:'#a35c42',m1:'#9a6147'};
+ const color=colors[key];if(!color)return '';
+ const note=key[0]==='n',value=key==='m100'?'1':key.slice(1),unit=note||key==='m100'?'R$':'¢';
+ const common='xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 60 38" width="60" height="38" style="flex:none;display:block;max-width:60px"';
+ const text='font-family="system-ui,sans-serif" font-weight="750" text-anchor="middle" fill="'+color+'"';
+ if(note)return '<svg '+common+'><rect x="1.5" y="4" width="57" height="30" rx="5" fill="'+color+'" fill-opacity=".12" stroke="'+color+'" stroke-width="1.5"/><path d="M6 14V9h7m34 20h7v-5M6 24v5h7m34-20h7v5" fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="1.2"/><text x="30" y="16" '+text+' font-size="7.5">'+unit+'</text><text x="30" y="28" '+text+' font-size="14">'+value+'</text></svg>';
+ return '<svg '+common+'><circle cx="30" cy="19" r="17.2" fill="'+color+'" fill-opacity=".15" stroke="'+color+'" stroke-width="1.7"/><circle cx="30" cy="19" r="13.7" fill="'+(key==='m100'?'#a8b1bb':color)+'" fill-opacity=".13" stroke="'+color+'" stroke-width=".8" stroke-dasharray="1.2 1.8"/><text x="30" y="15" '+text+' font-size="7">'+unit+'</text><text x="30" y="26" '+text+' font-size="13">'+value+'</text></svg>';
+}
 function cashNormalize(source={}){
  const result={};
  for(const [key] of CASH_DENOMS){
@@ -2061,7 +2070,7 @@ function cashPanel(a){
  const amount=record?cashSum(record.quantities):0;
  const canMove=!!record;
  const attrs='type="button" data-id="'+esc(a.id)+'"';
- const items=record?CASH_DENOMS.filter(([key])=>record.quantities[key]>0).map(([key,value,label])=>'<div><span>'+esc(key[0]==='n'?'Cédula · '+label:'Moeda · '+label)+' <small>× '+record.quantities[key]+'</small></span><b>'+money(value*record.quantities[key])+'</b></div>').join(''):'';
+ const items=record?CASH_DENOMS.filter(([key])=>record.quantities[key]>0).map(([key,value,label])=>'<div><span style="display:flex;align-items:center;gap:8px;min-width:0">'+cashIcon(key)+'<span>'+esc(key[0]==='n'?'Cédula · '+label:'Moeda · '+label)+' <small>× '+record.quantities[key]+'</small></span></span><b>'+money(value*record.quantities[key])+'</b></div>').join(''):'';
  return '<section class="gb-statement"><h3>Dinheiro físico</h3><div class="gb-statement-account"><span>Última contagem registrada</span><strong>'+(record?money(amount):'Não conferido')+'</strong><small>'+(record?esc(new Date(record.updatedAt).toLocaleString('pt-BR')):'Informe as cédulas e moedas que já estão no caixa.')+'</small></div>'+
  (record?'<p class="form-hint">Saldo financeiro: '+money(balance)+' · Diferença (físico − financeiro): '+money(amount-balance)+'. Movimentações comuns não identificam denominações: confira o caixa após utilizá-las.</p>':'')+
  '<div class="form-footer">'+button(record?'Conferir caixa':'Iniciar contagem','cash-count','small',attrs)+(canMove?button('Depositar','cash-deposit','primary',attrs)+button('Retirar','cash-withdraw','small',attrs):'')+'</div>'+
@@ -2074,7 +2083,7 @@ function cashForm(a,mode){
  if(!isCount&&!others.length)throw Error('Cadastre outra conta ativa para transferir o dinheiro.');
  const quantities=isCount&&record?record.quantities:cashNormalize();
  const rows=group=>CASH_DENOMS.filter(([key])=>key[0]===group).map(([key,value,label])=>
-  '<div style="display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(72px,auto);gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><label for="cash-'+key+'">'+esc(label)+'</label><input id="cash-'+key+'" name="'+key+'" type="number" inputmode="numeric" step="1" min="0" max="1000000" value="'+quantities[key]+'" required style="width:100%;min-width:0"><strong data-cash-line="'+key+'" style="text-align:right">'+money(value*quantities[key])+'</strong></div>').join('');
+  '<div style="display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(64px,auto);gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><label for="cash-'+key+'" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0">'+cashIcon(key)+'<span style="font-size:12px;overflow-wrap:anywhere">'+esc(label)+'</span></label><input id="cash-'+key+'" name="'+key+'" type="number" inputmode="numeric" step="1" min="0" max="1000000" value="'+quantities[key]+'" required style="width:100%;min-width:0"><strong data-cash-line="'+key+'" style="text-align:right">'+money(value*quantities[key])+'</strong></div>').join('');
  return '<form id="cash-count-form" data-id="'+esc(a.id)+'" data-mode="'+mode+'"><div class="detail-summary"><span>'+esc(a.name)+'</span><strong data-cash-total>'+money(cashSum(quantities))+'</strong><small>'+(isCount?'Total físico contado':'Total da movimentação')+'</small></div>'+
  (isCount?'<p class="form-hint">Informe todo o dinheiro existente. A conferência não altera o saldo financeiro.</p>':
  '<p class="form-hint">'+(isDeposit?'O valor sairá da conta de origem e entrará neste caixa.':'O valor sairá deste caixa e entrará na conta de destino.')+' Não é receita nem despesa.</p><div class="form-grid"><label class="full">'+(isDeposit?'Conta de origem':'Conta de destino')+'<select name="other" data-gb-native="true" required>'+others.map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name)+'</option>').join('')+'</select></label></div>')+
