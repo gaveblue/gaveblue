@@ -1,6 +1,6 @@
 // GB+ PWA network-first hotfix v3010 (2026-11-23; recuperação de abertura e serviço online): do not block installation on network requests,
 // automatically redirect app windows, or reload open financial forms.
-const CACHE='gb-plus-shell-v3010';
+const CACHE='gb-plus-shell-v3100';
 const CORE=['./','./index.html','./styles.css','./js/app.js','./js/update.js','./splash.css','./recuperar.html'];
 const scope=new URL(self.registration.scope);
 const inScope=url=>url.origin===scope.origin&&url.pathname.startsWith(scope.pathname);
