@@ -2025,9 +2025,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();if(busy||!db)ret
   else if(form.id==='period-form'){if(v.from>v.to)throw Error('O início deve ser anterior ao fim do período.');state.period='custom';state.range={from:v.from,to:v.to};savePeriodPreference();state.launchSelected=[];closeModal();render();}
 }catch(error){fail(error);}});
 
-const CASH_DENOMS=[["n200",20000,"R$ 200"],["n100",10000,"R$ 100"],["n50",5000,"R$ 50"],["n20",2000,"R$ 20"],["n10",1000,"R$ 10"],["n5",500,"R$ 5"],["n2",200,"R$ 2"],["n1",100,"R$ 1 (antiga)"],["m100",100,"R$ 1"],["m50",50,"50 centavos"],["m25",25,"25 centavos"],["m10",10,"10 centavos"],["m5",5,"5 centavos"],["m1",1,"1 centavo"]];
+const CASH_DENOMS=[["n200",20000,"R$ 200"],["n100",10000,"R$ 100"],["n50",5000,"R$ 50"],["n20",2000,"R$ 20"],["n10",1000,"R$ 10"],["n5",500,"R$ 5"],["n2",200,"R$ 2"],["m100",100,"R$ 1"],["m50",50,"50 centavos"],["m25",25,"25 centavos"],["m10",10,"10 centavos"],["m5",5,"5 centavos"]];
 function cashIcon(key){
- const colors={n200:'#59605b',n100:'#236c9a',n50:'#946124',n20:'#8b6b13',n10:'#aa4547',n5:'#7c4b9c',n2:'#397d83',n1:'#448253',m100:'#8a671e',m50:'#647080',m25:'#947020',m10:'#997121',m5:'#a35c42',m1:'#9a6147'};
+ const colors={n200:'#59605b',n100:'#236c9a',n50:'#946124',n20:'#8b6b13',n10:'#aa4547',n5:'#7c4b9c',n2:'#245b92',m100:'#8a671e',m50:'#647080',m25:'#947020',m10:'#997121',m5:'#a35c42'};
  const color=colors[key];if(!color)return '';
  const note=key[0]==='n',value=key==='m100'?'1':key.slice(1),unit=note||key==='m100'?'R$':'¢';
  const common='xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" viewBox="0 0 60 38" width="60" height="38" style="flex:none;display:block;max-width:60px"';
@@ -2087,7 +2087,7 @@ function cashForm(a,mode){
  return '<form id="cash-count-form" data-id="'+esc(a.id)+'" data-mode="'+mode+'"><div class="detail-summary"><span>'+esc(a.name)+'</span><strong data-cash-total>'+money(cashSum(quantities))+'</strong><small>'+(isCount?'Total físico contado':'Total da movimentação')+'</small></div>'+
  (isCount?'<p class="form-hint">Informe todo o dinheiro existente. A conferência não altera o saldo financeiro.</p>':
  '<p class="form-hint">'+(isDeposit?'O valor sairá da conta de origem e entrará neste caixa.':'O valor sairá deste caixa e entrará na conta de destino.')+' Não é receita nem despesa.</p><div class="form-grid"><label class="full">'+(isDeposit?'Conta de origem':'Conta de destino')+'<select name="other" data-gb-native="true" required>'+others.map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name)+'</option>').join('')+'</select></label></div>')+
- '<h3>Cédulas</h3>'+rows('n')+'<h3>Moedas</h3>'+rows('m')+'<p class="form-hint">A nota de R$ 1 e a moeda de 1 centavo são antigas, mas podem existir no caixa.</p>'+formFooter(isCount?'Salvar contagem':isDeposit?'Confirmar depósito':'Confirmar retirada')+'</form>';
+ '<h3>Cédulas</h3>'+rows('n')+'<h3>Moedas</h3>'+rows('m')+'<p class="form-hint">Contagem das denominações usuais do Real: 7 cédulas e 5 moedas.</p>'+formFooter(isCount?'Salvar contagem':isDeposit?'Confirmar depósito':'Confirmar retirada')+'</form>';
 }
 function cashRefresh(form){
  try{
