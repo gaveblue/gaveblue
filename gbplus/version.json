@@ -4,7 +4,7 @@
   "published_at": "2026-12-14T13:12:00Z",
   "title": "Controle de dinheiro físico",
   "notes": [
-    "Contagem de cédulas e moedas nas contas personalizadas.",
+    "Contagem de 7 cédulas e 5 moedas do Real, com símbolos vetoriais; sem a nota de R$ 1 e moeda de R$ 0,01.",
     "Depósitos e retiradas por denominação vinculados a transferências entre contas.",
     "Conferência física separada do saldo financeiro, sem duplicar lançamentos."
   ],
