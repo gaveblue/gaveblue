@@ -1,6 +1,6 @@
-// GB+ PWA network-first hotfix v3010 (2026-11-23; recuperação de abertura e serviço online): do not block installation on network requests,
+// GB+ PWA network-first hotfix v3101 (2026-12-14; sincronização da versão): do not block installation on network requests,
 // automatically redirect app windows, or reload open financial forms.
-const CACHE='gb-plus-shell-v3100';
+const CACHE='gb-plus-shell-v3101';
 const CORE=['./','./index.html','./styles.css','./js/app.js','./js/update.js','./splash.css','./recuperar.html'];
 const scope=new URL(self.registration.scope);
 const inScope=url=>url.origin===scope.origin&&url.pathname.startsWith(scope.pathname);
@@ -18,7 +18,7 @@ async function fallback(request){
  // instead of mixing JavaScript/CSS from incompatible builds.
  const requestURL=new URL(request.url);
  const versioned=requestURL.searchParams.has('v')||requestURL.searchParams.has('gbplus_release');
- const hit=await own.match(request,{ignoreSearch:true})||(versioned?await caches.match(request):null);
+ const hit=versioned?await own.match(request)||await caches.match(request):await own.match(request,{ignoreSearch:true});
  if(hit)return hit;
  if(request.mode==='navigate'){
   const offline=await own.match(new URL('./index.html',scope))||

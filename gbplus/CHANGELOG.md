@@ -1,5 +1,14 @@
 # CHANGELOG — GB+ Gestão Financeira
 
+## [3.1.1 — CORREÇÃO DE ATUALIZAÇÃO] — 2026-12-14
+- Versão HTML, manifesto de atualização e cache alinhados em 3.1.1 / 3101; destaques antigos substituídos pelas novidades reais.
+- Recursos versionados não usam cache com consulta diferente como fallback.
+- QA estrutural; navegador real e implantação pendentes.
+
+## [3.1.0 — DINHEIRO FÍSICO] — 2026-12-14
+- Conferência de 7 cédulas e 5 moedas em contas personalizadas, depósitos e retiradas por transferência e símbolos SVG.
+- Sem alteração de saldos existentes ou migração de banco.
+
 ## [3.0.10 — HOTFIX DE ABERTURA E RECUPERAÇÃO] — 2026-11-23
 - **Causa raiz:** projeto Supabase GB+ foi identificado como `INACTIVE`, impedindo login e leitura de documentos; solicitada sua reativação pela integração de gestão.
 - **Inicialização:** ao exceder o tempo de conexão, a tela orienta sobre indisponibilidade do servidor em vez de sugerir exclusivamente limpeza de cache; identifica modo offline.

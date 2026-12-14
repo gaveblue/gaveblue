@@ -1,12 +1,13 @@
 {
-  "version": "3.1.0",
-  "build": 3100,
-  "published_at": "2026-12-14T13:12:00Z",
-  "title": "Controle de dinheiro físico",
+  "version": "3.1.1",
+  "build": 3101,
+  "published_at": "2026-12-14T13:25:00Z",
+  "title": "Dinheiro físico e correção de atualização",
   "notes": [
-    "Contagem de 7 cédulas e 5 moedas do Real, com símbolos vetoriais; sem a nota de R$ 1 e moeda de R$ 0,01.",
-    "Depósitos e retiradas por denominação vinculados a transferências entre contas.",
-    "Conferência física separada do saldo financeiro, sem duplicar lançamentos."
+    "Controle de 7 cédulas e 5 moedas nas contas personalizadas.",
+    "Depósitos e retiradas por denominação, sem duplicar receitas ou despesas.",
+    "Conferência física do cofre e comparação com o saldo financeiro.",
+    "Correção da identificação da versão e dos destaques da atualização no celular e no computador."
   ],
   "assets": [
     "./splash.css",
@@ -214,24 +215,29 @@
   ],
   "highlights": [
     {
-      "icon": "filter",
-      "title": "Somente pendentes",
-      "description": "Filtre e selecione títulos novos sem baixa confirmada em um clique."
+      "icon": "wallet",
+      "title": "Dinheiro físico",
+      "description": "Conte 7 cédulas e 5 moedas do Real na sua conta personalizada."
     },
     {
-      "icon": "list",
-      "title": "Parceiros em grade",
-      "description": "Lista compacta com código, nome, documento, situação e paginação."
+      "icon": "repeat",
+      "title": "Depósitos e retiradas",
+      "description": "Movimente dinheiro por quantidade de cédulas e moedas entre suas contas."
     },
     {
-      "icon": "tag",
-      "title": "Via importação",
-      "description": "Origem visível, independente da categoria Outras receitas/Outras despesas."
+      "icon": "check",
+      "title": "Conferência do cofre",
+      "description": "Compare a contagem física com o saldo financeiro sem duplicar registros."
+    },
+    {
+      "icon": "gear",
+      "title": "Atualização corrigida",
+      "description": "Versão e novidades alinhadas no celular e no computador."
     }
   ],
-  "release_status": "published_qa_partial",
+  "release_status": "qa_partial",
   "homologation": {
-    "status": "published_static_qa_visual_pending",
-    "notes": "PR #131 mesclado no commit b44f7e5315734ad9edc96514ec97ad5cfeb631a5; GitHub Pages run 42945734990 concluído com sucesso em 11/11/2026 às 02:24:30 UTC. 18 verificações estruturais, checagens de sintaxe e 12 testes sintéticos de filtros, categorias e grade passaram na análise. GitHub Actions CI reportou failure com zero steps (não comprova execução/reprovação de código). Testes visuais Chrome/Edge desktop e fluxo real de importação/baixas ainda pendentes. Nenhuma importação automática dos dados do usuário."
+    "status": "static_qa_visual_pending",
+    "notes": "Metadados, destaques e cache alinhados na versão 3.1.1. Testes de navegador autenticado e implantação pública ainda pendentes."
   }
 }

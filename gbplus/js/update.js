@@ -257,6 +257,15 @@
      try{
       const response=await fetch(url,{cache:'no-store',signal:abort.signal});
       if(!response.ok)throw Error('Não foi possível baixar '+assets[idx]+' ('+response.status+').');
+      // A host/CDN can expose the new manifest before its HTML has propagated.
+      // Do not report installation success if the entry point is still older.
+      if(assets[idx]==='./index.html'||assets[idx]==='./'){
+       const html=await response.clone().text();
+       const doc=new DOMParser().parseFromString(html,'text/html');
+       const version=doc.querySelector('meta[name="gbplus-version"]')?.content;
+       const build=Number(doc.querySelector('meta[name="gbplus-build"]')?.content);
+       if(version!==manifest.version||build!==manifest.build)throw Error('A publicação ainda está se propagando. A página recebida não corresponde à versão '+manifest.version+'.');
+      }
       if(cache)await cache.put(new Request(url),response.clone());
       // Consume response if not caching; a mere fetch() does not ensure body download.
       else await response.arrayBuffer();
