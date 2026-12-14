@@ -90,7 +90,7 @@ function openModal(title,content){
  const isEntry=content.includes('id="title-form"');
  modal.classList.toggle('gb-entry-modal',isEntry);
  const compactForms=['account-form','transfer-form','payment-form','card-form',
-   'card-purchase-form','card-invoice-balance-form','category-form','partner-form'];
+   'card-purchase-form','card-invoice-balance-form','category-form','partner-form','cash-count-form'];
  modal.classList.toggle('gb30-finance-modal',!isEntry&&compactForms.some(id=>content.includes('id="'+id+'"')));
  modal.classList.toggle('gb-bank-import-modal',content.includes('id="gb-import-workspace"'));
  modal.classList.toggle('gb-fin-report-modal',content.includes('id="gb-report-workspace"')||content.includes('id="gb-erp-import-workspace"'));
@@ -857,6 +857,13 @@ function refreshEntrySchedule(form){
  }catch(error){target.textContent=error.message||'Revise os vencimentos.';}
 }
 const actions={
+  'cash-step':el=>{
+   const form=el.closest('#cash-count-form'),key=el.dataset.key,delta=Number(el.dataset.delta);
+   if(!form||!CASH_DENOMS.some(([id])=>id===key)||![-1,1].includes(delta))return;
+   const input=form.elements.namedItem(key),max=Number(input.max),current=Number(input.value);
+   input.value=String(Math.max(0,Math.min(max,(Number.isSafeInteger(current)?current:0)+delta)));
+   cashRefresh(form);
+  },
   'partner-page-prev':()=>{state.partnerPage=Math.max(0,(state.partnerPage||0)-1);render();},
   'partner-page-next':()=>{
    const count=db.partners.filter(p=>`${p.name} ${p.tradeName} ${p.document} ${p.sankhyaCode||''}`
@@ -2083,17 +2090,24 @@ function cashForm(a,mode){
  if(!isCount&&!others.length)throw Error('Cadastre outra conta ativa para transferir o dinheiro.');
  const quantities=isCount&&record?record.quantities:cashNormalize();
  const rows=group=>CASH_DENOMS.filter(([key])=>key[0]===group).map(([key,value,label])=>
-  '<div style="display:grid;grid-template-columns:minmax(0,1fr) 66px minmax(64px,auto);gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)"><label for="cash-'+key+'" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0">'+cashIcon(key)+'<span style="font-size:12px;overflow-wrap:anywhere">'+esc(label)+'</span></label><input id="cash-'+key+'" name="'+key+'" type="number" inputmode="numeric" step="1" min="0" max="1000000" value="'+quantities[key]+'" required style="width:100%;min-width:0"><strong data-cash-line="'+key+'" style="text-align:right">'+money(value*quantities[key])+'</strong></div>').join('');
+  '<div class="gb-cash-row"><label class="gb-cash-identity" for="cash-'+key+'"><span class="gb-cash-art">'+cashIcon(key)+'</span><span class="gb-cash-label"><b>'+esc(label)+'</b><small data-cash-line="'+key+'">'+money(value*quantities[key])+'</small></span></label><div class="gb-cash-stepper"><button type="button" data-action="cash-step" data-key="'+key+'" data-delta="-1" aria-label="Diminuir '+esc(label)+'" '+(quantities[key]===0?'disabled':'')+'>−</button><input id="cash-'+key+'" name="'+key+'" type="number" inputmode="numeric" step="1" min="0" max="'+(mode==='withdraw'?record.quantities[key]:1000000)+'" value="'+quantities[key]+'" required data-gb-native="true" aria-label="Quantidade de '+esc(label)+'"><button type="button" data-action="cash-step" data-key="'+key+'" data-delta="1" aria-label="Aumentar '+esc(label)+'" '+(mode==='withdraw'&&record.quantities[key]===0?'disabled':'')+'>+</button></div></div>').join('');
  return '<form id="cash-count-form" data-id="'+esc(a.id)+'" data-mode="'+mode+'"><div class="detail-summary"><span>'+esc(a.name)+'</span><strong data-cash-total>'+money(cashSum(quantities))+'</strong><small>'+(isCount?'Total físico contado':'Total da movimentação')+'</small></div>'+
  (isCount?'<p class="form-hint">Informe todo o dinheiro existente. A conferência não altera o saldo financeiro.</p>':
  '<p class="form-hint">'+(isDeposit?'O valor sairá da conta de origem e entrará neste caixa.':'O valor sairá deste caixa e entrará na conta de destino.')+' Não é receita nem despesa.</p><div class="form-grid"><label class="full">'+(isDeposit?'Conta de origem':'Conta de destino')+'<select name="other" data-gb-native="true" required>'+others.map(row=>'<option value="'+esc(row.id)+'">'+esc(row.name)+'</option>').join('')+'</select></label></div>')+
- '<h3>Cédulas</h3>'+rows('n')+'<h3>Moedas</h3>'+rows('m')+'<p class="form-hint">Contagem das denominações usuais do Real: 7 cédulas e 5 moedas.</p>'+formFooter(isCount?'Salvar contagem':isDeposit?'Confirmar depósito':'Confirmar retirada')+'</form>';
+ '<section class="gb-cash-section"><h3>Cédulas <small>7 valores</small></h3><div class="gb-cash-list">'+rows('n')+'</div></section><section class="gb-cash-section"><h3>Moedas <small>5 valores</small></h3><div class="gb-cash-list">'+rows('m')+'</div></section>'+formFooter(isCount?'Salvar contagem':isDeposit?'Confirmar depósito':'Confirmar retirada')+'</form>';
 }
 function cashRefresh(form){
  try{
   const q=cashNormalize(Object.fromEntries(new FormData(form)));
+  if(CASH_DENOMS.some(([key])=>q[key]>Number(form.elements.namedItem(key).max)))throw Error('Quantidade superior ao disponível.');
   form.querySelector('[data-cash-total]').textContent=money(cashSum(q));
-  for(const [key,value] of CASH_DENOMS)form.querySelector('[data-cash-line="'+key+'"]').textContent=money(q[key]*value);
+  for(const [key,value] of CASH_DENOMS){
+   const input=form.elements.namedItem(key),line=form.querySelector('[data-cash-line="'+key+'"]');
+   line.textContent=money(q[key]*value);
+   const row=input.closest('.gb-cash-stepper');
+   row.querySelector('[data-delta="-1"]').disabled=q[key]===0;
+   row.querySelector('[data-delta="1"]').disabled=q[key]>=Number(input.max);
+  }
  }catch{form.querySelector('[data-cash-total]').textContent='Quantidade inválida';}
 }
 
