@@ -62,8 +62,11 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .actions button{width:45%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#ff8cb7,#ec477e);box-shadow:0 5px #9f315d,inset 0 2px 2px #fff7;color:#702344;font-size:22px;transform:rotate(18deg)}
 #pause{background:linear-gradient(145deg,#554e73,#37314e);box-shadow:0 5px #221c38,inset 0 2px #fff3;color:#ddd4f7;font-size:16px}
 .actions button:active{translate:0 4px}
-#gesture{width:43%;text-align:center;font:bold 12px monospace;line-height:1.5}
-#gesture b{display:block;font-size:32px}
+.controls.swipe,.controls.swipe *{touch-action:none;-webkit-touch-callout:none}
+#gesture{width:47%;aspect-ratio:1.12;display:grid;place-content:center;justify-items:center;gap:5px;border:1px solid #57458d55;border-radius:22px;background:radial-gradient(#57458d36 1px,transparent 1.3px) 0 0/10px 10px,#60449f1c;box-shadow:inset 0 3px 6px #45307140,0 2px #ffffff42;font:bold 11px monospace;cursor:grab}
+#gesture svg{width:clamp(52px,8dvh,80px);color:#59418d;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#gesture[data-dir] svg{color:#37215e}
+#gesture[data-dir="1"] .east,#gesture[data-dir="-1"] .west,#gesture[data-dir="-18"] .north,#gesture[data-dir="18"] .south{stroke:#deff85;stroke-width:6}
 footer{justify-content:flex-start;gap:8px}
 footer button{font:bold 10px monospace;letter-spacing:1px;height:46px}
 footer button:before{content:'';display:block;margin:0 auto 9px;width:38px;height:10px;border-radius:10px;background:#51466c;box-shadow:0 3px #302749;transform:rotate(-9deg)}
@@ -91,10 +94,14 @@ nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stro
 <div class="hud"><div>PONTOS<strong id="score"></strong></div><div>NÍVEL<strong id="level"></strong></div><div>RECORDE<strong id="best"></strong></div></div>
 <button id="board" aria-label="Tabuleiro da cobrinha. Toque para jogar ou continuar"><canvas width="360" height="360"></canvas><span id="overlay" aria-live="polite"><b id="title"></b><span id="message"></span></span></button>
 </div><div id="hint"></div></div>
-<div class="controls">
+<div class="controls" id="controls">
 <div class="actions"><button id="pause" aria-label="Pausar ou continuar">Ⅱ</button><button id="start" aria-label="Jogar">A</button></div>
 <div class="pad" id="pad"><button data-d="-18" aria-label="Cima">▲</button><button data-d="-1" aria-label="Esquerda">◀</button><i></i><button data-d="1" aria-label="Direita">▶</button><button data-d="18" aria-label="Baixo">▼</button></div>
-<div hidden id="gesture"><b>↕ ↔</b>Deslize no tabuleiro</div>
+<div hidden id="gesture" role="group" aria-label="Deslize aqui para mover a cobrinha">
+<svg viewBox="0 0 80 80" aria-hidden="true">
+<path class="north" d="M32 16l8-8 8 8M40 9v16"/><path class="south" d="M32 64l8 8 8-8M40 71V55"/>
+<path class="west" d="M16 32l-8 8 8 8M9 40h16"/><path class="east" d="M64 32l8 8-8 8M71 40H55"/>
+<circle cx="40" cy="40" r="7"/></svg>Deslize aqui</div>
 </div>
 <footer><button id="sound"></button><button id="reset">RESET</button><i></i></footer>
 </main>
@@ -107,7 +114,7 @@ nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stro
 <dialog id="options" aria-labelledby="optionsTitle"><form method="dialog">
 <h2 id="optionsTitle">Configurações</h2>Como você quer controlar a cobrinha?
 <label><input type="radio" name="mode" value="pad">Usar o direcional</label>
-<label><input type="radio" name="mode" value="swipe">Deslizar no tabuleiro</label>
+<label><input type="radio" name="mode" value="swipe">Deslizar na tela ou no painel inferior</label>
 <button value="save">Salvar</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id);
@@ -128,8 +135,8 @@ function beep(hz,delay=0){
  }catch{}
 }
 function settings(){
- $('pad').hidden=swipe;$('gesture').hidden=!swipe;
- $('hint').textContent=swipe?'DESLIZE NO TABULEIRO':'USE O DIRECIONAL';
+ $('controls').className=swipe?'controls swipe':'controls';$('pad').hidden=swipe;$('gesture').hidden=!swipe;
+ $('hint').textContent=swipe?'DESLIZE NA TELA OU NO PAINEL':'USE O DIRECIONAL';
  $('sound').textContent=sound?'SOM ON':'SOM OFF';
 }
 function hud(){
@@ -236,25 +243,44 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)state==='play'?pause():play();
  }else if(key==='r')reset();
 });
-board.onpointerdown=e=>{
- if(!e.isPrimary)return;
- board.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
-};
+const controls=$('controls'),gesture=$('gesture');
+let feedback;
 function drag(e){
  if(!pointer||pointer.id!==e.pointerId)return;
  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
  if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
  pointer.moved=true;
- if(swipe)turn(Math.abs(dx)>Math.abs(dy)?(dx>0?1:-1):(dy>0?18:-18));
  pointer.x=e.clientX;pointer.y=e.clientY;
+ if(!swipe)return;
+ const dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:-1):(dy>0?18:-18);
+ turn(dir);
+ gesture.dataset.dir=dir;
+ clearTimeout(feedback);
+ feedback=setTimeout(()=>delete gesture.dataset.dir,180);
 }
-board.onpointermove=drag;
-board.onpointerup=e=>{
- if(pointer?.id!==e.pointerId)return;
- drag(e);if(!pointer.moved)play();pointer=null;
-};
+for(const area of [board,controls]){
+ area.onpointerdown=e=>{
+  if(!e.isPrimary||pointer||(area===controls&&!swipe))return;
+  // Capture on the whole surface so a swipe starting on A or pause
+  // cannot trigger a button click when the finger lifts.
+  area.setPointerCapture(e.pointerId);
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,target:e.target};
+ };
+ area.onpointermove=drag;
+ area.onpointerup=e=>{
+  if(pointer?.id!==e.pointerId)return;
+  drag(e);
+  const {moved,target}=pointer;
+  pointer=null;
+  if(moved)return;
+  if(area===board||target===$('start'))play();
+  else if(target===$('pause'))pause();
+ };
+ area.onlostpointercapture=area.onpointercancel=e=>{
+  if(pointer?.id===e.pointerId)pointer=null;
+ };
+}
 board.onclick=e=>{if(!e.detail)play()};
-board.onpointercancel=()=>pointer=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
 settings();reset();
 </script>
