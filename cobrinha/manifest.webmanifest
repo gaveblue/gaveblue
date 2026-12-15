@@ -1,0 +1,18 @@
+{
+  "id": "/cobrinha/",
+  "name": "Cobrinha • GB Arcade",
+  "short_name": "Cobrinha",
+  "description": "Pegue as frutas e tente bater seu recorde no jogo da cobrinha da GaveBlue.",
+  "lang": "pt-BR",
+  "start_url": "/cobrinha/",
+  "scope": "/cobrinha/",
+  "display": "standalone",
+  "theme_color": "#241b37",
+  "background_color": "#14121f",
+  "categories": ["games"],
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

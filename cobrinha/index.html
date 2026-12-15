@@ -3,6 +3,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cobrinha | GB Arcade</title>
+<meta name="theme-color" content="#241b37">
+<meta name="description" content="Pegue as frutas, desvie da cauda e tente bater seu recorde. Jogue grátis no celular ou no computador.">
+<link rel="canonical" href="https://gaveblue.com.br/cobrinha/">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple.png">
+<meta name="apple-mobile-web-app-title" content="Cobrinha">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GaveBlue">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://gaveblue.com.br/cobrinha/">
+<meta property="og:title" content="Cobrinha | GB Arcade">
+<meta property="og:description" content="Quantas frutas você consegue pegar? Toque para jogar de graça.">
+<meta property="og:image" content="https://gaveblue.com.br/cobrinha/capa.jpg">
+<meta property="og:image:secure_url" content="https://gaveblue.com.br/cobrinha/capa.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cobrinha verde em pixel art e uma maçã vermelha no jogo da GaveBlue">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cobrinha | GB Arcade">
+<meta name="twitter:image" content="https://gaveblue.com.br/cobrinha/capa.jpg">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;background:radial-gradient(ellipse at 50% 32%,#382b51,#14121f 80%);font:14px Arial;color:#38295d;user-select:none;-webkit-user-select:none}
@@ -52,6 +76,14 @@ label{display:flex;align-items:center;gap:10px;padding:15px 10px;border:2px soli
 label:has(:checked){border-color:#7455bb;background:#e4d9ff}
 input{accent-color:#6541b3;width:18px;height:18px}
 dialog button{background:#422d71;color:white;border-radius:12px;width:100%;padding:14px;margin-top:8px}
+nav{display:flex;gap:10px;justify-content:center;margin:0 auto 8px}
+nav button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:16px;background:#382d52;color:#f4eeff;font-size:13px;padding:12px 16px;min-height:44px}
+nav button:first-child{background:#c1da83;color:#263e28}
+nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#info input{width:100%;height:42px;border:1px solid #907bbd;border-radius:9px;padding:6px;user-select:text}
+#info p{line-height:1.5}
+@media(max-height:830px){main{width:min(94vw,max(280px,46dvh))}header{height:44px}aside{font-size:11px}.controls{margin:5% 1% 3%}}
+@media(display-mode:standalone){#install{display:none}}
 </style>
 <main>
 <header><div>GB <small>ARCADE</small></div><button id="settings"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 6h5m4 0h11M2 18h11m4 0h5"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg>Configurações</button></header>
@@ -66,6 +98,11 @@ dialog button{background:#422d71;color:white;border-radius:12px;width:100%;paddi
 </div>
 <footer><button id="sound"></button><button id="reset">RESET</button><i></i></footer>
 </main>
+<nav aria-label="Aplicativo">
+<button id="install"><svg viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Instalar app</button>
+<button id="share"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/></svg>Compartilhar</button>
+</nav>
+<dialog id="info" aria-labelledby="infoTitle"><h2 id="infoTitle"></h2><p id="detail"></p><input readonly hidden aria-label="Link do jogo" id="link"><form method="dialog"><button>Fechar</button></form></dialog>
 <aside>A para jogar · Ⅱ para pausar · 10 pontos por fruta<br>Teclado: setas para mover e espaço para pausar</aside>
 <dialog id="options" aria-labelledby="optionsTitle"><form method="dialog">
 <h2 id="optionsTitle">Configurações</h2>Como você quer controlar a cobrinha?
@@ -192,7 +229,7 @@ document.querySelectorAll('[data-d]').forEach(b=>{
  b.onclick=e=>{if(!e.detail&&!swipe)turn(+b.dataset.d)};
 });
 document.addEventListener('keydown',e=>{
- if(options.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(options.open||$("info").open||e.ctrlKey||e.metaKey||e.altKey)return;
  const key=e.key.toLowerCase(),dir={arrowup:-18,arrowdown:18,arrowleft:-1,arrowright:1,w:-18,s:18,a:-1,d:1}[key];
  if(dir){e.preventDefault();if(!e.repeat)turn(dir)}
  else if(key===' '||key==='p'||(key==='enter'&&e.target===document.body)){
@@ -220,5 +257,51 @@ board.onclick=e=>{if(!e.detail)play()};
 board.onpointercancel=()=>pointer=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
 settings();reset();
+</script>
+
+
+<script>
+(()=>{
+ const url=document.querySelector('link[rel=canonical]').href;
+ const install=$('install'), info=$('info');
+ let promptEvent;
+ const pauseGame=()=>{if(state==='play')pause()};
+ function notice(title,detail,copy=false){
+  $('infoTitle').textContent=title;
+  $('detail').textContent=detail;
+  $('link').hidden=!copy;
+  $('link').value=url;
+  info.showModal();
+  if(copy)$('link').select();
+ }
+ if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Falha no modo offline',e));
+ }
+ if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)install.hidden=true;
+ window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();promptEvent=e;
+ });
+ window.addEventListener('appinstalled',()=>{install.hidden=true;promptEvent=null});
+ install.onclick=async()=>{
+  pauseGame();
+  if(promptEvent){
+   const event=promptEvent;
+   promptEvent=null;
+   try{await event.prompt();await event.userChoice;return}catch{}
+  }
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  notice('Instalar Cobrinha',ios?'Abra o jogo no Safari. Toque em Compartilhar, escolha “Adicionar à Tela de Início” e confirme em “Adicionar”.':'Abra o jogo no Chrome ou Edge. No menu do navegador, procure “Instalar aplicativo” ou “Adicionar à tela inicial”. Se estiver dentro do WhatsApp, abra primeiro no navegador.');
+ };
+ $('share').onclick=async()=>{
+  pauseGame();
+  if(navigator.share){
+   try{await navigator.share({url});return}catch(e){if(e.name==='AbortError')return}
+  }
+  try{
+   await navigator.clipboard.writeText(url);
+   notice('Link copiado','Cole o link no WhatsApp e aguarde a prévia antes de enviar.');
+  }catch{notice('Compartilhar','Copie o link para enviar no WhatsApp.',true)}
+ };
+})();
 </script>
 </html>
