@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cobrinha | GB Arcade</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-content:center;background:radial-gradient(ellipse at 50% 32%,#382b51,#14121f 80%);font:14px Arial;color:#38295d;user-select:none;-webkit-user-select:none}
+main{width:min(94vw,410px,max(286px,52dvh));margin:10px auto 18px;padding:0 5% 5%;background:linear-gradient(135deg,#b9a3f0,#9276d4);border:2px solid #c5aff8;border-radius:28px 28px 54px 28px;box-shadow:0 8px #61499a,0 22px 46px #0007}
+header,footer,.controls,.hud,.actions{display:flex;align-items:center;justify-content:space-between}
+header{height:52px;font:bold italic 19px Arial}
+small{font:700 10px monospace;letter-spacing:2px}
+small:after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#dcff87;box-shadow:0 0 8px #daff7f;margin:0 7px}
+button{font:inherit;font-weight:bold;border:none;cursor:pointer;background:none;color:inherit;touch-action:manipulation}
+#settings{font:700 12px Arial;display:flex;align-items:center;gap:5px;padding:0 2px;height:44px}
+.bezel{background:#2b2642;padding:12px 12px 9px;border-radius:16px 16px 30px 16px;box-shadow:inset 0 3px 5px #17122a,0 2px #fff4}
+.screen{background:#c1da83;border-radius:6px;overflow:hidden;color:#263e28;font:bold 10px monospace;box-shadow:inset 0 2px 7px #30452266}
+.hud{padding:10px 12px 6px;border-bottom:2px solid #354c3438;letter-spacing:1px}
+.hud div:nth-child(2){text-align:center}.hud div:last-child{text-align:right}
+strong{display:block;font-size:19px}
+#board{display:block;width:100%;position:relative;touch-action:none;padding:0}
+canvas{display:block;width:100%;image-rendering:pixelated}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#c1da83e8;font-size:12px;pointer-events:none}
+#overlay.ready{justify-content:space-between;padding:11% 0 14%;background:none}
+#overlay b{font-size:clamp(25px,4vh,37px);letter-spacing:-2px;text-shadow:2px 2px #97b362}
+[hidden]{display:none!important}
+#hint{text-align:center;color:#cdc3e7;font:bold 10px monospace;letter-spacing:1px;margin-top:9px}
+.controls{margin:6% 1% 4%}
+.pad{display:grid;width:42%;aspect-ratio:1;grid-template:repeat(3,1fr)/repeat(3,1fr);filter:drop-shadow(0 5px #1a152d)}
+.pad button,.pad i{background:#35304c;color:#b6afcf;display:grid;place-items:center;touch-action:none;padding:0}
+.pad button:active{background:#594b74;color:white}
+.pad i{grid-area:2/2}.pad i:before{content:'';width:60%;height:60%;border-radius:50%;background:#282439;box-shadow:inset 0 2px 3px #171425,0 1px #60587d}
+[data-d="-18"]{grid-area:1/2;border-radius:8px 8px 0 0}
+[data-d="18"]{grid-area:3/2;border-radius:0 0 8px 8px}
+[data-d="-1"]{grid-area:2/1;border-radius:8px 0 0 8px}
+[data-d="1"]{grid-area:2/3;border-radius:0 8px 8px 0}
+.actions{width:47%;transform:rotate(-18deg);background:#56448e30;padding:9px 4%;border-radius:80px;box-shadow:inset 1px 2px 4px #46387855}
+.actions button{width:45%;aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#ff8cb7,#ec477e);box-shadow:0 5px #9f315d,inset 0 2px 2px #fff7;color:#702344;font-size:22px;transform:rotate(18deg)}
+#pause{background:linear-gradient(145deg,#554e73,#37314e);box-shadow:0 5px #221c38,inset 0 2px #fff3;color:#ddd4f7;font-size:16px}
+.actions button:active{translate:0 4px}
+#gesture{width:43%;text-align:center;font:bold 12px monospace;line-height:1.5}
+#gesture b{display:block;font-size:32px}
+footer{justify-content:flex-start;gap:8px}
+footer button{font:bold 10px monospace;letter-spacing:1px;height:46px}
+footer button:before{content:'';display:block;margin:0 auto 9px;width:38px;height:10px;border-radius:10px;background:#51466c;box-shadow:0 3px #302749;transform:rotate(-9deg)}
+footer i{margin:0 10px 0 auto;width:60px;height:31px;background:repeating-linear-gradient(90deg,#57458d 0 5px,transparent 5px 11px);transform:rotate(-24deg)}
+aside{color:#c4b8df;text-align:center;font-size:12px;line-height:1.6;margin-bottom:8px}
+dialog{width:min(90vw,340px);border:2px solid #c4aff5;border-radius:22px;padding:22px;background:#efeaff;color:#33264e}
+dialog::backdrop{background:#100b22b8}
+h2{margin:0 0 16px}
+label{display:flex;align-items:center;gap:10px;padding:15px 10px;border:2px solid #d7ceee;border-radius:14px;margin:10px 0;font-weight:bold}
+label:has(:checked){border-color:#7455bb;background:#e4d9ff}
+input{accent-color:#6541b3;width:18px;height:18px}
+dialog button{background:#422d71;color:white;border-radius:12px;width:100%;padding:14px;margin-top:8px}
+</style>
+<main>
+<header><div>GB <small>ARCADE</small></div><button id="settings"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M2 6h5m4 0h11M2 18h11m4 0h5"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="18" r="2.5"/></svg>Configurações</button></header>
+<div class="bezel"><div class="screen">
+<div class="hud"><div>PONTOS<strong id="score"></strong></div><div>NÍVEL<strong id="level"></strong></div><div>RECORDE<strong id="best"></strong></div></div>
+<button id="board" aria-label="Tabuleiro da cobrinha. Toque para jogar ou continuar"><canvas width="360" height="360"></canvas><span id="overlay" aria-live="polite"><b id="title"></b><span id="message"></span></span></button>
+</div><div id="hint"></div></div>
+<div class="controls">
+<div class="actions"><button id="pause" aria-label="Pausar ou continuar">Ⅱ</button><button id="start" aria-label="Jogar">A</button></div>
+<div class="pad" id="pad"><button data-d="-18" aria-label="Cima">▲</button><button data-d="-1" aria-label="Esquerda">◀</button><i></i><button data-d="1" aria-label="Direita">▶</button><button data-d="18" aria-label="Baixo">▼</button></div>
+<div hidden id="gesture"><b>↕ ↔</b>Deslize no tabuleiro</div>
+</div>
+<footer><button id="sound"></button><button id="reset">RESET</button><i></i></footer>
+</main>
+<aside>A para jogar · Ⅱ para pausar · 10 pontos por fruta<br>Teclado: setas para mover e espaço para pausar</aside>
+<dialog id="options" aria-labelledby="optionsTitle"><form method="dialog">
+<h2 id="optionsTitle">Configurações</h2>Como você quer controlar a cobrinha?
+<label><input type="radio" name="mode" value="pad">Usar o direcional</label>
+<label><input type="radio" name="mode" value="swipe">Deslizar no tabuleiro</label>
+<button value="save">Salvar</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const ctx=document.querySelector('canvas').getContext('2d');
+function read(key){try{return localStorage.getItem('gb-cobrinha-'+key)}catch{}}
+function save(key,value){try{localStorage.setItem('gb-cobrinha-'+key,value)}catch{}}
+let best=Number(read('best'))||0,swipe=read('mode')==='swipe',sound=read('sound')!=='off';
+let s,d,q,f,score,state,timer,audio,pointer;
+function beep(hz,delay=0){
+ if(!sound)return;
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume();
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+delay;
+  o.type='square';o.frequency.value=hz;g.gain.setValueAtTime(.035,t);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.15);
+  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.15);
+ }catch{}
+}
+function settings(){
+ $('pad').hidden=swipe;$('gesture').hidden=!swipe;
+ $('hint').textContent=swipe?'DESLIZE NO TABULEIRO':'USE O DIRECIONAL';
+ $('sound').textContent=sound?'SOM ON':'SOM OFF';
+}
+function hud(){
+ $('score').textContent=String(score).padStart(4,'0');
+ $('best').textContent=String(best).padStart(4,'0');
+ $('level').textContent=String(1+Math.floor(score/50)).padStart(2,'0');
+}
+function reset(){
+ clearTimeout(timer);s=[135,134,133,132,150,168,167,166,165];
+ d=1;q=[];f=139;score=0;state='ready';pointer=null;hud();draw();show();
+}
+function show(){
+ $('overlay').hidden=state==='play';
+ $('overlay').className=state;
+ $('title').textContent=({ready:'COBRINHA',paused:'PAUSA',end:'FIM DE JOGO',win:'VOCÊ VENCEU!'})[state]||'';
+ $('message').textContent=state==='ready'?'▶ TOQUE PARA JOGAR':state==='paused'?'▶ TOQUE PARA VOLTAR':state==='play'?'':score+' PTS · JOGAR DE NOVO';
+ $('pause').textContent=state==='paused'?'▶':'Ⅱ';
+}
+function play(){
+ if(state==='play')return;
+ if(state==='end'||state==='win')reset();
+ state='play';show();beep(440);beep(660,.08);schedule();
+}
+function pause(){
+ if(state==='paused')return play();
+ if(state!=='play')return;
+ clearTimeout(timer);state='paused';pointer=null;show();beep(330);
+}
+function turn(dir){
+ if(state==='ready')play();
+ if(state!=='play'||q.length>=2)return;
+ if(Math.abs(q.at(-1)||d)!==Math.abs(dir))q.push(dir);
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(step,Math.max(72,185-Math.floor(score/50)*13))}
+function step(){
+ if(state!=='play')return;
+ d=q.shift()||d;
+ const h=s[0],n=h+d,eat=n===f;
+ if(n<0||n>=324||Math.abs(n%18-h%18)>1||s.slice(0,eat?s.length:-1).includes(n)){
+  state='end';show();beep(300);beep(220,.12);beep(110,.25);return;
+ }
+ s.unshift(n);
+ if(!eat)s.pop();
+ else{
+  score+=10;
+  if(score>best){best=score;save('best',best)}
+  const free=Array.from({length:324},(_,i)=>i).filter(i=>!s.includes(i));
+  f=free[Math.floor(Math.random()*free.length)];
+  beep(740);beep(1040,.065);hud();
+  if(!free.length){state='win';show();draw();return}
+ }
+ draw();schedule();
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function draw(){
+ ctx.clearRect(0,0,360,360);
+ for(let i=0;i<324;i++)rect(i%18*20+1,Math.floor(i/18)*20+1,18,18,'#30482709');
+ const ink='#253e29',light='#c1da83';
+ if(f!==undefined){
+  const apple=['000001100','000011000','011101110','111111111','101111111','111111111','011111110','011111110','001101100'];
+  apple.forEach((row,j)=>[...row].forEach((p,i)=>{
+   if(p==='1')rect(f%18*20+1+i*2,Math.floor(f/18)*20+1+j*2,2,2,ink);
+  }));
+ }
+ for(let i=s.length-1;i>=0;i--){
+  const p=s[i],x=p%18*20,y=Math.floor(p/18)*20;
+  if(i){
+   const next=s[i-1],dx=next%18-p%18,dy=Math.floor(next/18)-Math.floor(p/18);
+   rect(x+4+Math.min(0,dx*20),y+4+Math.min(0,dy*20),12+Math.abs(dx*20),12+Math.abs(dy*20),'#344e30');
+   rect(x+2,y+2,16,16,'#344e30');rect(x+5,y+5,4,4,'#789653');rect(x+11,y+11,3,3,'#789653');
+  }else{
+   rect(x+1,y+2,18,16,ink);rect(x+3,y,14,20,ink);
+   for(const a of [3,13]){
+    if(Math.abs(d)===1)rect(x+(d===1?11:5),y+a,4,4,light);
+    else rect(x+a,y+(d===18?11:5),4,4,light);
+   }
+  }
+ }
+}
+const options=$('options'),board=$('board');
+$('settings').onclick=()=>{
+ if(state==='play')pause();
+ options.returnValue='';
+ options.querySelector('form').elements.mode.value=swipe?'swipe':'pad';
+ options.showModal();
+};
+options.onclose=()=>{
+ if(options.returnValue==='save'){
+  const mode=options.querySelector('form').elements.mode.value;
+  swipe=mode==='swipe';save('mode',mode);settings();
+ }
+};
+$('start').onclick=play;$('pause').onclick=pause;$('reset').onclick=()=>{reset();beep(260)};
+$('sound').onclick=()=>{sound=!sound;save('sound',sound?'on':'off');settings();beep(600)};
+document.querySelectorAll('[data-d]').forEach(b=>{
+ b.onpointerdown=e=>{e.preventDefault();if(!swipe)turn(+b.dataset.d)};
+ b.onclick=e=>{if(!e.detail&&!swipe)turn(+b.dataset.d)};
+});
+document.addEventListener('keydown',e=>{
+ if(options.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ const key=e.key.toLowerCase(),dir={arrowup:-18,arrowdown:18,arrowleft:-1,arrowright:1,w:-18,s:18,a:-1,d:1}[key];
+ if(dir){e.preventDefault();if(!e.repeat)turn(dir)}
+ else if(key===' '||key==='p'||(key==='enter'&&e.target===document.body)){
+  e.preventDefault();if(!e.repeat)state==='play'?pause():play();
+ }else if(key==='r')reset();
+});
+board.onpointerdown=e=>{
+ if(!e.isPrimary)return;
+ board.setPointerCapture(e.pointerId);pointer={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
+};
+function drag(e){
+ if(!pointer||pointer.id!==e.pointerId)return;
+ const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;
+ pointer.moved=true;
+ if(swipe)turn(Math.abs(dx)>Math.abs(dy)?(dx>0?1:-1):(dy>0?18:-18));
+ pointer.x=e.clientX;pointer.y=e.clientY;
+}
+board.onpointermove=drag;
+board.onpointerup=e=>{
+ if(pointer?.id!==e.pointerId)return;
+ drag(e);if(!pointer.moved)play();pointer=null;
+};
+board.onclick=e=>{if(!e.detail)play()};
+board.onpointercancel=()=>pointer=null;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+settings();reset();
+</script>
+</html>
