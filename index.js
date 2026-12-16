@@ -251,6 +251,15 @@ const pages = {
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6" /></svg>
               </span>
             </a>
+            <a href="/cobrinha/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-violet-400/25 bg-gradient-to-br from-violet-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-7 hover:border-violet-400/50 transition-all relative overflow-hidden">
+              <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-violet-500 text-white text-xs font-bold shadow-lg">Jogo</span>
+              <img src="/cobrinha/icon-192.png" alt="" width="56" height="56" loading="lazy" class="w-14 h-14 rounded-2xl mb-5">
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">Cobrinha</h3>
+              <p class="text-slate-300 leading-relaxed">Pegue as maçãs e tente bater seu recorde sem esbarrar na parede ou na própria cauda. Jogue com gestos, direcional ou teclado.</p>
+              <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-lime-300">Jogar grátis
+                <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </span>
+            </a>
           </div>
         </section>
         <section class="custom-solutions-section mt-12 sm:mt-16 rounded-[1.5rem] sm:rounded-[2rem] border border-slate-700/50 bg-gradient-to-br from-slate-900/90 via-slate-950/85 to-slate-900/90 p-5 sm:p-8 lg:p-10 shadow-2xl shadow-fuchsia-950/20">
