@@ -65,8 +65,16 @@ function flow(end=state.end){let pays=planMap(),origMap=originalMap(),baseline=r
 function totals(end=state.end){let f=flow(end),last=f.at(-1),low=f.reduce((a,b)=>a.bal<=b.bal?a:b),origLow=f.reduce((a,b)=>a.orig<=b.orig?a:b);return{f,last,low,origLow,pay:sum(f.map(x=>x.sp)),orc:sum(f.map(x=>x.rc)),originalPay:sum(f.map(x=>x.op)),outside:sum(baseTitles().flatMap(t=>planFor(t)).filter(p=>p.date>end).map(p=>p.amount))}}
 function kpi(label,n,sub,cl=""){const glyph=label.includes("receber")||label.includes("Recebimentos")?"arrow-down-left":label.includes("pagar")||label.includes("pagamentos")?"arrow-up-right":label.includes("Títulos")||label.includes("títulos")?"file-text":label.includes("Período")?"calendar-days":"wallet";return '<div class="kpi"><span class="label"><span class="kpi-icon">'+icon(glyph)+'</span>'+label+'</span><div class="number '+cl+'">'+n+'</div><div class="sub">'+sub+'</div></div>'}
 function sign(n){return n<0?"neg":n>0?"pos":""}
+function cashResult(opening,receipts,payments){
+ const available=opening+receipts, balance=available-payments, ratio=payments>0?balance/payments:null;
+ return {available,balance,ratio,status:balance<0?"Déficit":balance>0?"Superávit":"Equilíbrio"};
+}
+function cashResultCard(a){
+ const r=cashResult(state.opening,a.orc,a.pay),kind=sign(r.balance),percent=r.ratio===null?null:new Intl.NumberFormat("pt-BR",{style:"percent",minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:r.balance===0?"never":"always"}).format(r.ratio);
+ return '<div class="kpi result-kpi '+kind+'-result"><span class="label"><span class="kpi-icon">'+icon("wallet")+'</span>Resultado previsto</span><div class="number '+kind+'">'+money(r.balance)+'</div><div class="result-detail"><span class="result-status '+kind+'">'+r.status+'</span>'+(percent===null?'':'<strong class="result-percent '+kind+'" title="Resultado dividido pelo total a pagar">'+percent+'</strong>')+'</div><div class="sub">'+(percent===null?"Sem pagamentos no período":"Percentual sobre o total a pagar")+'</div></div>';
+}
 function renderDashboard(){let a=totals();$("end").value=state.end;
- $("cards").innerHTML=kpi("Saldo final",money(a.last.bal),"Até "+formatDate(state.end),sign(a.last.bal))+kpi("Déficit máximo",money(Math.max(0,-a.low.bal)),a.low.bal<0?"Menor saldo em "+formatDate(a.low.d):"Sem déficit no período",a.low.bal<0?"neg":"pos")+kpi("A pagar no período",money(a.pay),a.outside>0?"Após o período: "+money(a.outside):"Sem pagamentos após o período")+kpi("A receber no período",money(a.orc),"Saldo inicial: "+money(state.opening));
+ $("cards").innerHTML=kpi("Saldo final",money(a.last.bal),"Até "+formatDate(state.end),sign(a.last.bal))+kpi("Déficit máximo",money(Math.max(0,-a.low.bal)),a.low.bal<0?"Menor saldo em "+formatDate(a.low.d):"Sem déficit no período",a.low.bal<0?"neg":"pos")+kpi("A pagar no período",money(a.pay),a.outside>0?"Após o período: "+money(a.outside):"Sem pagamentos após o período","neg")+kpi("A receber no período",money(a.orc),"Saldo inicial: "+money(state.opening),"pos")+cashResultCard(a);
  $("flowNote").textContent=isOriginal()?"Base Original · sem simulações":Object.keys(state.changes).length+" títulos renegociados · alterações salvas automaticamente";
  $("flow").innerHTML=a.f.map(x=>'<tr class="'+(x.bal<0?"negative-row":"")+'"><td>'+formatDate(x.d)+'</td><td>'+money(x.opening)+'</td><td>'+money(x.rc)+'</td><td>'+money(x.sp)+'</td><td class="'+sign(x.bal)+'"><strong>'+money(x.bal)+'</strong></td></tr>').join("");
  draw(a.f)}
