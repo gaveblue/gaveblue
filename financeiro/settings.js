@@ -3,9 +3,9 @@
 document.querySelectorAll("[data-icon]").forEach(el=>{el.innerHTML=icon(el.dataset.icon)});
 const actionIcons=[
  ["[data-launch]","plus"],["[data-import]","upload"],["[data-report][data-action=pdf]","file-text"],["[data-report][data-action=print]","printer"],
- ["#newTop,#saveScenario,#newProposal,#propAddPart,#newBlank","plus"],["#exportFlow,#templateDownload,#backupDownload,#downloadProposal","download"],
+ ["#newTop,#saveScenario,#newProposal,#propAddPart,#newBlank","plus"],["#exportFlow,#templateDownload,#backupDownload,#downloadProposal,#exportScenarioText,#transferDownload","download"],
  ["#saveProposal","file-check"],["#bulkProposal","file-text"],["#bulkDate,#bulkBusiness,#businessAll","calendar-days"],["#openReset,#resetExecute","trash-2"],
- ["[for=backupRestore]","upload"],["#baseSetupForm button","circle-check"]
+ ["[for=backupRestore],#importScenarioText,#transferImportApply","upload"],["#backupText,#transferCopy","file-text"],["#baseSetupForm button","circle-check"]
 ];
 for(const [selector,glyph] of actionIcons)document.querySelectorAll(selector).forEach(el=>{const old=el.innerHTML;if(!el.querySelector("svg"))el.innerHTML=icon(glyph)+old.replace(/^\s*[+＋]\s*/,"")});
 document.querySelectorAll(".iconbtn").forEach(el=>{el.innerHTML=icon("x")});
@@ -52,3 +52,41 @@ $("backupRestore").onchange=async e=>{
  try{if(file.size>40*1024*1024)throw Error("Backup maior que 40 MB.");const entries=validatedBackup(JSON.parse(await file.text()));if(!confirm("Restaurar este backup? Todos os dados financeiros atuais deste navegador serão substituídos."))return;await LocalDB.replaceAll(entries);location.reload()}catch(err){$("backupError").textContent=err.message||"Backup inválido."}finally{e.target.value=""}
 };
 if(activeTab==="data")renderBaseSettings();
+
+// Transfer a single scenario without deleting or exporting unrelated simulations.
+function makeScenarioPackage(s=state){return {format:"gaveblue-financeiro-scenario",version:1,exportedAt:new Date().toISOString(),scenario:copy(s)}}
+function validatedScenarioPackage(b){
+ if(!b||b.version!==1||!["gaveblue-financeiro-scenario","gaveblue-financeiro"].includes(b.format))throw Error("Arquivo de cenário incompatível.");
+ const data=b.format==="gaveblue-financeiro-scenario"?b.scenario:b.current;
+ if(!data||typeof data!=="object"||typeof data.name!=="string")throw Error("Cenário inválido.");
+ const candidate={...data,id:"transfer-scenario",name:data.name.trim()||"Cenário importado"};
+ const baseline={...candidate,id:"original",name:"Original",opening:candidate.openingBaseline,receipts:copy(candidate.receiptBaseline||{}),changes:{}};
+ const checked=validatedBackup({format:"gaveblue-financeiro",version:1,original:baseline,current:candidate,saved:[candidate],holidays:[],proposals:[],company:""});
+ return JSON.parse(checked[KEY]).current;
+}
+let transferFilename="cenario.json";
+function openTransferExport(payload,title,note,filename){
+ transferFilename=filename;$("transferExportTitle").textContent=title;$("transferExportNote").textContent=note;
+ $("transferExportText").value=JSON.stringify(payload);$("transferExportStatus").textContent="";$("transferExportDialog").showModal();
+}
+function downloadTransfer(content,filename){const url=URL.createObjectURL(new Blob([content],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+$("exportScenarioText").onclick=()=>openTransferExport(makeScenarioPackage(),"Exportar cenário · "+state.name,"Inclui a base, saldo inicial, recebimentos e pagamentos renegociados deste cenário.",("cenario-"+state.name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9_-]+/g,"_").slice(0,60)+".json"));
+$("backupText").onclick=()=>openTransferExport(makeBackup(),"Backup completo em texto","Inclui todas as simulações, base original, propostas, feriados e configurações do navegador.","financeiro-backup-"+todayISO()+".json");
+$("transferSelect").onclick=()=>{$("transferExportText").focus();$("transferExportText").select();$("transferExportStatus").textContent="Texto selecionado. Pressione Ctrl+C."};
+$("transferCopy").onclick=async()=>{
+ const content=$("transferExportText").value;
+ try{await navigator.clipboard.writeText(content);$("transferExportStatus").textContent="Texto copiado."}
+ catch{$("transferExportText").focus();$("transferExportText").select();let copied=false;try{copied=document.execCommand("copy")}catch{}$("transferExportStatus").textContent=copied?"Texto copiado.":"Texto selecionado. Pressione Ctrl+C para copiar."}
+};
+$("transferDownload").onclick=()=>downloadTransfer($("transferExportText").value,transferFilename);
+$("importScenarioText").onclick=()=>{$("transferImportText").value="";$("transferImportFile").value="";$("transferImportError").textContent="";$("transferImportDialog").showModal()};
+$("transferImportFile").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>40*1024*1024)throw Error("Arquivo maior que 40 MB.");$("transferImportText").value=await file.text();$("transferImportError").textContent=""}catch(err){$("transferImportError").textContent=err.message}};
+$("transferImportApply").onclick=async()=>{
+ const button=$("transferImportApply"),originalState=copy(state),originalSaved=copy(saved);button.disabled=true;
+ try{const raw=$("transferImportText").value.trim();if(!raw||raw.length>40*1024*1024)throw Error("Cole um JSON válido, de até 40 MB.");
+  const imported=validatedScenarioPackage(JSON.parse(raw));if(saved.length>=200)throw Error("Limite de 200 cenários atingido. Exporte e remova algum antes de importar.");
+  let base=imported.name==="Original"?"Original importado":imported.name.slice(0,140),name=base,n=2;while(saved.some(s=>s.name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR")))name=base+" ("+(n++)+")";
+  state={...imported,id:uid(),name};chosen.clear();if(!await persist()){state=originalState;saved=originalSaved;throw Error("Não foi possível salvar o cenário importado.");}
+  $("transferImportDialog").close();tab("dashboard");toast("Cenário importado sem alterar os demais.")
+ }catch(err){$("transferImportError").textContent=err instanceof SyntaxError?"O texto não contém um JSON válido.":err.message}finally{button.disabled=false}
+};
