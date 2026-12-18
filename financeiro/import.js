@@ -81,7 +81,53 @@ async function readImportFile(file){
 }
 function autoId(...parts){let v=parts.join("|"),n=2166136261;for(let i=0;i<v.length;i++){n^=v.charCodeAt(i);n=Math.imul(n,16777619)}return "IMP-"+(n>>>0).toString(36).toUpperCase()}
 const invalidId=id=>Object.prototype.hasOwnProperty.call(Object.prototype,id);
+// Receivables are consolidated immediately by due date. Individual customer/ticket details never leave the import preview or enter the saved scenario.
+function mapReceipts(rows,mode,date1904){
+ let header=-1,dateCol=-1,amountCol=-1,paidCol=-1,statusCol=-1,idCol=-1,netAmount=false;
+ const dueHeaders=["vencimento","datavencimento","dtvencimento","dtvenc","datadevencimento","venc"];
+ const netHeaders=["valoremaberto","saldoemaberto","saldoareceber","valorareceber","vlrareceber","areceber","receber","contasareceber","saldo"];
+ const paidHeaders=["valorbaixa","valordabaixa","vlrbaixa","valorrecebido","valorbaixado","vlrbaixado","valorliquidado"];
+ for(let i=0;i<Math.min(30,rows.length);i++){
+  const names=Array.from(rows[i],normalized),priority=choices=>choices.map(h=>names.indexOf(h)).find(c=>c>=0)??-1;
+  let d=priority(dueHeaders);if(d<0)d=names.findIndex(h=>aliasSets.date.has(h));
+  let a=priority(netHeaders);const net=a>=0;if(a<0)a=names.indexOf("valor");if(a<0)a=names.findIndex(h=>aliasSets.amount.has(h)||aliasSets.receiptAmount.has(h));
+  if(d<0||a<0)continue;
+  header=i;dateCol=d;amountCol=a;netAmount=net;paidCol=priority(paidHeaders);statusCol=names.findIndex(h=>aliasSets.status.has(h));idCol=names.findIndex(h=>aliasSets.id.has(h));break
+ }
+ if(header<0)throw Error("Cabeçalho não encontrado. Use as colunas Vencimento e Valor (ou Data e A receber).");
+ const byDay=new Map(),issues=[];let zero=0,closed=0,summary=0,records=0,scanned=0,partial=0;
+ const completed=new Set(["pago","paga","pagos","pagas","recebido","recebida","recebidos","recebidas","baixado","baixada","liquidado","liquidada","quitado","quitada","cancelado","cancelada","estornado","estornada"]);
+ const totalLabels=new Set(["total","subtotal","totalgeral","totalglobal","totaldoplanilha","totaldaplanilha","totalareceber","totaldodia"]);
+ for(let i=header+1;i<rows.length;i++){
+  const row=rows[i];if(!row.some(v=>v!==undefined&&String(v).trim()!==""))continue;
+  const date=sheetDate(row[dateCol],date1904),first=row.find(v=>v!==undefined&&String(v).trim()!=="");
+  if(totalLabels.has(normalized(idCol>=0?row[idCol]:first))||(!dateValid(date)&&totalLabels.has(normalized(first)))){summary++;continue}
+  scanned++;if(scanned>MAX_IMPORT)throw Error("Limite de "+MAX_IMPORT+" títulos por aba.");
+  const status=statusCol<0?"":normalized(row[statusCol]);
+  if(completed.has(status)){closed++;continue}
+  if(!dateValid(date)){issues.push("Linha "+(i+1)+": vencimento inválido");continue}
+  if(!isOriginal()&&date<startDate()){issues.push("Linha "+(i+1)+": anterior ao início do cenário");continue}
+  let amount=sheetMoney(row[amountCol]),paid=0;
+  if(!netAmount&&paidCol>=0&&row[paidCol]!==undefined&&row[paidCol]!==null&&String(row[paidCol]).trim()!==""&&String(row[paidCol]).trim()!=="-")paid=sheetMoney(row[paidCol]);
+  if(!Number.isSafeInteger(amount)||amount<0||amount>9999999999999||!Number.isSafeInteger(paid)||paid<0||paid>amount){issues.push("Linha "+(i+1)+": valor ou baixa inválida");continue}
+  amount-=paid;if(paid>0)partial++;
+  if(amount===0)zero++;else records++;
+  const day=(byDay.get(date)||0)+amount;if(!Number.isSafeInteger(day)||day>9999999999999)throw Error("Total diário acima do limite de cálculo.");
+  byDay.set(date,day)
+ }
+ const items=[...byDay].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,amount])=>({date,amount})),total=sum(items.map(t=>t.amount));
+ if(!Number.isSafeInteger(total))throw Error("Total acima do limite de cálculo.");
+ if(isOriginal()&&items.length){const empty=baseTitles().length===0&&Object.keys(state.receipts).length===0&&state.opening===0,start=empty?items[0].date:[startDate(),items[0].date].sort()[0],end=empty?items.at(-1).date:[state.end,items.at(-1).date].sort().at(-1);if(end>dateAdd(start,730))throw Error("O período da importação supera dois anos. Ajuste as datas ou divida a planilha.")}
+ return {items,issues,zeros:zero,closed,summary,records,partial,kind:"receipts",mode,total}
+}
+function mergeDailyReceipts(current,items,mode){
+ const next=mode==="replace"?{}:copy(current);
+ if(mode==="period"&&items.length){const first=items[0].date,last=items.at(-1).date;for(const d of Object.keys(next))if(d>=first&&d<=last)delete next[d]}
+ for(const t of items){const value=(mode==="append"?(next[t.date]||0):0)+t.amount;if(!Number.isSafeInteger(value)||value<0||value>9999999999999)throw Error("Valor diário acima do limite de cálculo.");next[t.date]=value}
+ return next;
+}
 function mapSheet(rows,kind,mode,date1904){
+ if(kind==="receipts")return mapReceipts(rows,mode,date1904);
  let header=-1,map={};
  for(let i=0;i<Math.min(30,rows.length);i++){
   let t={};rows[i].forEach((v,c)=>{const h=normalized(v);for(const [key,values] of Object.entries(aliasSets))if(values.has(h)&&t[key]===undefined)t[key]=c});
@@ -121,23 +167,24 @@ $("launchForm").onsubmit=e=>{e.preventDefault();try{
  if(isOriginal()&&!confirm("Incluir este lançamento na base Original? Cenários salvos não serão alterados."))return;extendOriginalPeriod([date]);if(kind==="pay"){state.base=[...baseTitles(),{id,name,nota:$("launchNote").value.trim()||"—",type:$("launchType").value,date,amount,source:"manual"}];clearPayFilters()}else {state.receipts[date]=(state.receipts[date]||0)+amount;if(isOriginal())state.receiptBaseline=copy(state.receipts)}
  $("launchDialog").close();chosen.clear();changed();tab(kind);toast("Lançamento salvo neste cenário.")
  }catch(err){$("launchError").textContent=err.message}};
+function configureImportModes(kind){const select=$("importMode");if(kind==="receipts"){select.innerHTML='<option value="period">Atualizar período do arquivo (sem duplicar)</option><option value="replace">Substituir todos os recebimentos</option><option value="append">Somar aos recebimentos existentes</option>';select.value="period"}else{select.innerHTML='<option value="append">Adicionar aos dados atuais</option><option value="replace">Substituir os dados deste tipo</option>';select.value=isOriginal()?"replace":"append"}}
 function updateHints(){
- const pay=$("importKind").value==="pay",replace=$("importMode").value==="replace";
- $("importColumns").textContent=pay?"Compatível com o CSV do Sankhya: Empresa, Financeiro, Nota, Parceiro, Tipo, Vencimento, Valor, Provisão e Situação. Também aceita Fornecedor, Vencimento e Valor.":"Colunas: Data e Valor (ou A receber). Os recebimentos serão somados por data.";
- $("replaceWarning").classList.toggle("hidden",!replace);$("replaceWarning").textContent=pay?"A substituição remove todos os títulos e negociações do cenário de destino.":"A substituição troca todos os recebimentos, mantendo o saldo inicial."
+ const pay=$("importKind").value==="pay",mode=$("importMode").value;
+ $("importColumns").textContent=pay?"Compatível com o CSV do Sankhya: Empresa, Financeiro, Nota, Parceiro, Tipo, Vencimento, Valor, Provisão e Situação. Também aceita Fornecedor, Vencimento e Valor.":"Lê Vencimento e Valor do relatório de contas a receber, consolida por dia e não grava dados de clientes. Ignora totais gerais e títulos baixados; desconta Valor Baixa quando o valor original estiver informado.";
+ $("replaceWarning").classList.toggle("hidden",mode==="append");$("replaceWarning").textContent=pay?"A substituição remove todos os títulos e negociações do cenário de destino.":mode==="period"?"Atualiza os valores entre o primeiro e o último vencimento do arquivo. Dias sem títulos nesse intervalo ficam zerados; datas fora dele são preservadas.":"A substituição troca todos os recebimentos, mantendo o saldo inicial.";
 }
-function openImport(kind){requestNo++;importedSheets=[];previewData=null;$("importKind").value=kind;$("importMode").value=isOriginal()?"replace":"append";$("importFile").value="";$("sheetField").classList.add("hidden");$("importPreview").classList.add("hidden");$("applyImport").disabled=true;$("importError").textContent="";$("importTarget").textContent=safeTargetText();updateHints();$("importDialog").showModal()}
-function updateApply(){const p=previewData;$("applyImport").disabled=!p?.items.length||(p.issues.length>0&&!$("skipInvalid").checked);$("applyImport").textContent=p?.items.length?"Importar "+p.items.length+" registro(s)":"Importar registros"}
+function openImport(kind){requestNo++;importedSheets=[];previewData=null;$("importKind").value=kind;configureImportModes(kind);$("importFile").value="";$("sheetField").classList.add("hidden");$("importPreview").classList.add("hidden");$("applyImport").disabled=true;$("importError").textContent="";$("importTarget").textContent=safeTargetText();updateHints();$("importDialog").showModal()}
+function updateApply(){const p=previewData;$("applyImport").disabled=!p?.items.length||(p.issues.length>0&&!$("skipInvalid").checked);$("applyImport").textContent=p?.items.length?"Importar "+p.items.length+(p.kind==="receipts"?" data(s)":" registro(s)"):"Importar registros"}
 function renderImportPreview(){
  const sheet=importedSheets[Number($("sheetSelect").value)||0],kind=$("importKind").value,mode=$("importMode").value;
  previewData=null;$("applyImport").disabled=true;$("importError").textContent="";$("importPreview").classList.add("hidden");$("skipInvalid").checked=false;if(!sheet?.rows)return;
  try{
   let p=mapSheet(sheet.rows,kind,mode,sheet.date1904);previewData=p;
-  $("importSummary").innerHTML='<div><span>Registros válidos</span><strong>'+p.items.length+'</strong></div><div><span>Total a importar</span><strong>'+esc(money(p.total))+'</strong></div><div class="'+(p.issues.length?"issue":"")+'"><span>Registros com problemas</span><strong>'+p.issues.length+'</strong></div>';
-  const headers=kind==="pay"?["Fornecedor","Financeiro","Vencimento","Valor"]:["Data","Valor"];
+  $("importSummary").innerHTML=kind==="receipts"?'<div><span>Datas consolidadas</span><strong>'+p.items.length+'</strong></div><div><span>Total a importar</span><strong>'+esc(money(p.total))+'</strong></div><div><span>Títulos somados</span><strong>'+p.records+'</strong></div>':'<div><span>Registros válidos</span><strong>'+p.items.length+'</strong></div><div><span>Total a importar</span><strong>'+esc(money(p.total))+'</strong></div><div class="'+(p.issues.length?"issue":"")+'"><span>Registros com problemas</span><strong>'+p.issues.length+'</strong></div>';
+  const headers=kind==="pay"?["Fornecedor","Financeiro","Vencimento","Valor"]:["Vencimento","Total a receber"];
   $("importHead").innerHTML="<tr>"+headers.map(h=>"<th>"+h+"</th>").join("")+"</tr>";
   $("importRows").innerHTML=p.items.slice(0,40).map(t=>"<tr>"+(kind==="pay"?[t.name,t.id,formatDate(t.date),money(t.amount)]:[formatDate(t.date),money(t.amount)]).map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("")||'<tr><td colspan="'+headers.length+'" class="empty">Nenhum registro válido.</td></tr>';
-  $("importNotes").textContent=(p.items.length>40?"Prévia das primeiras 40 linhas; serão importados todos os registros válidos.":"Confira a prévia antes de importar.")+(p.zeros?" "+p.zeros+" registros de valor zero ignorados.":"")+(p.closed?" "+p.closed+" registros pagos/cancelados ignorados.":"")+(kind==="receipts"&&mode==="append"?" Registros da mesma data serão somados.":"");
+  $("importNotes").textContent=(p.items.length>40?"Prévia das primeiras 40 linhas; serão importados todos os registros válidos.":"Confira a prévia antes de importar.")+(p.zeros?" "+p.zeros+" registros de valor zero ignorados.":"")+(p.closed?" "+p.closed+" registros pagos/cancelados ignorados.":"")+(kind==="receipts"?" Uma linha por vencimento; nenhum detalhe de cliente será salvo.":"")+(p.summary?" "+p.summary+" linha(s) de total/subtotal ignoradas.":"")+(p.partial?" "+p.partial+" baixa(s) parcial(is) descontada(s).":"")+(p.issues.length?" "+p.issues.length+" linha(s) com problemas.":"")+(kind==="receipts"&&mode==="append"?" Os valores serão somados aos recebimentos já cadastrados.":"");
   $("importIssues").innerHTML=p.issues.slice(0,40).map(msg=>"<div>"+esc(msg)+"</div>").join("")+(p.issues.length>40?"<div>Mais "+(p.issues.length-40)+" problemas.</div>":"");
   $("skipInvalidField").classList.toggle("hidden",!p.issues.length);$("importPreview").classList.remove("hidden");updateApply()
  }catch(err){$("importError").textContent=err.message}
@@ -145,11 +192,17 @@ function renderImportPreview(){
 async function loadSheet(){const sheet=importedSheets[Number($("sheetSelect").value)||0],ticket=++requestNo;if(!sheet)return;$("applyImport").disabled=true;$("importPreview").classList.add("hidden");previewData=null;try{if(!sheet.rows){$("importError").textContent="Lendo aba...";sheet.rows=await sheet.read()}if(ticket===requestNo)renderImportPreview()}catch(err){if(ticket===requestNo)$("importError").textContent=err.message}}
 $("importFile").onchange=async()=>{const file=$("importFile").files[0],ticket=++requestNo;importedSheets=[];previewData=null;$("importPreview").classList.add("hidden");$("sheetField").classList.add("hidden");$("applyImport").disabled=true;
  if(!file){$("importError").textContent="";return}$("importError").textContent="Lendo arquivo...";try{let sheets=await readImportFile(file);if(ticket!==requestNo)return;importedSheets=sheets;$("sheetSelect").innerHTML=sheets.map((s,i)=>'<option value="'+i+'">'+esc(s.name)+'</option>').join("");$("sheetField").classList.toggle("hidden",sheets.length===1);await loadSheet()}catch(err){if(ticket===requestNo)$("importError").textContent=err.message}};
-$("sheetSelect").onchange=loadSheet;$("importKind").onchange=$("importMode").onchange=()=>{updateHints();renderImportPreview()};$("skipInvalid").onchange=updateApply;
+$("sheetSelect").onchange=loadSheet;$("importKind").onchange=()=>{configureImportModes($("importKind").value);updateHints();renderImportPreview()};$("importMode").onchange=()=>{updateHints();renderImportPreview()};$("skipInvalid").onchange=updateApply;
 $("templateDownload").onclick=()=>{const pay=$("importKind").value==="pay",d=formatDate(startDate()),csv=pay?"Fornecedor;Vencimento;Valor;Financeiro;Nota fiscal;Forma de pagamento\r\nFornecedor exemplo;"+d+";100,00;EX-001;123;PIX":"Data;Valor\r\n"+d+";100,00",url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download=pay?"modelo_contas_a_pagar.csv":"modelo_recebimentos.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)};
-$("applyImport").onclick=()=>{let p=previewData;if(!p?.items.length||p.issues.length&&!$("skipInvalid").checked)return;if(isOriginal()&&!confirm((p.mode==="replace"?"Substituir":"Adicionar")+" os dados na base Original? Os cenários já salvos não mudam."))return;if(!isOriginal()&&p.mode==="replace"&&!confirm("Substituir os dados deste tipo no cenário de destino?"))return;try{extendOriginalPeriod(p.items.map(t=>t.date))}catch(e){$("importError").textContent=e.message;return}
- if(p.kind==="pay"){if(p.mode==="replace"){state.base=p.items.map(t=>({...t}));state.changes={}}else state.base=[...baseTitles(),...p.items.map(t=>({...t}))];clearPayFilters()}else{let next=p.mode==="replace"?{}:copy(state.receipts),baseline=p.mode==="replace"?{}:copy(receiptBaseline());for(const t of p.items){next[t.date]=(next[t.date]||0)+t.amount;baseline[t.date]=(baseline[t.date]||0)+t.amount}state.receipts=next;state.receiptBaseline=baseline}
- chosen.clear();$("importDialog").close();changed();tab(p.kind);toast(p.items.length+" registro(s) importado(s).")
+$("applyImport").onclick=()=>{
+ let p=previewData;if(!p?.items.length||p.issues.length&&!$("skipInvalid").checked)return;
+ const confirmText=p.kind==="receipts"&&p.mode==="period"?"Atualizar os recebimentos de "+formatDate(p.items[0].date)+" a "+formatDate(p.items.at(-1).date)+"? Dias sem títulos nesse intervalo serão zerados. Datas fora do período serão mantidas.":p.mode==="replace"?"Substituir os dados deste tipo no cenário de destino?":null;
+ if(isOriginal()){if(!confirm((confirmText||"Adicionar os dados à base Original?")+" Os demais cenários salvos não mudam."))return}else if(confirmText&&!confirm(confirmText))return;
+ try{
+  if(p.kind==="receipts"){const next=mergeDailyReceipts(state.receipts,p.items,p.mode),baseline=mergeDailyReceipts(receiptBaseline(),p.items,p.mode);extendOriginalPeriod(p.items.map(t=>t.date));state.receipts=next;state.receiptBaseline=baseline}
+  else{extendOriginalPeriod(p.items.map(t=>t.date));if(p.mode==="replace"){state.base=p.items.map(t=>({...t}));state.changes={}}else state.base=[...baseTitles(),...p.items.map(t=>({...t}))];clearPayFilters()}
+ }catch(e){$("importError").textContent=e.message;return}
+ chosen.clear();$("importDialog").close();previewData=null;importedSheets=[];requestNo++;changed();tab(p.kind);toast(p.kind==="receipts"?p.items.length+" data(s) consolidadas · "+money(p.total):p.items.length+" registro(s) importado(s).")
 };
 function renderDataPage(){let p=paySummary(paymentRows());$("dataCards").innerHTML=kpi("Contas a pagar",money(p.total),p.titles+" títulos / "+p.payments+" pagamentos")+kpi("Recebimentos previstos",money(sum(Object.values(state.receipts))),Object.keys(state.receipts).length+" datas")+kpi("Período",formatDate(startDate()),"Até "+formatDate(state.end))}
 document.querySelectorAll("[data-launch]").forEach(b=>b.onclick=()=>openLaunch(b.dataset.launch));document.querySelectorAll("[data-import]").forEach(b=>b.onclick=()=>openImport(b.dataset.import));document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());

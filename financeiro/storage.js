@@ -31,7 +31,7 @@ const LocalDB=(()=>{
  return {init,getItem:key=>cache.get(key)??null,setItem,replaceAll,flush:()=>queue,status};
 })();
 async function bootFinanceiro(){
- try{await LocalDB.init();for(const src of ["icons.js","data.js","app.js","report.js","import.js","proposal.js","settings.js"])await new Promise((ok,fail)=>{const script=document.createElement("script");script.src=src+"?v=13";script.onload=ok;script.onerror=()=>fail(Error("Falha ao carregar "+src));document.body.appendChild(script)});document.body.classList.remove("booting")}
+ try{await LocalDB.init();for(const src of ["icons.js","data.js","app.js","report.js","import.js","proposal.js","settings.js"])await new Promise((ok,fail)=>{const script=document.createElement("script");script.src=src+"?v=14";script.onload=ok;script.onerror=()=>fail(Error("Falha ao carregar "+src));document.body.appendChild(script)});document.body.classList.remove("booting")}
  catch(err){console.error(err);document.getElementById("bootMessage").textContent="Não foi possível abrir o armazenamento local. Habilite o IndexedDB, feche outras abas do sistema e recarregue a página."}
 }
 bootFinanceiro();
