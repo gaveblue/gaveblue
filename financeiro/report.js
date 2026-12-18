@@ -116,5 +116,5 @@ function saveReportPDF(section){
 function preparePrint(section){$("printReport").innerHTML=printMarkup(reportData(section));document.body.classList.add("printing")}
 function printReport(section){preparePrint(section);window.print()}
 document.querySelectorAll("[data-report]").forEach(button=>button.addEventListener("click",()=>{try{button.dataset.action==="pdf"?saveReportPDF(button.dataset.report):printReport(button.dataset.report)}catch(e){console.error(e);toast("Não foi possível gerar o relatório.")}}));
-window.addEventListener("beforeprint",()=>{if(!document.body.classList.contains("printing")&&activeTab!=="scenarios"&&activeTab!=="data"&&activeTab!=="proposals")preparePrint(activeTab)});
+window.addEventListener("beforeprint",()=>{if($("exampleNote").classList.contains("hidden")&&!document.body.classList.contains("printing")&&activeTab!=="analysis"&&activeTab!=="scenarios"&&activeTab!=="data"&&activeTab!=="proposals")preparePrint(activeTab)});
 window.addEventListener("afterprint",()=>{document.body.classList.remove("printing");$("printReport").innerHTML=""});
