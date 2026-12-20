@@ -175,6 +175,14 @@ const pages = {
               <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeRecibos</h3>
               <p class="text-slate-300 leading-relaxed">Crie recibos online com rapidez e mais apresentação, ideal para quem precisa emitir documentos de forma prática e profissional.</p>
             </a>
+            <a href="/wedanfe/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+              <span class="module-badge module-badge--free">Grátis</span>
+              <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
+                <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 3v18M8 3v13M12 3v13M16 3v13M20 3v18M8 21h8" /></svg>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDANFE</h3>
+              <p class="text-slate-300 leading-relaxed">Visualize e imprima DANFEs em A4 ou salve em PDF. Importe XMLs em lote ou consulte pela chave com certificado A1 no computador.</p>
+            </a>
             <a href="https://gaveblue.com.br/wetasks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-amber-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/20 flex items-center justify-center mb-5">
