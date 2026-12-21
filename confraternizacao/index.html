@@ -38,6 +38,26 @@ dialog{max-width:none;max-height:none;width:100%;height:100%;border:0;background
 @media(max-width:540px){.photo-card{border-radius:9px}.reaction-bar{padding:4px 2px;gap:1px}.reaction-btn{flex-direction:column;gap:3px;padding:6px 0;font-size:10px;min-height:42px}.reaction-emoji{font-size:17px}.viewer-reactions .reaction-btn{flex-direction:row;min-height:44px;font-size:12px}.viewer-reactions .reaction-emoji{font-size:21px}.gallery.feed .reaction-btn{flex-direction:row}}
 @media(prefers-reduced-motion:reduce){.reaction-btn.bump .reaction-emoji{animation:none}}
 
+
+/* Grade fotográfica limpa; feed aberto a partir da foto selecionada. */
+.gallery:not(.feed){gap:5px}
+.gallery:not(.feed) .photo-card{border:0;border-radius:5px;background:#e5ece3}
+.gallery:not(.feed) .reaction-bar,.gallery:not(.feed) .photo-zoom,.gallery:not(.feed) .post-actions{display:none!important}
+.gallery:not(.feed) .photo{aspect-ratio:1/1;cursor:pointer}
+.gallery:not(.feed) .photo img{object-fit:cover}
+body.feed-open>header,body.feed-open .hero{display:none}
+body.feed-open main{padding-top:0}
+body.feed-open .album-head{position:sticky;top:0;z-index:5;max-width:690px;background:var(--bg);margin:0 auto 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+body.feed-open .album-title h2{font-size:1.2rem}
+.gallery.feed .photo-card{scroll-margin-top:88px;overflow:hidden}
+.gallery.feed .photo{aspect-ratio:auto;min-height:0}
+.gallery.feed .photo img{width:100%;height:auto;min-height:0;object-fit:contain;aspect-ratio:var(--photo-ratio,3/2)}
+.gallery.feed .photo.error{aspect-ratio:4/3}
+.post-actions{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding:0 12px 9px}
+.post-actions a{display:inline-flex;align-items:center;gap:7px;color:var(--green);font-weight:700;font-size:.85rem;padding:9px 3px 0}
+.post-actions svg{width:17px;height:17px}
+.more{min-height:24px;margin:16px 0 20px}
+@media(max-width:540px){.gallery:not(.feed){gap:3px}.gallery:not(.feed) .photo-card{border-radius:3px}.gallery:not(.feed){grid-template-columns:repeat(3,minmax(0,1fr))}body.feed-open main{padding-inline:0}body.feed-open .album-head{padding:10px 12px;margin-bottom:8px}.gallery.feed{gap:12px}.gallery.feed .photo-card{border-radius:0;border-inline:0;scroll-margin-top:78px}.gallery.feed .reaction-bar{padding:8px 12px}.gallery.feed .reaction-btn{min-height:44px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -45,7 +65,7 @@ dialog{max-width:none;max-height:none;width:100%;height:100%;border:0;background
 <main>
 <section class="hero"><div class="hero-copy"><div class="hero-date">12 de dezembro de 2026</div><h1>Confraternização<br>Covre 2026</h1><p>Um ano de conquistas, uma celebração especial.<br>Reviva os momentos que compartilhamos.</p><a class="hero-link" href="#fotos"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Ver fotos</a></div><div class="hero-image" role="img" aria-label="Foto da confraternização"></div></section>
 <section id="fotos" aria-labelledby="album-title"><div class="album-head"><div class="album-title"><h2 id="album-title">Álbum de fotos</h2><p id="total">Carregando fotos…</p></div><div class="view-modes" aria-label="Modo de visualização"><button id="grid-mode" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Grade</button><button id="feed-mode" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="1"/><rect x="4" y="14" width="16" height="7" rx="1"/></svg>Feed</button></div></div>
-<div class="gallery" id="gallery"></div><div class="more"><button id="more">Carregar mais fotos</button><p id="progress" role="status"></p></div></section>
+<div class="gallery" id="gallery"></div><div class="more" id="load-sentinel"><p id="progress" role="status"></p></div></section>
 <a class="all-link" href="https://drive.google.com/drive/folders/1pRAWmWxD9_RT1WLl5cinfLsdT8dr6B88" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Abrir álbum completo no Google Drive</a>
 <noscript><p>Ative o JavaScript para ver a galeria ou abra o álbum no Google Drive pelo link acima.</p></noscript>
 </main><footer>© 2026 Covre · Desenvolvido por <a href="https://gaveblue.com.br/">Gaveblue</a></footer>
@@ -56,13 +76,15 @@ const allIds = ["1yPnLZ2Wttk5TYHPqDZi9xv9PEZwBtLzm","1nf7OSuxCaJRIbaUyHTgxRo3z2i
 const archiveReasons={"1HG8WfC6hMyWDBIF_WxFF4Afabiv8VfoE":"duplicada","1_M4z4rruEYPKkjSYEztC_-t8mpsNMBMN":"duplicada","1WHslawHWRRx4qEE1PBGz3f0Ws4GiczVV":"duplicada","1uy1dJ8x44z_50sxwksh7e2fL0MTCiJUZ":"duplicada","1kG_23aktAG5j9tAiwUSHC9510NA7kbaG":"duplicada","1ngOFuGmw_Sh6tsFFBvsqfbMdKqBKfBlB":"duplicada","1QGYVR08oRDiHSi-9BoP_PRtHd2vbXEM6":"duplicada","1diZNbShXwbB6RFU0SVm0CgBA1sA6LWAQ":"duplicada","1MnnhVvZOta1zyNw7UmyF-_5t05tQK8Z8":"duplicada","1Tz_XkgO-ACg5aWZcrmtkQLOIVghZL6G1":"duplicada","1GU8to8_FIIRvcVs4ljLDdaafV2bGRtb7":"duplicada","1HrFNuyDQT-n588rSS8R-hthLTfOFCiV2":"duplicada","1wOUfyO_G6U3NKM-NeCQM3zrBfgGfecPB":"duplicada","1dSdaAoHotyrneWfKkH6erq-IfVRmHLoh":"duplicada","1n7LdoE8KVnJOe-YwEYeKcm6U_Yj1EpY8":"duplicada","1mHxrCRDoPnr9JSIMuBKwaZ54uHgGM9l5":"duplicada","1syHucS9n60L9UVMb-8L5RMT2ucSV1ID2":"duplicada","1WXwn--GdnxHutIodUubtOANoLhVUxyK-":"duplicada","1b8p7BArVW9cq6dTJZqaNjV9qDddT51_C":"duplicada","1EdLgPhG_XSxblRvKe_zAk_wGT4WYr8Hx":"orientacao","1EBbWzYdBp5jGEUFg6MBTujQdFJ5hVR4p":"orientacao","1MrZapgp1UWwyyqMHbyagMx1Tyfe6WG_y":"orientacao","1Aj1g3GbsyjuDi5CGLJTExDJToN0sXH5E":"orientacao","13FcHXsEOg5Ce-3UHYKv1zBDH7I-Ufqxx":"orientacao","111vWajGg9J9Eo7puL3MGYAamw2kzGyxj":"orientacao","1UYQ1e8ZAskghJYFhopYZSbMQrRVRF6vF":"orientacao","1CLzg1GYTMlHD3In55JNx2UImFAeu-TWb":"orientacao","1rdiu5ETE1Zv7egJ25JC_TVw9LT_Zo2Hz":"orientacao","1Ytmd-bxGqhRTidk74iix9Tx5GFqGHd2m":"orientacao","1PfkOQ0IJDhn9FEscWlnev2Mc48gb2OgX":"orientacao","1xCSPjEPy29A1x5rgo0zVk6xU9d-OicTq":"orientacao","1qpFujI0ND_jzOBngZq2DgfxwgRrGqXdQ":"orientacao","1MsAnZH3aC8KVmSo2WGVej3j-lVtJsOFp":"orientacao","12AvLe-VbZL9mlvxLe-Ej81xF89nB2eem":"orientacao","1ynVkM63OTftoFn_AiloEOYAsTTaeGuSk":"orientacao","1oHkxWXfs_IjJixu5VpWdoCwq07bGsFV9":"orientacao","1eoJDwYf7t22n1-ihJGnTjIHmg6C6Zvw1":"orientacao","1krbGN0awOhkwRifbrlbQ2_EVapSf2c1o":"orientacao","19VaZn43ApL5JtvkHRSH2DpErv-ua5UGC":"orientacao","1jnxpanrhgeZ8t0YNNwv2Hp5JlxtCzpB8":"orientacao","1ifyMttJrfW71GSYGrSBakx4ZMHd3XzeX":"orientacao","1dKC099I7_B6vOBUaT5GcxH8UhLiYvnUS":"orientacao","18QsKhlfdTcU8AbPEZ-GF6wMWCHCL4fzo":"orientacao","1GdJyMS04uVIKu8IEUvqUbMHokLs_pL-t":"orientacao","1jeZJRiO9tyhGcwZQutm5hwCVySPXaM-Q":"orientacao","1rPojfraraJyAvV8wgdXqMj4oGYzi25ar":"orientacao","1To5VRn-qAOPZdRT9LykOwr9bHpHESXQx":"orientacao","1eu3sS2GwvWwbSCRmGeGSQ2y7tb3A_Sqt":"orientacao","1jUlUVkqltzVGssqQjhHao2MumnfbFshH":"orientacao","1ECwPaNp2BrOoVIDUovvn-A5sXp2Odpoy":"orientacao","1_OCI3zk6NI-FJnogqlddj-smvqdT53fN":"orientacao","15CidYkbHS18U8MA9lLlZ2NZsaax-1gqo":"orientacao","1W8kVU6HauUYoSytphW1gBVnnHa6X4ljO":"orientacao","1KFWvMH7DKS2PLmIk7bCGJdhYwWMxx4Po":"orientacao","1UMaa1qkqUYmhnStk4flVAVX1fDkd3oKg":"orientacao","14IFQg7zjxRqww3za67EePY2o8c-cY2wx":"orientacao","1E3_9NV0M6Mq19r1AyOVaXwLRuKqudhlu":"orientacao","1tVVpWR2qzuFZspuLEtMSltEyHK0OzZIJ":"orientacao","1BHXH2nX1rabp8M9-Xe7fL8_m4oXj21CN":"orientacao","1X_1nRXDDZw_9sXX_Jw1cuPoDDecIgBSk":"orientacao","1cpPI90jfVsxRgns7Inw2W64yKwxTIBG_":"orientacao","1sPgHg1kWBn8P7QP1-lsWG9J8FcCs1N8F":"orientacao","1KZlTqZbVQOCLsIKQtNNEhPkq_98Wa3Yk":"orientacao","1sS7JeQwjuMVPvIl25DST0o4LDpX-TXAP":"orientacao","103TDx4msSfe9fm_ILhPgF-Nhv9b1rgmb":"orientacao","1nrNo22RkPk5W7-bZJZUXxd2evVsVnM2l":"orientacao","1rlQNquq0BNSeEbrEoMw4lHoKhpN8JoDw":"orientacao","1POeWP34B0_M514f__tL8BZEpSBmtx783":"orientacao","1nrGbVwMVRT6SZXIWdiiGHB_oGCkOeJxe":"orientacao","1GzM16a7u_a8VdhQoBYeBPq63UBdVhKvb":"orientacao","1X9kBp9INZnG6VYjGFBhE50uk_YmPKHpB":"orientacao","18_XvQSLB2_XS06bghvuCE3Nvcb3_br5B":"orientacao","16pRmt_P3TYsIhYuWE70I0ccMAqa_zzaQ":"orientacao","1OciBfyWSebMSaHacuH526Os7Efb7p9x9":"orientacao","1K73xTNgR3CgYqxSdVblUYV8RYcEB7E88":"orientacao","1aqLcDVQI87MKvJ8Q_5iUzTgYjbq-Exry":"orientacao","14qWx_U2A90cuWjH4UQ9395DJH4bHkzFT":"orientacao","160HO0gGKX6_U2cKxj9Fj6L_2eFizf4Ge":"orientacao","1eMevchsEoV97n1cNnlivBZr6v2rfxeLs":"orientacao","1Irns1JFqBf5vjS86MyUOBOmK4NOKCPgQ":"orientacao","10Yw5qxcbchrzQgZ8LvQfXFKmArzg90BC":"orientacao","1DOWV3QW8exjPB38fb4kkvaXxiDhDIdfw":"orientacao","1iyhY_B8i-0vZZcq1qEYOhBJ2Z5ogJciI":"orientacao","15IAnx-FsXxJ8LVDpW8kBr6fBkgCd4YqS":"orientacao","156E_dSYQHOwe-d_7QLep-2ngVyJNgn1C":"orientacao","1SM9oek7tKCLOBD51541AycTfI7XjqjPE":"orientacao","19DX-r5UMcPpatkP_jGohGrl45kkLVnzA":"orientacao","1wxQK53aX2o-6MV9v7zn3lA9S_uTO7wZW":"orientacao","18ya2i6lzMwJbi-a_fIrgpc64iWACidy6":"orientacao","1qEOF_UJg2bW9oXyBLZmfek2GTViHM6Jp":"orientacao","1RhP79keZEbbDUQg8AZOpOZkdVCX-GYZm":"orientacao","18wFGazp8hkQVF6_AnvaNftkPz1xWs_82":"orientacao","1vJesgbnwFqyAwspn1RziK3kokxxfg5pv":"orientacao","1UFudTi9JPA1L8g4x5aD7HCixg3KHOnM3":"orientacao","1OF7eQtvC7YX5SCDmEKkvBBjBMtZk1ejv":"orientacao","1VNEvrqV-dObrnDuvZHDRDjanIf0rMOIT":"orientacao","1yTZYgM073J287fIfspsVGDCKa2rae3Ci":"orientacao","1zlJJTECxNgUy3oipZc9PbGqrhriRoQZd":"orientacao","1n4WAyUynTPNOs7nTD6vQs3PxuqdvQQ23":"orientacao","1Qc3_3IF_gLza8pw_T3wv1qscRoc_WyYc":"orientacao","1RXFkaEM8EBPko6rkbkArC3leOV1PYWOr":"orientacao","1_DV-J6mzUSF60RFAL7L9il_HR9LV1mIY":"orientacao","17CkKinbAWyCjs-w6CCZqb_9cjVZVQqec":"orientacao","1d42H8nP-scRk218_a6eqpd9A_Yb67nHL":"orientacao","1urY5S0j27RQOyM_EUYbyUro7eQlADLCm":"orientacao","1SUf9HtySozA_QWBouKRs5cT3PubxTf4q":"orientacao","1H9W64v7bCQRscU5BT1rwg-LGifIgL1xn":"orientacao","1ILpEGsJDzHdfqSFSNj43GzRi_sSxnQao":"orientacao","1peRNo_e5DeG9cyoEDtXfuwGnsCcL6itm":"orientacao","1Q8EIGWbHucYjazBje-5IcjODGzv9FVgh":"orientacao","1i9UM9Ft422Z2bi1En65UIYaa4_OC1rrC":"orientacao","1ahrZHxLwu8ypHkHBRKDjMRcgKxkjrjLi":"orientacao","1iECm1mnUdcLLXp-pWEvwgmC-TMa60Dd0":"orientacao","1i7JD8sRCbXyfOeodiomeq2mzXjqfXNiG":"orientacao"};
 const archiveView=new URLSearchParams(location.search).get('arquivo')==='1';
 const ids=allIds.filter(id=>archiveView?Object.hasOwn(archiveReasons,id):!Object.hasOwn(archiveReasons,id));
+const dimensions=[[320,213],[320,213],[320,213],[320,480],[320,213],[320,213],[320,480],[320,480],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,480],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213],[320,213]];
+const dimensionsById=new Map(allIds.map((id,i)=>[id,dimensions[i]]));
 const $=id=>document.getElementById(id);
 const gallery=$('gallery'),dialog=$('dialog'),large=$('large');
 const imageUrl=(id,size)=>'https://lh3.googleusercontent.com/d/'+id+'=w'+size;
 const fileUrl=id=>'https://drive.google.com/file/d/'+id+'/view';
 const downloadUrl=id=>'https://drive.google.com/uc?export=download&id='+id;
 const zoom='<span class="photo-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5m-10-13v6m-3-3h6"/></svg></span>';
-let shown=0,index=0,activeButton=null,feed=false,startX=null;
+let shown=0,index=0,activeButton=null,feed=false,startX=null,loadingMore=false,feedHistory=false;
 const reactionApi="https://wkssfugzghwifaddagfr.supabase.co"+'/rest/v1';
 const publicKey="sb_publishable_XuQH9K6Lu7dfUEq_pBpWpQ_89PY2_Xl";
 const reactionTypes=[['curtida','👍','Curtir'],['amei','❤️','Amei'],['divertido','😂','Divertido'],['surpresa','😮','Surpresa'],['festa','🎉','Celebrar']];
@@ -118,16 +140,50 @@ $('total').textContent=ids.length+' fotos'+(archiveView?' arquivadas':'');
 if(archiveView){$('album-title').textContent='Fotos arquivadas';const back=document.createElement('a');back.href=location.pathname;back.className='all-link';back.textContent='Voltar ao álbum principal';$('fotos').prepend(back);document.title='Fotos arquivadas · Confraternização Covre 2026';}
 
 function renderMore(){
- const end=Math.min(shown+24,ids.length);
+ if(loadingMore||shown>=ids.length)return;
+ loadingMore=true;
+ const end=Math.min(shown+24,ids.length),fragment=document.createDocumentFragment();
  for(let i=shown;i<end;i++){
-  const btn=document.createElement('button');btn.type='button';btn.className='photo';btn.setAttribute('aria-label','Abrir foto '+(i+1));
-  const img=document.createElement('img');img.alt='Foto da confraternização';img.loading=i<6?'eager':'lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.src=imageUrl(ids[i],640);
-  img.addEventListener('error',()=>{if(!img.dataset.retry){img.dataset.retry='true';img.src='https://drive.google.com/thumbnail?id='+ids[i]+'&sz=w640';return}btn.classList.add('error');btn.textContent='Abrir foto no visualizador';});
-  btn.append(img);btn.insertAdjacentHTML('beforeend',zoom);btn.addEventListener('click',()=>openPhoto(i,btn));const card=document.createElement('article');card.className='photo-card';card.append(btn,reactionBar(ids[i]));gallery.appendChild(card);
+  const id=ids[i],btn=document.createElement('button');btn.type='button';btn.className='photo';btn.setAttribute('aria-label','Abrir foto '+(i+1));
+  const img=document.createElement('img');img.alt='Foto da confraternização';img.loading=i<6?'eager':'lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.src=imageUrl(id,640);
+  const size=dimensionsById.get(id)||[320,213];img.width=size[0];img.height=size[1];img.style.setProperty('--photo-ratio',size[0]+'/'+size[1]);
+  img.addEventListener('error',()=>{if(!img.dataset.retry){img.dataset.retry='true';img.src='https://drive.google.com/thumbnail?id='+id+'&sz=w640';return}btn.classList.add('error');btn.textContent='Abrir foto no visualizador';});
+  btn.append(img);btn.insertAdjacentHTML('beforeend',zoom);
+  btn.addEventListener('click',()=>{if(feed)openPhoto(i,btn);else enterFeed(i);});
+  const card=document.createElement('article');card.className='photo-card';card.dataset.index=String(i);card.id='photo-'+i;
+  const actions=document.createElement('div');actions.className='post-actions';const download=document.createElement('a');download.href=downloadUrl(id);download.target='_blank';download.rel='noopener';download.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Baixar foto';actions.append(download);
+  card.append(btn,reactionBar(id),actions);fragment.append(card);
  }
- shown=end;$('progress').textContent=shown+' de '+ids.length+' fotos';$('more').hidden=shown===ids.length;
+ gallery.append(fragment);shown=end;loadingMore=false;$('progress').textContent=shown===ids.length?'Todas as '+ids.length+' fotos exibidas':shown+' de '+ids.length+' fotos';
 }
-function setMode(val){feed=val;gallery.classList.toggle('feed',feed);$('grid-mode').setAttribute('aria-pressed',String(!feed));$('feed-mode').setAttribute('aria-pressed',String(feed));}
+function checkMore(){
+ if(shown<ids.length&&$('load-sentinel').getBoundingClientRect().top<window.innerHeight+650){renderMore();requestAnimationFrame(checkMore);}
+}
+function ensurePhoto(i){while(shown<=i&&shown<ids.length)renderMore();}
+function visibleIndex(){
+ const cards=gallery.querySelectorAll('.photo-card');let first=0;
+ for(const card of cards){const r=card.getBoundingClientRect();if(r.bottom>(feed?90:0)){first=Number(card.dataset.index);break;}}
+ return first;
+}
+function positionPhoto(i){ensurePhoto(i);const card=$('photo-'+i);if(card){card.scrollIntoView({block:'start',behavior:'auto'});const top=card.getBoundingClientRect().top-(feed?88:12);if(top< -2||top>2)window.scrollBy({top,behavior:'auto'});}}
+function setMode(val,i=0){
+ feed=val;gallery.classList.toggle('feed',feed);document.body.classList.toggle('feed-open',feed);
+ $('grid-mode').setAttribute('aria-pressed',String(!feed));$('feed-mode').setAttribute('aria-pressed',String(feed));
+ positionPhoto(i);requestAnimationFrame(checkMore);
+}
+function enterFeed(i){
+ if(feed)return;
+ try{history.pushState({...history.state,covreAlbumFeed:true},'',location.href);feedHistory=true;}catch(e){feedHistory=false;}
+ setMode(true,i);
+}
+function exitFeed(){
+ if(!feed)return;
+ const i=visibleIndex();if(feedHistory&&history.state?.covreAlbumFeed){history.back();}else{feedHistory=false;setMode(false,i);}
+}
+window.addEventListener('popstate',e=>{
+ if(feed&&!e.state?.covreAlbumFeed){const i=visibleIndex();feedHistory=false;setMode(false,i);}
+ else if(!feed&&e.state?.covreAlbumFeed){feedHistory=true;setMode(true,visibleIndex());}
+});
 function showPhoto(i){if(i<0||i>=ids.length)return; index=i;const id=ids[i];$('position').textContent=(i+1)+' / '+ids.length;large.hidden=false;$('image-error').hidden=true;large.dataset.retry='';large.src=imageUrl(id,1600);$('original').href=fileUrl(id);$('download').href=downloadUrl(id);$('prev').disabled=i===0;$('next').disabled=i===ids.length-1;$('viewer-reactions').replaceChildren(reactionBar(id));}
 function openPhoto(i,btn){activeButton=btn;showPhoto(i);dialog.showModal();document.body.style.overflow='hidden';$('close').focus();}
 large.addEventListener('error',()=>{if(!large.dataset.retry){large.dataset.retry='1';large.src='https://drive.google.com/thumbnail?id='+ids[index]+'&sz=w1600';return}large.hidden=true;$('image-error').hidden=false;});
@@ -135,9 +191,9 @@ dialog.addEventListener('close',()=>{document.body.style.overflow='';large.remov
 $('close').onclick=()=>dialog.close();$('prev').onclick=()=>showPhoto(index-1);$('next').onclick=()=>showPhoto(index+1);
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowLeft'){e.preventDefault();showPhoto(index-1)}if(e.key==='ArrowRight'){e.preventDefault();showPhoto(index+1)}});
 $('stage').addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX},{passive:true});$('stage').addEventListener('touchend',e=>{if(startX===null)return;const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>50)showPhoto(index+(dx<0?1:-1));startX=null},{passive:true});
-$('grid-mode').onclick=()=>setMode(false);$('feed-mode').onclick=()=>setMode(true);$('more').onclick=renderMore;
+$('grid-mode').onclick=exitFeed;$('feed-mode').onclick=()=>enterFeed(visibleIndex());
 let toastTimer;function toast(str){const target=dialog.open?$('viewer-notice'):$('notice');target.textContent=str;target.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>target.hidden=true,2500)}
 $('share').onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Confraternização Covre 2026',url});else{await navigator.clipboard.writeText(url);toast('Link copiado!')}}catch(e){if(e.name!=='AbortError')window.prompt('Copie o link do álbum:',url)}};
-renderMore();refreshReactions();setInterval(()=>{if(!document.hidden)refreshReactions()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReactions()});
+renderMore();if('IntersectionObserver' in window){const loaderObserver=new IntersectionObserver(entries=>{if(entries.some(x=>x.isIntersecting))checkMore();},{rootMargin:'650px 0px'});loaderObserver.observe($('load-sentinel'));}else{window.addEventListener('scroll',checkMore,{passive:true});}requestAnimationFrame(checkMore);refreshReactions();setInterval(()=>{if(!document.hidden)refreshReactions()},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshReactions()});
 </script>
 </body></html>
