@@ -3,20 +3,23 @@ const partnerBrands = [
   { name: 'Orvia News', image: '/assets/partners/orvia-news.svg', url: '/orvia-news/' },
   { name: 'GB+', image: '/assets/partners/gbplus.svg', url: '/gbplus/apresentacao.html' },
   { name: 'Covre Agrícola', image: 'https://i.imgur.com/ruFvnwS.png', url: 'https://instagram.com/covreagricola' },
-  { name: 'Covre e Cia', image: 'https://i.imgur.com/YuuzkEM.png', url: 'https://www.instagram.com/covre_e_cia?cplk=aXVlaTc1dHRieXVi' }
+  { name: 'Covre e Cia', image: 'https://i.imgur.com/YuuzkEM.png', url: 'https://www.instagram.com/covre_e_cia?cplk=aXVlaTc1dHRieXVi' },
+  { name: 'Estúdio Ônix', image: '/assets/partners/estudio-onix.svg', url: null }
 ];
 function renderPartnerLogos(isClone = false) {
   return partnerBrands.map(brand => {
+    const tag = brand.url ? 'a' : 'span';
     const accessibility = isClone
       ? 'aria-hidden="true" tabindex="-1"'
-      : 'aria-label="Conhecer ' + brand.name + '"';
+      : brand.url ? 'aria-label="Conhecer ' + brand.name + '"' : '';
+    const linkAttrs = brand.url ? ` href="${brand.url}" target="_blank" rel="noopener noreferrer"` : '';
     const type = brand.name === 'Covre Agrícola' ? 'covre-agricola'
       : brand.name === 'Covre e Cia' ? 'covre-cia' : 'digital';
-    return `<a class="gbpm-item gbpm-item--${type}" href="${brand.url}" target="_blank" rel="noopener noreferrer" ${accessibility}>
+    return `<${tag} class="gbpm-item gbpm-item--${type}"${linkAttrs} ${accessibility}>
       <span class="gbpm-logo-stage">
         <img src="${brand.image}" alt="${isClone ? '' : brand.name}" width="220" height="96" loading="eager" decoding="async">
       </span>
-    </a>`;
+    </${tag}>`;
   }).join('');
 }
 
