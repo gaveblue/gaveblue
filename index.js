@@ -69,20 +69,25 @@ const pages = {
                   <h3>GB<span>+</span></h3>
                   <strong class="gbc-hero-headline">Sua vida financeira,<br>do seu jeito.</strong>
                   <p>Mais clareza para acompanhar suas contas e planejar os próximos passos.</p>
-                  <div class="gbc-demo-switch gbc-hero-switch" aria-label="Prévia do painel">
+                  <div class="gbc-demo-switch gbc-hero-switch" aria-label="Explore os recursos do GB+">
                     <button type="button" class="is-active" data-gbc-group="hero" data-gbc-value="resumo" aria-pressed="true">Visão geral</button>
                     <button type="button" data-gbc-group="hero" data-gbc-value="previsoes" aria-pressed="false">Previsões</button>
+                    <button type="button" data-gbc-group="hero" data-gbc-value="carteira" aria-pressed="false">Contas e cartões</button>
+                    <button type="button" data-gbc-group="hero" data-gbc-value="lancamentos" aria-pressed="false">Lançamentos</button>
                   </div>
                   <div class="gbc-hero-caption" aria-live="polite">
                     <div data-gbc-panel-group="hero" data-gbc-panel-value="resumo">Visualize seu saldo e os valores a receber e a pagar.</div>
                     <div data-gbc-panel-group="hero" data-gbc-panel-value="previsoes" hidden>Antecipe compromissos e tenha uma visão do seu futuro financeiro.</div>
+                    <div data-gbc-panel-group="hero" data-gbc-panel-value="carteira" hidden>Alterne entre contas e cartões e descubra como organizar seu financeiro.</div>
+                    <div data-gbc-panel-group="hero" data-gbc-panel-value="lancamentos" hidden>Explore as três etapas para organizar receitas e despesas de forma simples.</div>
                   </div>
                   <div class="gbc-hero-actions">
                     <a href="/gbplus/?web=1" class="gbc-primary-link">Abrir GB+ <span aria-hidden="true">↗</span></a>
                     <a href="/gbplus/apresentacao.html" class="gbc-quiet-link">Ver detalhes</a>
                   </div>
                 </div>
-                <div class="gbc-hero-device">
+                <div class="gbc-preview-stage">
+                  <div class="gbc-hero-device" data-gbc-panel-group="hero" data-gbc-panel-value="resumo previsoes">
                   <div class="gbc-device-shell" aria-label="Prévia do aplicativo GB+">
                     <div class="gbc-device-notch" aria-hidden="true"></div>
                     <img data-gbc-panel-group="hero" data-gbc-panel-value="resumo" src="/gbplus/assets/gbplus-dashboard-real.svg" alt="Painel do GB+ com visão dos saldos e contas." width="220" height="476" loading="lazy" decoding="async">
@@ -98,14 +103,9 @@ const pages = {
                   </div>
                   <span class="gbc-device-halo" aria-hidden="true"></span>
                 </div>
-                <span class="gbc-hero-footnote">Prévia interativa do GB+ · sem acesso à sua conta</span>
-              </div>
-              <div class="gbc-features">
-                <article class="gbc-feature gbc-feature-wallet">
+                  <article class="gbc-feature gbc-feature-wallet" data-gbc-panel-group="hero" data-gbc-panel-value="carteira" hidden>
                   <div class="gbc-feature-top">
-                    <span class="gbc-feature-index">01 / ORGANIZAÇÃO</span>
                     <h3>Contas e cartões no mesmo lugar.</h3>
-                    <p>Alterne entre as visões e descubra uma forma mais prática de organizar o seu financeiro.</p>
                   </div>
                   <div class="gbc-feature-window" aria-label="Demonstração das abas Contas e Cartões">
                     <div class="gbc-demo-switch gbc-wallet-tabs" aria-label="Escolher visualização da carteira">
@@ -129,11 +129,9 @@ const pages = {
                   </div>
                   <div class="gbc-feature-bottom"><span>Toque para explorar as abas</span><a href="/gbplus/?web=1">Experimentar o GB+ ↗</a></div>
                 </article>
-                <article class="gbc-feature gbc-feature-launch">
+                  <article class="gbc-feature gbc-feature-launch" data-gbc-panel-group="hero" data-gbc-panel-value="lancamentos" hidden>
                   <div class="gbc-feature-top">
-                    <span class="gbc-feature-index">02 / PRATICIDADE</span>
                     <h3>Lançamentos em poucos passos.</h3>
-                    <p>Veja como receitas e despesas são organizadas em três etapas fáceis de acompanhar.</p>
                   </div>
                   <div class="gbc-feature-window gbc-entry-demo" aria-label="Demonstração do formulário de lançamentos">
                     <div class="gbc-entry-topline"><strong>Novo lançamento</strong><span data-gbc-step-indicator>Etapa 1 de 3</span></div>
@@ -165,6 +163,8 @@ const pages = {
                   </div>
                   <div class="gbc-feature-bottom"><span>Apenas uma simulação visual</span><a href="/gbplus/?web=1">Criar lançamento no app ↗</a></div>
                 </article>
+                </div>
+                <span class="gbc-hero-footnote">Prévia interativa do GB+ · sem acesso à sua conta</span>
               </div>
             </div>
             <p class="gbc-disclaimer">As interações acima são demonstrações com valores ilustrativos e não movimentam dados financeiros.</p>
