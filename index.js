@@ -4,7 +4,7 @@ const partnerBrands = [
   { name: 'GB+', image: '/assets/partners/gbplus.svg', url: '/gbplus/apresentacao.html' },
   { name: 'Covre Agrícola', image: 'https://i.imgur.com/ruFvnwS.png', url: 'https://instagram.com/covreagricola' },
   { name: 'Covre e Cia', image: 'https://i.imgur.com/YuuzkEM.png', url: 'https://www.instagram.com/covre_e_cia?cplk=aXVlaTc1dHRieXVi' },
-  { name: 'Estúdio Ônix', image: '/assets/partners/estudio-onix.svg', url: null }
+  { name: 'Estúdio Ônix', image: '/assets/partners/estudio-onix.svg', url: 'https://estudio-onix.pebblyeft512.chatgpt.site/' }
 ];
 function renderPartnerLogos(isClone = false) {
   return partnerBrands.map(brand => {
