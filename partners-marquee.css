@@ -20,7 +20,7 @@
 #gb-partners-marquee .gbpm-item:hover,#gb-partners-marquee .gbpm-item:focus-visible{opacity:1;transform:scale(1.07)}
 #gb-partners-marquee .gbpm-item:hover img,#gb-partners-marquee .gbpm-item:focus-visible img{filter:brightness(0) saturate(100%) invert(23%) sepia(65%) saturate(1218%) hue-rotate(199deg) brightness(88%)}
 #gb-partners-marquee .gbpm-item:focus-visible,#gb-partners-marquee .gbpm-cta:focus-visible{outline:2px solid #3168e9;outline-offset:5px}
-#gb-partners-marquee .gbpm-viewport:hover .gbpm-track,#gb-partners-marquee .gbpm-viewport:focus-within .gbpm-track{animation-play-state:paused}
+#gb-partners-marquee .gbpm-viewport:has(:focus-visible) .gbpm-track{animation-play-state:paused}
 @keyframes gbpm-travel{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 #gb-partners-marquee .gbpm-bottom{display:flex;align-items:center;justify-content:center;gap:.75rem;flex-wrap:wrap;padding:1.1rem 1rem 0;margin:1rem 1.4rem 0;border-top:1px solid rgba(168,190,217,.25)}
 #gb-partners-marquee .gbpm-note{font-size:.76rem;color:#8090a6}
