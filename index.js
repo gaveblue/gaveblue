@@ -303,7 +303,7 @@ const pages = {
             <h2 id="gbpm-title" class="gbpm-title">Marcas conectadas à GaveBlue</h2>
             <p class="gbpm-desc">Projetos, produtos e parceiros que fazem parte do nosso ecossistema.</p>
           </div>
-          <div class="gbpm-viewport" role="region" aria-label="Marcas e projetos: Orvia News, GB+, Covre Agrícola e Covre e Cia">
+          <div class="gbpm-viewport" role="region" aria-label="Marcas e projetos: ${partnerBrands.map(brand => brand.name).join(', ')}">
             <div class="gbpm-track">
               <div class="gbpm-group">
                 ${renderPartnerLogos(false)}
