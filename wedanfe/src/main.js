@@ -4,13 +4,13 @@ createIcons({icons:{CircleHelp,ShieldCheck,FileCode2,Barcode,Upload,Eye,Search,L
 const $=id=>document.getElementById(id), notes=new Map(), frame=document.querySelector('iframe')
 const digits=x=>x.replace(/\D/g,''), dv=k=> (11-[...k].reverse().reduce((a,c,i)=>a+(c.charCodeAt(0)-48)*(2+i%8),0)%11)%11%10
 const valid=k=>/^\d{6}[A-Z0-9]{12}\d{26}$/.test(k)&&k.slice(20,22)==='55'&&dv(k.slice(0,-1))===+k[43]
-function tab(key){if(!key){stop();$('pass').value='';$('pfx').value='';$('status').textContent=''}sync();$('error').textContent='';$('upload').hidden=key;$('lookup').hidden=!key;$('xml').classList.toggle('active',!key);$('key').classList.toggle('active',key);if(key)$('access').focus()}
+function tab(key){if(!key){$('pass').value='';$('pfx').value=''}sync();$('error').textContent='';$('upload').hidden=key;$('lookup').hidden=!key;$('xml').classList.toggle('active',!key);$('key').classList.toggle('active',key);if(key)$('access').focus()}
 $('xml').onclick=()=>tab(false);$('key').onclick=()=>tab(true)
 function open(id,title){for(const i of ['info','preview'])$(i).hidden=i!==id;$('title').textContent=title;$('modal').classList.toggle('wide',id==='preview');$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
 $('modal').onclose=()=>{$('pass').value='';$('pfx').value='';frame.srcdoc=''}
 $('help').onclick=()=>open('info','Como usar')
-$('cert').onclick=()=>tab(true)
+$('cert').onclick=()=>{tab(true);$('a1panel').open=true}
 function parse(xml){
 if(/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('XML com declaração não permitida.')
 const d=new DOMParser().parseFromString(xml,'application/xml'),t=q=>d.querySelector(q)?.textContent.trim(), k=d.querySelector('infNFe')?.getAttribute('Id')?.slice(3)||''
@@ -46,15 +46,47 @@ const key=()=>$('access').value.toUpperCase().replace(/[\s.-]/g,'')
 function sync(){
 const known=notes.has(key());$('count').textContent=key().length+' / 44'
 $('search').hidden=!known;$('a1').hidden=known
-for(const el of [$('pass'),$('pfx'),$('doc')])el.required=!known
-}
+ }
 $('access').oninput=()=>{sync();$('error').textContent='';$('status').textContent=''}
 $('search').onclick=()=>{if(notes.has(key()))preview([notes.get(key())])}
-for(let u of 'AC12 AL27 AP16 AM13 BA29 CE23 DF53 ES32 GO52 MA21 MT51 MS50 MG31 PA15 PB25 PR41 PE26 PI22 RJ33 RN24 RS43 RO11 RR14 SC42 SP35 SE28 TO17'.split(' '))$('uf').add(new Option(u.slice(0,2),u.slice(2)))
-$('uf').value='32'
-let worker,timer
-function stop(){clearTimeout(timer);worker?.terminate();worker=null;$('send').disabled=false;for(const id of ['access','doc','uf','pfx','pass'])$(id).disabled=false}
-function fail(message){stop();$('status').className='problem';$('status').textContent=message}
+$('native').onclick=()=>{
+ const k=key();if(!valid(k)){fail('Confira a chave de acesso.');return}
+ const url=new URL('https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx')
+ url.searchParams.set('nfe',k);url.searchParams.set('tipoConsulta','resumo');url.searchParams.set('tipoConteudo','7PhJ+gAVw2g=')
+ window.open(url.href,'_blank','noopener,noreferrer')
+}
+let worker,timer,idle,ready=false,busy=false,pendingKey=''
+function controls(){
+ $('locked').hidden=ready;$('unlocked').hidden=!ready;$('send').hidden=!ready
+ for(const id of ['access','pfx','pass','unlock','send','native'])$(id).disabled=busy
+}
+function resetIdle(){clearTimeout(idle);if(ready)idle=setTimeout(()=>{stop();$('status').textContent='Certificado bloqueado por inatividade.'},900000)}
+function stop(){clearTimeout(timer);clearTimeout(idle);worker?.terminate();worker=null;ready=false;busy=false;$('pass').value='';$('pfx').value='';controls()}
+function done(){clearTimeout(timer);busy=false;controls();resetIdle()}
+function fail(message){$('status').className='problem';$('status').textContent=message}
+$('lock').onclick=()=>{stop();$('status').textContent='Certificado bloqueado.'}
+window.addEventListener('pagehide',stop)
+function start(){clearTimeout(idle);busy=true;controls();$('status').className='';timer=setTimeout(()=>{stop();fail('Tempo esgotado. Desbloqueie o certificado novamente.')},55000)}
+function init(){
+ const w=worker=new Worker('a1-v3.js')
+ w.onerror=()=>{stop();fail('Não foi possível iniciar o módulo seguro.')}
+ w.onmessage=async({data})=>{
+ if(worker!==w)return
+ if(data.text){$('status').textContent=data.text;return}
+ if(data.fatal){stop();fail(data.error);return}
+ if('unlocked' in data){ready=data.unlocked;done();if(data.error){stop();fail(data.error);return}
+ $('holder').textContent='Certificado desbloqueado • '+data.name;$('pfx').value='';$('status').textContent='Certificado pronto. Informe a chave e consulte.';return}
+ if(data.error){done();fail(data.error);return}
+ try{const n=await unpack(data.body);if(w!==worker)return;if(n.k!==pendingKey)throw Error('A chave do XML diverge da consulta.');notes.set(n.k,n);done();$('status').textContent='';list();preview([n])}catch(e){done();fail(e.message)}
+ }
+ return w
+}
+$('unlock').onclick=async()=>{
+ if(busy)return
+ const file=$('pfx').files[0];if(!file||file.size>500000)return fail('Selecione um A1 de até 500 KB.')
+ const w=worker||init();start()
+ try{const bytes=new Uint8Array(await file.arrayBuffer());if(w!==worker)return;w.postMessage({type:'unlock',data:bytes,pass:$('pass').value},[bytes.buffer]);$('pass').value=''}catch{stop();fail('Não foi possível ler o certificado.')}
+}
 async function unpack(body){
  const xml=new DOMParser().parseFromString(body,'application/xml')
  const tag=name=>xml.getElementsByTagNameNS('*',name)[0]?.textContent.trim()
@@ -67,27 +99,12 @@ async function unpack(body){
  while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>8000000){await reader.cancel();throw Error('XML maior que 8 MB.')}parts.push(value)}
  return parse(await new Blob(parts).text())
 }
-$('lookup').onsubmit=async e=>{
+$('lookup').onsubmit=e=>{
  e.preventDefault()
- const k=key(),doc=$('doc').value.replace(/[.\s\/-]/g,'').toUpperCase(),uf=$('uf').value
+ if(busy)return
+ const k=key()
  if(notes.has(k))return preview([notes.get(k)])
- if(!valid(k))return fail('Confira a chave e o dígito verificador da NF-e modelo 55.')
- if(!/^(?:\d{11}|[A-Z0-9]{12}\d{2})$/.test(doc))return fail('Confira o CPF ou CNPJ do titular.')
- const file=$('pfx').files[0];if(!file||file.size>500000)return fail('Selecione um A1 de até 500 KB.')
- const tag=doc.length===11?'CPF':'CNPJ'
- const soap=`<soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope"><soap:Body><nfeDistDFeInteresse xmlns="http://www.portalfiscal.inf.br/nfe/wsdl/NFeDistribuicaoDFe"><nfeDadosMsg><distDFeInt xmlns="http://www.portalfiscal.inf.br/nfe" versao="1.01"><tpAmb>1</tpAmb><cUFAutor>${uf}</cUFAutor><${tag}>${doc}</${tag}><consChNFe><chNFe>${k}</chNFe></consChNFe></distDFeInt></nfeDadosMsg></nfeDistDFeInteresse></soap:Body></soap:Envelope>`
- const out=$('status');out.className='';out.textContent='Preparando consulta…'
- try{
- const w=worker=new Worker('a1.js?v=2')
- timer=setTimeout(()=>fail('Tempo de consulta esgotado. Verifique sua conexão.'),55000)
- for(const id of ['send','access','doc','uf','pfx','pass'])$(id).disabled=true
- w.onerror=()=>fail('Falha ao iniciar o módulo seguro. Atualize o navegador.')
- w.onmessage=async({data})=>{
- if(w!==worker)return
- if(data.text){out.textContent=data.text;return}
- if(data.error)return fail(data.error)
- try{const n=await unpack(data.body);if(w!==worker)return;if(n.k!==k)throw Error('A chave do XML diverge da consulta.');stop();$('pfx').value='';out.textContent='';notes.set(k,n);list();preview([n])}catch(err){fail(err.message)}}
- const data=new Uint8Array(await file.arrayBuffer());if(worker!==w)return
- w.postMessage({soap,data,pass:$('pass').value},[data.buffer]);$('pass').value=''
- }catch{fail('Não foi possível ler o certificado neste navegador.')}
+ if(!valid(k))return fail('Confira a chave de acesso.')
+ if(!ready){$('native').click();return}
+ pendingKey=k;start();worker.postMessage({type:'query',key:k})
 }

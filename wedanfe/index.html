@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' about:"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WeDANFE • Gaveblue</title><link rel="stylesheet" href="style.css?v=2">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' about:"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WeDANFE • Gaveblue</title><link rel="stylesheet" href="style.css?v=3">
 <header><div class="bar"><strong><svg width="36" height="40" viewBox="0 0 36 40" fill="none"><path d="M3 8Q3 3 8 3H22L33 14V32Q33 37 28 37H8Q3 37 3 32Z" fill="#265bfa"/><path d="M22 3V11Q22 14 25 14H33" fill="#a6ceff"/><path d="M10 17V29M14 17V29M19 17V29M25 17V29" stroke="white" stroke-width="2"/><path d="M21 17V29" stroke="white"/></svg>We<span>DANFE</span></strong><button id="help"><i data-lucide="circle-help"></i>Ajuda</button><button id="cert" class="outline"><i data-lucide="shield-check"></i>Certificado A1</button></div></header>
 <main><h1>Gerar DANFE</h1><p>Visualize, imprima ou salve sua NF-e em PDF.</p>
 <section><nav><button id="xml" class="active"><i data-lucide="file-code-2"></i>Arquivo XML</button><button id="key"><i data-lucide="barcode"></i>Chave de acesso</button></nav>
@@ -14,10 +14,16 @@
 <label for="access">Chave de acesso da NF-e</label><input id="access" placeholder="Digite ou cole a chave de 44 caracteres" autocomplete="off" required><p id="count">0 / 44</p>
 <button type="button" id="search" hidden class="primary">Abrir nota importada</button>
 <div id="a1">
-<div class="fields"><label>CPF ou CNPJ do titular<input id="doc" placeholder="CPF ou CNPJ" required></label><label>UF do titular<select id="uf"></select></label></div>
-<label class="pick">Certificado digital A1<input type="file" required accept=".pfx,.p12" id="pfx"><small>Selecione seu arquivo .pfx ou .p12</small></label>
-<label>Senha do certificado<input type="password" id="pass" placeholder="Digite sua senha" autocomplete="off" required></label>
-<button class="primary" id="send"><i data-lucide="shield-check"></i>Consultar na Sefaz</button>
+<button type="button" class="primary" id="native"><i data-lucide="shield-check"></i>Consultar com certificado instalado</button>
+<p class="notice">Abre o Portal Nacional da NF-e com a chave informada. Faça a verificação do portal e selecione o certificado quando solicitado. Depois importe o XML baixado.</p>
+<details id="a1panel"><summary>Consulta direta com A1</summary>
+<div id="locked">
+<label class="pick">Certificado digital A1<input type="file" accept=".pfx,.p12" id="pfx"><small>Selecione seu arquivo .pfx ou .p12 uma vez.</small></label>
+<label>Senha do certificado<input type="password" id="pass" placeholder="Digite sua senha" autocomplete="off"></label>
+<button type="button" class="primary" id="unlock">Desbloquear certificado</button>
+</div>
+<div id="unlocked" hidden><p class="cert-ready" id="holder"></p><button type="button" id="lock">Bloquear ou trocar certificado</button></div>
+<button class="primary" id="send" hidden><i data-lucide="search"></i>Consultar na Sefaz</button></details>
 <p id="status" role="status"></p>
 <p class="notice">A senha e a chave privada ficam no navegador. A consulta usa o certificado para se identificar perante a Sefaz. Nenhuma manifestação é enviada.</p></div>
 <a href="https://www.nfe.fazenda.gov.br/portal/consultaRecaptcha.aspx?tipoConsulta=completa" target="_blank" rel="noreferrer">Consultar no Portal da NF-e</a></form>
@@ -26,6 +32,6 @@
 <section id="list" hidden></section></main>
 <footer>WeDANFE <span>por Gaveblue</span></footer>
 <dialog id="modal"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Fechar"><i data-lucide="x"></i></button></div>
-<div id="info" hidden><p>Importe o XML autorizado da NF-e modelo 55. Para imprimir várias notas, selecione os arquivos juntos e use “Imprimir todas”.</p><h3>Consulta por chave</h3><p>Use o arquivo do certificado A1 e informe o CPF ou CNPJ e a UF do participante autorizado. A distribuição por chave abrange os últimos 90 dias. Se houver apenas um resumo, solicite o XML completo ao emitente.</p><h3>Impressão A4</h3><p>Escolha papel A4, retrato, escala de 100%, sem margens e sem cabeçalhos do navegador. Para baixar, escolha “Salvar como PDF” na impressão.</p><p>A visualização reproduz o XML. Não verifica a assinatura nem cancelamentos posteriores.</p><a href="licencas.txt" target="_blank">Licenças dos componentes</a></div>
+<div id="info" hidden><p>Importe o XML autorizado da NF-e modelo 55. Para imprimir várias notas, selecione os arquivos juntos e use “Imprimir todas”.</p><h3>Consulta por chave</h3><p>Para usar o certificado instalado, abra a consulta no portal oficial. Na consulta direta, selecione e desbloqueie o A1 uma vez, sem digitar CPF/CNPJ ou UF. O certificado é descartado após 15 minutos sem consulta ou ao fechar a página. A distribuição por chave abrange os últimos 90 dias. Se houver apenas um resumo, solicite o XML completo ao emitente.</p><h3>Impressão A4</h3><p>Escolha papel A4, retrato, escala de 100%, sem margens e sem cabeçalhos do navegador. Para baixar, escolha “Salvar como PDF” na impressão.</p><p>A visualização reproduz o XML. Não verifica a assinatura nem cancelamentos posteriores.</p><a href="licencas.txt" target="_blank">Licenças dos componentes</a></div>
 <div id="preview" hidden><div class="actions"><span id="meta"></span><button id="print" class="primary"><i data-lucide="printer"></i>Imprimir / PDF</button></div><div id="paper"><iframe title="Prévia da DANFE" sandbox="allow-same-origin allow-modals"></iframe></div></div></dialog>
-<script src="app.js?v=2" defer></script></html>
+<script src="app.js?v=3" defer></script></html>
