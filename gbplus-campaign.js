@@ -18,7 +18,7 @@
 
     root.querySelectorAll("[data-gbc-panel-group]").forEach(panel => {
       if (panel.dataset.gbcPanelGroup !== group) return;
-      panel.hidden = panel.dataset.gbcPanelValue !== value;
+      panel.hidden = !panel.dataset.gbcPanelValue.split(/\s+/).includes(value);
     });
 
     if (group === "kind") {
