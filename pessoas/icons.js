@@ -31,5 +31,6 @@ Feather-derived icons: Copyright (c) 2013-2022 Cole Bemis, MIT License. Permissi
 "log-out":'<path d="M10 17l5-5-5-5m5 5H3m11-8h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/>',
 "folder":'<path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2Z"/>',
 "download":'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m9-12v12m-5-5 5 5 5-5"/>',
+"pencil":'<path d="m16 3 5 5M4 20l4-1 13-13a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/>',
 "layout-dashboard":'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'
 };window.renderIcons=(root=document)=>{if(root.matches?.("[data-icon]"))draw(root);root.querySelectorAll?.("[data-icon]").forEach(draw);};function draw(el){const p=paths[el.dataset.icon];if(!p||el.dataset.iconRendered===el.dataset.icon)return;el.dataset.iconRendered=el.dataset.icon;el.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}})();
