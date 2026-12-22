@@ -168,3 +168,63 @@ body{font-size:16px;line-height:1.52}header{padding:14px max(4vw,18px);min-heigh
 @media(max-width:1100px){.dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-body.has-admin-session .profile-actions{justify-content:flex-start;flex:1 1 100%}}
 @media(max-width:800px){.admin-body{--admin-header-height:66px;--sidebar-width:0px}.admin-body.has-admin-session{padding-left:0}.admin-body.has-admin-session .admin-header{margin-left:0}.admin-header{padding:9px 13px}.header-left{gap:9px}.admin-body .header-left .brandmark{width:38px;height:38px}.admin-body .header-left .brand{font-size:17px}.admin-body .header-left .brand small{font-size:11px}.admin-body .menu-toggle{width:37px;height:37px;min-height:37px}.admin-body.sidebar-collapsed{--sidebar-width:0px}.admin-sidebar{width:min(285px,86vw);transform:translateX(-100%);transition:transform .22s ease;padding:12px}.sidebar-open .admin-sidebar{transform:translateX(0)}.sidebar-mobile-head{display:flex;align-items:center;justify-content:space-between;padding:2px 5px}.sidebar-mobile-head strong{font-size:18px}.sidebar-collapsed .nav-label,.sidebar-collapsed .sidebar-user>div{display:block}.sidebar-collapsed .sidebar-nav button,.sidebar-collapsed .sidebar-logout,.sidebar-collapsed .sidebar-user{justify-content:flex-start}.admin-body.has-admin-session .wrap{padding:0 12px;margin:18px auto}.dashboard-metrics{gap:8px;margin:15px 0}.dashboard-metric{padding:13px!important;min-height:96px}.dashboard-metric .metric-top{display:flex;flex-direction:row;gap:6px}.dashboard-metric b{font-size:26px}.admin-body.has-admin-session #session-actions{display:none}.invite-line .invite-actions{flex-basis:auto}.admin-body .profile-actions button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.admin-sidebar{transition:none}}
+
+
+/* Pessoas 1.1.0 — organização e componentes administrativos */
+.admin-body{--sidebar-width:252px;--admin-header-height:68px}
+.admin-body.sidebar-collapsed{--sidebar-width:68px}
+.admin-sidebar{padding:14px 11px;gap:10px}
+.sidebar-nav{gap:14px}
+.nav-group{display:flex;flex-direction:column;gap:3px}
+.nav-group-label{font-size:10px;line-height:1.4;font-weight:750;text-transform:uppercase;letter-spacing:.07em;color:#76849a;padding:6px 12px 3px}
+.nav-group + .nav-group{border-top:1px solid var(--border);padding-top:9px}
+.sidebar-nav button,.sidebar-logout{font-size:13px;min-height:40px;padding:10px 11px;gap:9px}
+.sidebar-nav button .nav-label{overflow:hidden;text-overflow:ellipsis}
+.sidebar-collapsed .nav-group-label{display:none}
+.sidebar-collapsed .nav-group+.nav-group{padding-top:8px}
+.header-actions{display:flex;align-items:center;gap:8px}
+.notice-button{position:relative;display:grid;place-items:center;width:40px;height:40px;padding:8px;border:1px solid var(--border);background:#fff;border-radius:10px;color:var(--ink)}
+.notice-button [data-icon] svg{width:21px;height:21px}
+#notice-count{position:absolute;right:-5px;top:-5px;background:#275ddc;color:#fff;font-size:10px;min-width:20px;height:20px;display:grid;place-items:center;border:2px solid white;border-radius:100px;padding:0 3px;font-weight:750}
+.toast{position:fixed;right:22px;bottom:22px;max-width:min(420px,calc(100vw - 32px));padding:14px 18px;background:#19334e;color:#fff;border-radius:12px;box-shadow:0 8px 30px #17243a30;z-index:20;font-size:14px;font-weight:600}
+.toast.error{background:#a62632}
+.admin-title{font-size:clamp(25px,3vw,32px);letter-spacing:-.035em}
+.page-title .page-actions{justify-content:flex-end;gap:8px}
+.status-active{background:#e5f6ec!important;color:#197c56!important}
+.status-inactive{background:#eef1f5!important;color:#596b81!important}
+.status-new{background:#eaf0ff!important;color:#245ad7!important}
+.status-revoked{background:#fae9eb!important;color:#a62632!important}
+.module-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;gap:12px}.module-head h2{margin:0 0 5px}.module-head p{font-size:14px;margin:0}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.toolbar input,.toolbar select{flex:1 1 150px;min-width:0;width:auto;margin:0;min-height:43px;font-size:14px;background:#fff}
+.toolbar input[type="search"]{flex:2 1 210px}
+.table-scroll{width:100%;overflow-x:auto;scrollbar-gutter:stable;border:1px solid var(--border);border-radius:12px}
+.data-table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.data-table th{background:#f5f7fa;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;white-space:nowrap;padding:13px 16px;text-align:left}
+.data-table td{padding:14px 16px;border-top:1px solid var(--border);vertical-align:middle;min-width:100px}.data-table td:last-child{min-width:80px}
+.data-table td strong,.data-table td small{display:block}.data-table td small{color:var(--muted);font-size:12px;margin-top:3px}
+.data-table .table-action{font-size:12px;white-space:nowrap;padding:8px 12px;min-height:36px}
+.data-table tbody tr:hover{background:#fafbfe}
+.benefit-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0}
+.summary-option{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:14px;min-height:107px;gap:3px;white-space:normal}
+.summary-option span{font-size:13px}.summary-option strong{font-size:25px;line-height:1.2}.summary-option small{font-size:12px}
+.summary-option.selected{background:#edf3ff;border-color:#9db7fa;color:#245ad7}
+.report-options{display:grid;gap:10px}
+.report-options button{width:100%;display:flex;gap:13px;align-items:center;padding:16px;text-align:left;justify-content:flex-start}
+.report-options button>span:nth-child(2){flex:1;min-width:0}.report-options button strong,.report-options button small{display:block}.report-options button small{font-size:12px;color:var(--muted);margin-top:3px;white-space:normal}
+.module-icon{background:#edf3ff;color:#245ad7;border-radius:10px;width:41px;height:41px;display:grid;place-items:center;flex-shrink:0}
+.doc-switch{display:flex;gap:5px;border-bottom:1px solid var(--border);align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.doc-switch button{padding:8px 12px;min-height:36px;border:0;background:transparent;font-size:13px;border-radius:7px 7px 0 0}.doc-switch button.active{background:#edf3ff;color:#245ad7;font-weight:700}
+.doc-switch small{margin-left:auto}
+.doc-toolbar{margin:8px 0}.doc-toolbar input,.doc-toolbar select{min-height:37px;font-size:12px;flex:1 1 114px}
+.doc-toolbar input[type="search"]{flex:2 1 150px}
+#doc-results{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+#doc-results .documents-workspace{width:100%}
+#listing #doc-results .documents-workspace{height:clamp(400px,60dvh,750px);min-height:400px;flex:none}
+.document-item{gap:2px}.document-item .doc-download{flex:0 0 32px;width:32px;min-height:32px;padding:5px}.document-open{flex:1;min-width:0}
+.document-item .doc-download:last-child{margin-right:1px}
+.settings-grid{margin-top:12px}
+.employee-profile .profile-tabs{scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent}
+@media(max-width:1050px){.benefit-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.admin-body{--admin-header-height:66px;--sidebar-width:0px}.admin-body.sidebar-collapsed{--sidebar-width:0px}.admin-sidebar{width:min(290px,86vw);padding:12px}.sidebar-collapsed .nav-group-label{display:block}.sidebar-nav{gap:10px}.nav-group+.nav-group{padding-top:6px}.sidebar-nav button{min-height:42px;font-size:14px}.page-title .page-actions{justify-content:flex-start;width:100%;gap:6px}.page-actions button{font-size:12px;min-height:39px;padding:8px 10px}.toolbar{gap:7px}.toolbar input,.toolbar select{flex:1 1 130px}.toolbar input[type="search"]{flex:1 1 100%}.data-table td,.data-table th{padding:11px 12px}.toast{bottom:12px;right:12px}.report-options button{padding:12px}.benefit-summary{gap:7px}.summary-option{padding:12px;min-height:91px}.doc-toolbar input,.doc-toolbar select{flex:1 1 100px}.doc-toolbar input[type="search"]{flex:1 1 100%}#listing #doc-results .documents-workspace{height:auto;min-height:0}.notice-button{width:35px;height:35px;min-height:35px}}
+@media(max-width:360px){.header-left{gap:6px}.admin-body .header-left .brand small{font-size:10px}.page-actions button{font-size:11px;padding:7px 8px}}
