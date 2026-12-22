@@ -27,6 +27,7 @@ Feather-derived icons: Copyright (c) 2013-2022 Cole Bemis, MIT License. Permissi
 "eye-off":'<path d="m3 3 18 18M10.58 10.59a2 2 0 0 0 2.83 2.83M9.88 5.09A10.75 10.75 0 0 1 21.94 12a1 1 0 0 1 0 .7 10.75 10.75 0 0 1-2.2 3.04M6.71 6.72A10.75 10.75 0 0 0 2.06 12a1 1 0 0 0 0 .7A10.75 10.75 0 0 0 17.3 18.28"/>',
 "plus":'<path d="M12 5v14M5 12h14"/>',"search":'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
 "link-2":'<path d="M9 17H7a5 5 0 0 1 0-10h2m6 0h2a5 5 0 0 1 0 10h-2m-6-5h6"/>',
+"refresh-cw":'<path d="M20 7v5h-5M4 17v-5h5M4.5 9a8 8 0 0 1 13-4.5L20 7M4 17l2.5 2.5A8 8 0 0 0 19.5 15"/>',
 "clock":'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 "log-out":'<path d="M10 17l5-5-5-5m5 5H3m11-8h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5"/>',
 "folder":'<path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4l2 2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2Z"/>',

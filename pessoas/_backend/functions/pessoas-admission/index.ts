@@ -26,13 +26,13 @@ try{
  if(fm.get("action")==="check")return respond({ok:true,updating:!!invite.target_employee_id});
  if(fm.get("action")!=="submit")return respond({error:"Operação inválida."},400);
  let raw:Record<string,unknown>;try{raw=JSON.parse(text(fm.get("data"),12000));}catch{return respond({error:"Dados inválidos."},400);}
- if(raw.term_version!=="cadastro-v4"||raw.privacy_notice_version!=="lgpd-v1")return respond({error:"Este formulário foi atualizado. Abra novamente o link recebido e confira o Aviso de Privacidade."},422);
+ if(raw.term_version!=="cadastro-v5"||raw.privacy_notice_version!=="lgpd-v1")return respond({error:"Este formulário foi atualizado. Abra novamente o link recebido e confira os termos atualizados."},422);
  if(raw.privacy_ack!==true)return respond({error:"Confirme a ciência do Aviso de Privacidade e Proteção de Dados."},422);
  const data:Record<string,string|null>={
  name:text(raw.name,150),cpf:text(raw.cpf,20).replace(/\D/g,""),birth_date:text(raw.birth_date,10),
  document_type:text(raw.document_type,16),document_number:text(raw.document_number,60),issuer:text(raw.issuer,100),issue_date:text(raw.issue_date,10),
  email:text(raw.email,150),phone:text(raw.phone,30),address:text(raw.address,350)||null,city:text(raw.city,120)||null,state:text(raw.state,2)||null,zip:text(raw.zip,20)||null,
- salary_method:text(raw.salary_method,24),bank_code:null,bank_name:null,account_type:null,agency:null,account_number:null,pix_type:null,pix_key:null,marital_status:null,sus_card:null,blood_type:null,emergency_notes:null,health_ack:null,term_version:"cadastro-v4",privacy_notice_version:"lgpd-v1",privacy_ack:"true"
+ salary_method:text(raw.salary_method,24),bank_code:null,bank_name:null,account_type:null,agency:null,account_number:null,pix_type:null,pix_key:null,marital_status:null,sus_card:null,blood_type:null,emergency_notes:null,health_ack:null,term_version:"cadastro-v5",privacy_notice_version:"lgpd-v1",privacy_ack:"true"
  };
  if(!data.name||data.name.length<2||!validCpf(data.cpf!)||!isoDate(data.birth_date!)||!["CNH","RG","CTPS","CIN","RNE/CRNM"].includes(data.document_type!)||!data.document_number||!data.issuer||!isoDate(data.issue_date!)||data.issue_date!<data.birth_date!||!/^\S+@\S+\.\S+$/.test(data.email!)||data.phone!.replace(/\D/g,"").length<10)return respond({error:"Confira identificação, documento, datas, e-mail e telefone."},422);
  if(!["salary_account","portability"].includes(data.salary_method!))return respond({error:"Escolha uma modalidade de recebimento."},422);
