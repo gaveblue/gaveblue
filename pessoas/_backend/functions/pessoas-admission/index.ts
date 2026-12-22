@@ -30,13 +30,23 @@ try{
  name:text(raw.name,150),cpf:text(raw.cpf,20).replace(/\D/g,""),birth_date:text(raw.birth_date,10),
  document_type:text(raw.document_type,16),document_number:text(raw.document_number,60),issuer:text(raw.issuer,100),issue_date:text(raw.issue_date,10),
  email:text(raw.email,150),phone:text(raw.phone,30),address:text(raw.address,350)||null,city:text(raw.city,120)||null,state:text(raw.state,2)||null,zip:text(raw.zip,20)||null,
- salary_method:text(raw.salary_method,24),bank_code:null,bank_name:null,account_type:null,agency:null,account_number:null
+ salary_method:text(raw.salary_method,24),bank_code:null,bank_name:null,account_type:null,agency:null,account_number:null,pix_type:null,pix_key:null,term_version:raw.term_version==='admissao-v2'?'admissao-v2':'admissao-v1'
  };
  if(!data.name||data.name.length<2||!validCpf(data.cpf!)||!isoDate(data.birth_date!)||!["CNH","RG","CTPS","CIN","RNE/CRNM"].includes(data.document_type!)||!data.document_number||!data.issuer||!isoDate(data.issue_date!)||data.issue_date!<data.birth_date!||!/^\S+@\S+\.\S+$/.test(data.email!)||data.phone!.replace(/\D/g,"").length<10)return respond({error:"Confira identificação, documento, datas, e-mail e telefone."},422);
  if(!["salary_account","portability"].includes(data.salary_method!))return respond({error:"Escolha uma modalidade de recebimento."},422);
  if(data.salary_method==="portability"){
   data.bank_code=text(raw.bank_code,3);data.bank_name=text(raw.bank_name,120);data.account_type=text(raw.account_type,20);data.agency=text(raw.agency,30);data.account_number=text(raw.account_number,40);
   if(!/^\d{3}$/.test(data.bank_code)||!data.bank_name||!["corrente","poupanca"].includes(data.account_type)||!data.agency||!data.account_number||raw.own_account!==true)return respond({error:"Confira os dados de portabilidade e confirme sua titularidade."},422);
+ }
+ const pixType=text(raw.pix_type,10),pixRaw=text(raw.pix_key,254);
+ if(pixType||pixRaw){
+   if(!["cpf","phone","email","random"].includes(pixType)||!pixRaw||raw.pix_own!==true||raw.term_version!=="admissao-v2")return respond({error:"Informe o tipo, a chave Pix e confirme a titularidade."},422);
+   let pix=pixRaw;
+   if(pixType==="cpf"){pix=pix.replace(/\D/g,"");if(pix!==data.cpf)return respond({error:"A chave Pix CPF deve corresponder ao seu CPF."},422);}
+   if(pixType==="phone"){pix=pix.replace(/\D/g,"");if(pix.length===10||pix.length===11)pix="55"+pix;if(!/^55\d{10,11}$/.test(pix))return respond({error:"Confira o telefone da chave Pix, com DDD."},422);pix="+"+pix;}
+   if(pixType==="email"&&!/^\S+@\S+\.\S+$/.test(pix))return respond({error:"Confira o e-mail da chave Pix."},422);
+   if(pixType==="random"&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pix))return respond({error:"Confira a chave aleatória."},422);
+   data.pix_type=pixType;data.pix_key=pix;
  }
  if(raw.acknowledged!==true||raw.reviewed!==true)return respond({error:"Confirme a leitura e a conferência dos dados."},422);
  let fileRecord=null;const file=fm.get("document");if(file instanceof File&&file.size>0){const t=await safeFile(file);if(!t)return respond({error:"Envie um PDF, JPG ou PNG de até 10 MB."},422);
