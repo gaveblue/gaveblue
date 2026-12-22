@@ -20,17 +20,17 @@ let objectPath:string|null=null;
 try{
  const fm=await req.formData();const token=text(fm.get("token"),64);if(!/^[a-f0-9]{64}$/.test(token))return respond({error:"Convite inválido."},403);
  const hash=await sha(token);
- const {data:invite,error:ie}=await sb.from("pessoas_invites").select("id,label,expires_at,used_at,revoked_at").eq("token_hash",hash).maybeSingle();
+ const {data:invite,error:ie}=await sb.from("pessoas_invites").select("id,label,expires_at,used_at,revoked_at,target_employee_id").eq("token_hash",hash).maybeSingle();
  if(ie)return respond({error:"Não foi possível verificar o convite. Tente novamente."},503);
  if(!invite||invite.used_at||invite.revoked_at||new Date(invite.expires_at)<=new Date())return respond({error:"Convite inválido, vencido ou já utilizado. Fale com o RH."},403);
- if(fm.get("action")==="check")return respond({ok:true,label:invite.label});
+ if(fm.get("action")==="check")return respond({ok:true,updating:!!invite.target_employee_id});
  if(fm.get("action")!=="submit")return respond({error:"Operação inválida."},400);
  let raw:Record<string,unknown>;try{raw=JSON.parse(text(fm.get("data"),12000));}catch{return respond({error:"Dados inválidos."},400);}
  const data:Record<string,string|null>={
  name:text(raw.name,150),cpf:text(raw.cpf,20).replace(/\D/g,""),birth_date:text(raw.birth_date,10),
  document_type:text(raw.document_type,16),document_number:text(raw.document_number,60),issuer:text(raw.issuer,100),issue_date:text(raw.issue_date,10),
  email:text(raw.email,150),phone:text(raw.phone,30),address:text(raw.address,350)||null,city:text(raw.city,120)||null,state:text(raw.state,2)||null,zip:text(raw.zip,20)||null,
- salary_method:text(raw.salary_method,24),bank_code:null,bank_name:null,account_type:null,agency:null,account_number:null,pix_type:null,pix_key:null,term_version:raw.term_version==='admissao-v2'?'admissao-v2':'admissao-v1'
+ salary_method:text(raw.salary_method,24),bank_code:null,bank_name:null,account_type:null,agency:null,account_number:null,pix_type:null,pix_key:null,marital_status:null,sus_card:null,blood_type:null,emergency_notes:null,health_ack:null,term_version:raw.term_version==='cadastro-v3'?'cadastro-v3':raw.term_version==='admissao-v2'?'admissao-v2':'admissao-v1'
  };
  if(!data.name||data.name.length<2||!validCpf(data.cpf!)||!isoDate(data.birth_date!)||!["CNH","RG","CTPS","CIN","RNE/CRNM"].includes(data.document_type!)||!data.document_number||!data.issuer||!isoDate(data.issue_date!)||data.issue_date!<data.birth_date!||!/^\S+@\S+\.\S+$/.test(data.email!)||data.phone!.replace(/\D/g,"").length<10)return respond({error:"Confira identificação, documento, datas, e-mail e telefone."},422);
  if(!["salary_account","portability"].includes(data.salary_method!))return respond({error:"Escolha uma modalidade de recebimento."},422);
@@ -40,7 +40,7 @@ try{
  }
  const pixType=text(raw.pix_type,10),pixRaw=text(raw.pix_key,254);
  if(pixType||pixRaw){
-   if(!["cpf","phone","email","random"].includes(pixType)||!pixRaw||raw.pix_own!==true||raw.term_version!=="admissao-v2")return respond({error:"Informe o tipo, a chave Pix e confirme a titularidade."},422);
+   if(!["cpf","phone","email","random"].includes(pixType)||!pixRaw||raw.pix_own!==true||!["admissao-v2","cadastro-v3"].includes(String(raw.term_version)))return respond({error:"Informe o tipo, a chave Pix e confirme a titularidade."},422);
    let pix=pixRaw;
    if(pixType==="cpf"){pix=pix.replace(/\D/g,"");if(pix!==data.cpf)return respond({error:"A chave Pix CPF deve corresponder ao seu CPF."},422);}
    if(pixType==="phone"){pix=pix.replace(/\D/g,"");if(pix.length===10||pix.length===11)pix="55"+pix;if(!/^55\d{10,11}$/.test(pix))return respond({error:"Confira o telefone da chave Pix, com DDD."},422);pix="+"+pix;}
@@ -48,6 +48,10 @@ try{
    if(pixType==="random"&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(pix))return respond({error:"Confira a chave aleatória."},422);
    data.pix_type=pixType;data.pix_key=pix;
  }
+ const civil=text(raw.marital_status,30);if(civil&&!["Solteiro(a)","Casado(a)","União estável","Divorciado(a)","Separado(a)","Viúvo(a)"].includes(civil))return respond({error:"Confira o estado civil."},422);data.marital_status=civil||null;
+ const sus=text(raw.sus_card,25).replace(/\D/g,""),blood=text(raw.blood_type,3),notes=text(raw.emergency_notes,500);
+ if(sus||blood||notes){if(raw.health_ack!==true||raw.term_version!=="cadastro-v3")return respond({error:"Confirme a ciência sobre a finalidade dos dados de saúde."},422);if(sus&&!/^\d{15}$/.test(sus))return respond({error:"O Cartão SUS deve ter 15 dígitos."},422);if(blood&&!["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(blood))return respond({error:"Confira o tipo sanguíneo."},422);data.sus_card=sus||null;data.blood_type=blood||null;data.emergency_notes=notes||null;data.health_ack="true";}
+ if(raw.term_version==="cadastro-v3"&&raw.salary_term_read!==true)return respond({error:"Confirme a leitura do termo de ciência da conta-salário."},422);
  if(raw.acknowledged!==true||raw.reviewed!==true)return respond({error:"Confirme a leitura e a conferência dos dados."},422);
  let fileRecord=null;const file=fm.get("document");if(file instanceof File&&file.size>0){const t=await safeFile(file);if(!t)return respond({error:"Envie um PDF, JPG ou PNG de até 10 MB."},422);
  objectPath="admissions/"+crypto.randomUUID()+"."+t.ext;
@@ -55,7 +59,7 @@ try{
  fileRecord={object_path:objectPath,original_name:text(file.name,200)||("documento."+t.ext),mime_type:t.type,size_bytes:file.size};
  }
  const {data:e,error:err}=await sb.rpc("pessoas_submit_admission",{p_hash:hash,p_employee:data,p_file:fileRecord});
- if(err){if(objectPath)await sb.storage.from(bucket).remove([objectPath]);objectPath=null;return respond({error:err.code==="23505"?"Já existe um cadastro com este CPF. Procure o RH.":err.code==="P0001"?"Convite encerrado. Procure o RH.":"Não foi possível registrar a admissão. Confira os dados e tente novamente."},err.code==="23505"||err.code==="P0001"?409:500);}
+ if(err){if(objectPath)await sb.storage.from(bucket).remove([objectPath]);objectPath=null;return respond({error:err.code==="23505"?"Já existe um cadastro com este CPF. Solicite ao RH um link de atualização vinculado à sua ficha.":err.code==="P0001"?"Convite encerrado. Procure o RH.":err.code==="P0002"?"O CPF informado não corresponde ao cadastro vinculado a este convite. Procure o RH.":"Não foi possível registrar a atualização. Confira os dados e tente novamente."},["23505","P0001","P0002"].includes(err.code)?409:500);}
  objectPath=null;
  return respond({ok:true,protocol:e});
 }catch{if(objectPath)await sb.storage.from(bucket).remove([objectPath]).catch(()=>{});return respond({error:"Não foi possível processar o formulário. Tente novamente."},500);}
