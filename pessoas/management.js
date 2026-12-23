@@ -1,5 +1,5 @@
 "use strict";
-const version110="1.3.0";
+const version110="1.3.1";
 const normalizeSearch=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const cpfChecksum=s=>{s=String(s||"").replace(/\D/g,"");if(!/^\d{11}$/.test(s)||/^([0-9])\1{10}$/.test(s))return false;for(let k=9;k<=10;k++){let t=0;for(let i=0;i<k;i++)t+=Number(s[i])*(k+1-i);if((t*10%11)%10!==Number(s[k]))return false;}return true;};
 const employmentClass=s=>s==="Ativo"?"status-active":s==="Arquivado"?"status-inactive":"status-new";
