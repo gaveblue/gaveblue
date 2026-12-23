@@ -170,120 +170,120 @@ const pages = {
             </div>
             <p class="gbc-disclaimer">As interações acima são demonstrações com valores ilustrativos e não movimentam dados financeiros.</p>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-            <a href="https://gaveblue.com.br/recibos/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+            <a href="https://gaveblue.com.br/recibos/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeRecibos</h3>
-              <p class="text-slate-300 leading-relaxed">Crie recibos online com rapidez e mais apresentação, ideal para quem precisa emitir documentos de forma prática e profissional.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeRecibos</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Crie recibos online com rapidez e mais apresentação, ideal para quem precisa emitir documentos de forma prática e profissional.</p>
             </a>
-            <a href="/wedanfe/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+            <a href="/wedanfe/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 3v18M8 3v13M12 3v13M16 3v13M20 3v18M8 21h8" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDANFE</h3>
-              <p class="text-slate-300 leading-relaxed">Visualize e imprima DANFEs em A4 ou salve em PDF. Importe XMLs em lote ou consulte pela chave com certificado A1 no computador.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeDANFE</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Visualize e imprima DANFEs em A4 ou salve em PDF. Importe XMLs em lote ou consulte pela chave com certificado A1 no computador.</p>
             </a>
-            <a href="/wedocs/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+            <a href="/wedocs/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDocs</h3>
-              <p class="text-slate-300 leading-relaxed">Junte, divida, converta, organize e proteja PDFs e documentos com 20 ferramentas que processam seus arquivos no navegador.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeDocs</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Junte, divida, converta, organize e proteja PDFs e documentos com 20 ferramentas que processam seus arquivos no navegador.</p>
             </a>
-            <a href="/welinks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+            <a href="/welinks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7m2.4 3.6a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeLinks</h3>
-              <p class="text-slate-300 leading-relaxed">Encurte endereços longos, compartilhe links curtos no domínio GaveBlue e gerencie seus links em um só lugar.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeLinks</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Encurte endereços longos, compartilhe links curtos no domínio GaveBlue e gerencie seus links em um só lugar.</p>
             </a>
-            <a href="https://gaveblue.com.br/wetasks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-amber-400/40 transition-all relative overflow-hidden">
+            <a href="https://gaveblue.com.br/wetasks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-amber-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeTasks</h3>
-              <p class="text-slate-300 leading-relaxed">Organize tarefas, acompanhe demandas e mantenha a rotina mais clara com um módulo pensado para produtividade diária.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeTasks</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Organize tarefas, acompanhe demandas e mantenha a rotina mais clara com um módulo pensado para produtividade diária.</p>
             </a>
-            <a href="/wefrotas/conheca/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-indigo-400/40 transition-all relative overflow-hidden">
+            <a href="/wefrotas/conheca/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-indigo-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--premium"><span aria-hidden="true">★</span> Premium</span>
               <div class="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6h11v9H3z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="18" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeFrotas</h3>
-              <p class="text-slate-300 leading-relaxed">Gerencie veículos, motoristas, ordens de serviço, financeiro e relatórios em uma central pensada para operações de frota.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeFrotas</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Gerencie veículos, motoristas, ordens de serviço, financeiro e relatórios em uma central pensada para operações de frota.</p>
             </a>
-            <a href="/gbplus/?web=1" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-blue-200 bg-white/[0.04] p-5 sm:p-7 hover:border-blue-400/40 transition-all relative overflow-hidden" aria-label="Abrir o módulo GB+ de finanças pessoais">
+            <a href="/gbplus/?web=1" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-blue-200 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:border-blue-400/40 transition-all relative overflow-hidden" aria-label="Abrir o módulo GB+ de finanças pessoais">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
                 <span class="text-blue-600 font-black text-lg tracking-tight" aria-hidden="true">GB+</span>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">GB+</h3>
-              <p class="text-slate-300 leading-relaxed">Gerencie suas contas, cartões, receitas, despesas e previsões em um único aplicativo financeiro.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">GB+</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Gerencie suas contas, cartões, receitas, despesas e previsões em um único aplicativo financeiro.</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-600">Abrir GB+ <span aria-hidden="true">↗</span></span>
             </a>
-            <a href="https://gaveblue.com.br/weconsultas/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-purple-400/40 transition-all relative overflow-hidden">
+            <a href="https://gaveblue.com.br/weconsultas/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-purple-400/40 transition-all relative overflow-hidden">
               <div class="w-14 h-14 rounded-2xl bg-purple-500/15 border border-purple-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-purple-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeConsultas</h3>
-              <p class="text-slate-300 leading-relaxed">Consulte CEP, CNPJ e outras informações com mais agilidade para acelerar atendimentos, cadastros e verificações rápidas.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeConsultas</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Consulte CEP, CNPJ e outras informações com mais agilidade para acelerar atendimentos, cadastros e verificações rápidas.</p>
             </a>
-            <a href="https://gaveblue.com.br/wedevs/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-cyan-400/40 transition-all relative overflow-hidden">
+            <a href="https://gaveblue.com.br/wedevs/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-cyan-400/40 transition-all relative overflow-hidden">
               <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4m0 0l-4 4m4-4H3" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDevs</h3>
-              <p class="text-slate-300 leading-relaxed">Teste HTML com rapidez em um ambiente simples para validar ideias, trechos de código e ajustes visuais sem complicação.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeDevs</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Teste HTML com rapidez em um ambiente simples para validar ideias, trechos de código e ajustes visuais sem complicação.</p>
             </a>
-            <a href="https://gaveblue.com.br/wetime/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-green-400/40 transition-all relative overflow-hidden">
+            <a href="https://gaveblue.com.br/wetime/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-green-400/40 transition-all relative overflow-hidden">
               <div class="w-14 h-14 rounded-2xl bg-green-500/15 border border-green-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeTime</h3>
-              <p class="text-slate-300 leading-relaxed">Acompanhe o horário em tempo real com uma ferramenta leve, útil para rotinas operacionais, conferências e uso rápido no navegador.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">WeTime</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Acompanhe o horário em tempo real com uma ferramenta leve, útil para rotinas operacionais, conferências e uso rápido no navegador.</p>
             </a>
-            <a href="https://gaveblue.com.br/OPF/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-rose-400/40 transition-all relative overflow-hidden">
+            <a href="https://gaveblue.com.br/OPF/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-rose-400/40 transition-all relative overflow-hidden">
               <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-rose-500 text-white text-xs font-bold shadow-lg">Novo</span>
               <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-rose-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">OPF</h3>
-              <p class="text-slate-300 leading-relaxed">Emita ordens de pagamento financeiro com uma interface centralizada para lançamentos, cadastros e conferência operacional.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">OPF</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Emita ordens de pagamento financeiro com uma interface centralizada para lançamentos, cadastros e conferência operacional.</p>
             </a>
-            <a href="/phone-flip-simulator/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-emerald-400/25 bg-gradient-to-br from-emerald-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-7 hover:border-emerald-400/50 transition-all relative overflow-hidden">
+            <a href="/phone-flip-simulator/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-emerald-400/25 bg-gradient-to-br from-emerald-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-6 xl:p-5 hover:border-emerald-400/50 transition-all relative overflow-hidden">
               <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-lg">Jogo</span>
               <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" stroke-width="2"></rect><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 5h4m-4 10 4-4m-4 0h4v4m-3 4h2" /></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">Phone Flip Simulator</h3>
-              <p class="text-slate-300 leading-relaxed">Comece com R$ 5.000 virtuais, compre celulares usados e negocie cada revenda. Avalie riscos, construa sua reputação e faça seu patrimônio crescer.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">Phone Flip Simulator</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Comece com R$ 5.000 virtuais, compre celulares usados e negocie cada revenda. Avalie riscos, construa sua reputação e faça seu patrimônio crescer.</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-emerald-300">Jogar grátis
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6" /></svg>
               </span>
             </a>
-            <a href="/transportadora-simulator/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-cyan-400/25 bg-gradient-to-br from-cyan-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-7 hover:border-cyan-400/50 transition-all relative overflow-hidden">
+            <a href="/transportadora-simulator/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-cyan-400/25 bg-gradient-to-br from-cyan-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-6 xl:p-5 hover:border-cyan-400/50 transition-all relative overflow-hidden">
               <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-cyan-500 text-white text-xs font-bold shadow-lg">Jogo</span>
               <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-cyan-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h11v12H3V5zm11 5h4l3 4v3h-7"/><circle cx="7" cy="18" r="2" stroke-width="2"/><circle cx="18" cy="18" r="2" stroke-width="2"/></svg>
               </div>
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">Transportadora Simulator</h3>
-              <p class="text-slate-300 leading-relaxed">Comece com uma Fiorino e R$ 2.000 virtuais. Faça entregas em um mapa 3D, compre veículos, contrate motoristas e transforme sua transportadora em um império logístico.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">Transportadora Simulator</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Comece com uma Fiorino e R$ 2.000 virtuais. Faça entregas em um mapa 3D, compre veículos, contrate motoristas e transforme sua transportadora em um império logístico.</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-300">Jogar grátis
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6" /></svg>
               </span>
             </a>
-            <a href="/cobrinha/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-violet-400/25 bg-gradient-to-br from-violet-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-7 hover:border-violet-400/50 transition-all relative overflow-hidden">
+            <a href="/cobrinha/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-violet-400/25 bg-gradient-to-br from-violet-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-6 xl:p-5 hover:border-violet-400/50 transition-all relative overflow-hidden">
               <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-violet-500 text-white text-xs font-bold shadow-lg">Jogo</span>
               <img src="/cobrinha/icon-192.png" alt="" width="56" height="56" loading="lazy" class="w-14 h-14 rounded-2xl mb-5">
-              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">Cobrinha</h3>
-              <p class="text-slate-300 leading-relaxed">Pegue as maçãs e tente bater seu recorde sem esbarrar na parede ou na própria cauda. Jogue com gestos, direcional ou teclado.</p>
+              <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">Cobrinha</h3>
+              <p class="text-slate-300 leading-relaxed xl:text-sm">Pegue as maçãs e tente bater seu recorde sem esbarrar na parede ou na própria cauda. Jogue com gestos, direcional ou teclado.</p>
               <span class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-lime-300">Jogar grátis
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14m-6-6 6 6-6 6" /></svg>
               </span>
