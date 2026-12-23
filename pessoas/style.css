@@ -299,3 +299,24 @@ button[aria-busy=true]{cursor:progress;opacity:.75}
 .import-error{margin:10px 0}
 @media(max-width:600px){.import-dialog{width:calc(100% - 18px);padding:17px;max-height:90dvh}.import-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.import-upload{padding:12px}.import-options{display:grid;grid-template-columns:1fr;gap:12px}.import-table-wrap{max-height:35dvh}.import-actions{flex-wrap:wrap}.import-actions button{width:100%}.import-actions small{max-width:100%}}
 @media(prefers-reduced-motion:reduce){dialog[open],#pessoas-top-progress span,.pessoas-loading dialog[open]::before,.loading-inline [data-icon] svg{animation:none}#pessoas-top-progress span,.pessoas-loading dialog[open]::before{width:100%;opacity:.8}}
+/* Keep the import review usable on small screens and the confirmation in reach. */
+.import-dialog .import-actions{position:sticky;bottom:-23px;z-index:2;background:white;border-top:1px solid var(--border);padding:12px 0;margin-bottom:-12px}
+@media(max-width:650px){
+ .admin-body dialog.import-dialog{width:100%;max-width:none;max-height:92dvh;padding:18px 16px calc(12px + env(safe-area-inset-bottom))}
+ .import-dialog>.spread:first-child{flex-wrap:nowrap;align-items:center;gap:8px}
+ .import-dialog h2{font-size:19px}
+ .import-dialog .import-actions{bottom:calc(-12px - env(safe-area-inset-bottom));padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-bottom:0}
+ .import-table-wrap{max-height:none;overflow:visible;border:0}
+ .import-table,.import-table tbody{display:block;min-width:0;width:100%}
+ .import-table thead{display:none}
+ .import-table tr{display:grid;grid-template-columns:25px minmax(0,1fr);gap:5px 8px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+ .import-table td{border:0;padding:2px 0;overflow-wrap:anywhere;min-width:0}
+ .import-table td:first-child{grid-row:1;grid-column:1}
+ .import-table td:not(:first-child){grid-column:2}
+ .import-table td:nth-child(3)::before,.import-table td:nth-child(4)::before,.import-table td:nth-child(5)::before{display:block;font-size:10px;color:var(--muted);margin-top:3px}
+ .import-table td:nth-child(3)::before{content:"CPF / Nascimento"}
+ .import-table td:nth-child(4)::before{content:"Setor / Contato"}
+ .import-table td:nth-child(5)::before{content:"Pix"}
+ .import-table .import-alternate{width:100%;max-width:none}
+ .import-table .pill{white-space:normal;display:inline-block}
+}
