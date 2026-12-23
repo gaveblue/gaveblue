@@ -413,3 +413,83 @@ button[aria-busy=true]{cursor:progress;opacity:.75}
 .dependent-actions .icon-button{width:34px;height:34px;min-height:34px;padding:5px}
 @media(max-width:800px){.people-table{min-width:940px}.people-table-caption{font-size:11px}.people-toolbar #people-clear-filters{margin:0}}
 @media(max-width:650px){.admin-body dialog.people-column-menu{inset:auto 0 0;margin:0;width:100%;max-width:none;max-height:calc(82dvh - env(safe-area-inset-bottom));padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}.column-values{max-height:28dvh}.plan-dependents .spread{align-items:flex-start}.plan-dependents #new-dependent{width:100%}.plan-dependents h3{font-size:15px}.people-table-wrap{scrollbar-width:thin}.people-table .people-action-col{width:78px;min-width:78px}.people-table td:first-child{min-width:195px}.people-name-cell .avatar{display:none}.people-table-caption small:first-child{display:none}}
+
+/* Pessoas 1.4.2 — compact employee form and explicit submission states. */
+.employee-body .employee-popup{position:fixed;inset:0;margin:auto;max-height:calc(100dvh - 28px);width:min(420px,calc(100% - 28px));padding:26px;border-radius:20px;text-align:center;box-shadow:0 20px 70px #14254130}
+.employee-popup h2{font-size:22px;line-height:1.25;margin:0 0 10px}
+.employee-popup p{font-size:14px;line-height:1.55;margin:0 0 18px;overflow-wrap:anywhere}
+.popup-symbol{width:56px;height:56px;display:grid;place-items:center;margin:0 auto 14px;border-radius:50%;background:#eaf0ff;color:var(--blue)}
+.popup-symbol svg{width:28px;height:28px}
+.popup-symbol.popup-error{background:#ffedf0;color:#b42332}
+.popup-actions{display:flex;gap:9px;justify-content:center}
+.popup-actions button{flex:1;min-height:44px}
+.sending-popup p{margin:0}
+.submission-spinner{width:54px;height:54px;border:4px solid #e8efff;border-top-color:var(--blue);border-radius:50%;margin:0 auto 20px;animation:submission-spin .8s linear infinite}
+@keyframes submission-spin{to{transform:rotate(360deg)}}
+.hero-icon.submission-check{width:86px;height:86px;background:#15945f;color:white;border-radius:50%;box-shadow:0 0 0 10px #e4f7ee;margin:6px auto 25px}
+.hero-icon.submission-check svg{width:48px;height:48px;stroke-width:2.8}
+.submission-success h1{outline:none}
+.success-protocol{margin:20px auto 0;max-width:100%;overflow-wrap:anywhere;font-size:13px}
+.employee-body .step .upload-zone{min-width:0}
+.employee-body .upload-zone input[type=file]{max-width:100%;font-size:14px}
+.employee-body .upload-zone input[type=file]::file-selector-button{font:inherit;border:1px solid #cfd9e6;padding:7px 10px;border-radius:7px;background:white;color:var(--ink)}
+@media(max-width:650px){
+ .employee-body{font-size:14px;line-height:1.4}
+ .employee-body .employee-header{padding:8px 12px;min-height:52px}
+ .employee-header .brand{font-size:16px;gap:8px}
+ .employee-header .brand small{font-size:10px}
+ .employee-header .brandmark{width:33px;height:33px;border-radius:9px}
+ .employee-header .brandmark svg{width:20px;height:20px}
+ .employee-header .privacy-header-link{font-size:12px}
+ .employee-body .employee-wrap{padding:0 10px;margin:8px auto 16px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ .employee-body .wizard-head{padding:3px 3px 1px;margin:0 0 4px}
+ .employee-body .step-count,.employee-body #progress-text,.employee-body #step-caption{font-size:11px}
+ .employee-body .progress{margin:5px 0;gap:4px}
+ .employee-body .progress i{height:4px}
+ .employee-body #step-caption{margin:2px 0}
+ .employee-body .step{padding:13px 12px;margin:5px 0 8px;border-radius:14px}
+ .employee-body .step h1{font-size:22px;line-height:1.16;margin-bottom:6px}
+ .employee-body .step>p{font-size:12px;line-height:1.4;margin-bottom:10px}
+ .employee-body .step .section-icon{width:33px;height:33px;border-radius:10px;margin-bottom:8px}
+ .employee-body .step .section-icon svg{width:20px;height:20px}
+ .employee-body .step label{font-size:12px;line-height:1.35;min-width:0}
+ .employee-body .step label small{font-size:11px;margin-top:3px;line-height:1.35}
+ .employee-body .step .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px;margin-top:8px}
+ .employee-body .step[data-step="2"] .grid,.employee-body .review-card .grid{grid-template-columns:1fr}
+ .employee-body .step input:not([type=checkbox]):not([type=radio]):not([type=file]),.employee-body .step textarea,.employee-body .sheet-select{font-size:16px;padding:7px 8px;min-height:40px;height:auto;margin-top:3px;border-radius:8px;line-height:1.3}
+ .employee-body .sheet-select{gap:4px;text-align:left}
+ .employee-body .sheet-select .select-value{min-width:0;overflow-wrap:anywhere}
+ .employee-body .step textarea{min-height:70px}
+ .employee-body .step input[type=checkbox],.employee-body .step input[type=radio]{width:17px;height:17px;min-height:17px;flex-shrink:0}
+ .employee-body .step>label,.employee-body .step>div.grid{margin-top:8px}
+ .employee-body .step .choice{padding:9px;gap:7px;margin-top:7px}
+ .employee-body .step .check{padding:6px 0;gap:7px}
+ .employee-body .step .upload-zone{padding:8px;border-radius:9px}
+ .employee-body .upload-zone input[type=file]{font-size:12px;padding:4px 0;margin-top:3px}
+ .employee-body .upload-zone input[type=file]::file-selector-button{padding:6px 8px}
+ .employee-body .step .note{font-size:11px;margin:6px 0;padding:8px}
+ .employee-body .step .pill{font-size:10px;padding:3px 7px}
+ .employee-body .step .text-button,.employee-body .step .caption{font-size:12px}
+ .employee-body .review-card{padding:10px;margin:7px 0}
+ .employee-body .review-card h3{font-size:14px}
+ .employee-body .review-card .detail{font-size:12px;line-height:1.4;padding:2px 0}
+ .employee-body .review-card .detail small{font-size:11px}
+ .employee-body .wizard-footer{margin:0 -10px;padding:3px 0 calc(3px + env(safe-area-inset-bottom))}
+ .employee-body .wizard-actions{padding:5px 10px;gap:7px}
+ .employee-body .wizard-actions button{min-height:44px;font-size:13px;padding:8px 11px;border-radius:10px}
+ .employee-body .wizard-actions .secondary{min-width:76px}
+ .employee-body .bottom-sheet .sheet-heading h2{font-size:18px}
+ .employee-body .bottom-sheet .sheet-option{font-size:14px;min-height:43px;padding:10px}
+ .employee-body .bottom-sheet .term-copy{font-size:13px}
+ .employee-body .bottom-sheet .term-copy h3{font-size:14px}
+ .employee-body .employee-popup{padding:20px 18px;border-radius:17px}
+ .employee-popup h2{font-size:19px}
+ .employee-popup p{font-size:13px}
+ .employee-body .gate{padding:28px 15px;margin:12px 0}
+}
+@media(max-width:350px){
+ .employee-body .step h1{font-size:20px}
+ .employee-body .step[data-step="1"] label:nth-child(1),.employee-body .step[data-step="1"] label:nth-child(2){grid-column:1/-1}
+ .employee-body .step input[type=date]{padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){.submission-spinner{animation-duration:2s}}

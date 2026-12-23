@@ -6,7 +6,7 @@ const shortDate=s=>s?new Date(s).toLocaleString("pt-BR"):"—";
 const cpfFmt=s=>String(s||"").replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,"$1.$2.$3-$4");
 const benefitKeys=["Conta salário","Plano de saúde","Seguro de vida","Cartão alimentação/refeição"];
 const benefitStates=["Pendente","Concluído","Não se aplica"];
-const categories=["Salário","13º salário","Férias","Documento pessoal","Admissão","Outros"];
+const categories=["Salário","13º salário","Férias","Documento pessoal","Comprovante de residência","Admissão","Outros"];
 const pixNames={cpf:"CPF",phone:"Celular",email:"E-mail",random:"Chave aleatória"};
 let sessionGeneration=0,refreshInFlight=null,sessionIdentity=null;
 // Only the current tab keeps these tokens across page refreshes; no passwords

@@ -15,8 +15,16 @@ const respond=(data:unknown,status=200)=>new Response(JSON.stringify(data),{stat
 if(origin&&!allowed.has(origin))return respond({error:"Origem não autorizada."},403);
 if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
 if(req.method!=="POST")return respond({error:"Método inválido."},405);
-const length=Number(req.headers.get("content-length")||0);if(length>max+128*1024)return respond({error:"Arquivo muito grande."},413);
-let objectPath:string|null=null;
+const length=Number(req.headers.get("content-length")||0);if(length>2*max+128*1024)return respond({error:"Arquivo muito grande."},413);
+let uploadedPaths:string[]=[];let rpcStarted=false;
+ // If the RPC result was uncertain, keep any file already referenced by a committed document.
+ const cleanup=async()=>{if(!uploadedPaths.length)return;try{
+  const {data:refs,error}=await sb.from("pessoas_documents").select("object_path").in("object_path",uploadedPaths);
+  if(error)return;
+  const referenced=new Set((refs||[]).map(r=>r.object_path));
+  const unused=uploadedPaths.filter(p=>!referenced.has(p));
+  if(unused.length)await sb.storage.from(bucket).remove(unused);
+ }catch{/* Leave uncertain objects private rather than remove a possibly committed file. */}};
 try{
  const fm=await req.formData();const token=text(fm.get("token"),64);if(!/^[a-f0-9]{64}$/.test(token))return respond({error:"Convite inválido."},403);
  const hash=await sha(token);
@@ -55,14 +63,30 @@ try{
  if(sus||blood||notes){if(raw.health_ack!==true)return respond({error:"Confirme a ciência sobre a finalidade dos dados de saúde."},422);if(sus&&!/^\d{15}$/.test(sus))return respond({error:"O Cartão SUS deve ter 15 dígitos."},422);if(blood&&!["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(blood))return respond({error:"Confira o tipo sanguíneo."},422);data.sus_card=sus||null;data.blood_type=blood||null;data.emergency_notes=notes||null;data.health_ack="true";}
  if(raw.salary_term_read!==true)return respond({error:"Confirme a leitura do termo de ciência da conta-salário."},422);
  if(raw.reviewed!==true)return respond({error:"Confirme a leitura e a conferência dos dados."},422);
- let fileRecord=null;const file=fm.get("document");if(file instanceof File&&file.size>0){const t=await safeFile(file);if(!t)return respond({error:"Envie um PDF, JPG ou PNG de até 10 MB."},422);
- objectPath="admissions/"+crypto.randomUUID()+"."+t.ext;
- const {error:u}=await sb.storage.from(bucket).upload(objectPath,file,{contentType:t.type,upsert:false});if(u){objectPath=null;return respond({error:"Não foi possível enviar o documento."},503);}
- fileRecord={object_path:objectPath,original_name:text(file.name,200)||("documento."+t.ext),mime_type:t.type,size_bytes:file.size};
- }
- const {data:e,error:err}=await sb.rpc("pessoas_submit_admission",{p_hash:hash,p_employee:data,p_file:fileRecord});
- if(err){if(objectPath)await sb.storage.from(bucket).remove([objectPath]);objectPath=null;return respond({error:err.code==="23505"?"Já existe um cadastro com este CPF. Solicite ao RH um link de atualização vinculado à sua ficha.":err.code==="P0001"?"Convite encerrado. Procure o RH.":err.code==="P0002"?"O CPF informado não corresponde ao cadastro vinculado a este convite. Procure o RH.":err.code==="P0004"?"Confirme a ciência do Aviso de Privacidade e tente novamente.":"Não foi possível registrar a atualização. Confira os dados e tente novamente."},err.code==="P0004"?422:["23505","P0001","P0002"].includes(err.code)?409:500);}
- objectPath=null;
+ // Both attachments are validated before any upload.
+ const proof=fm.get("residence"),file=fm.get("document");
+ if(!(proof instanceof File)||!proof.size)return respond({error:"Anexe o comprovante de residência. Se esta tela não tiver o campo, abra novamente o link recebido."},422);
+ const proofType=await safeFile(proof);
+ if(!proofType)return respond({error:"Comprovante de residência inválido. Envie um PDF, JPG ou PNG de até 10 MB."},422);
+ const fileType=file instanceof File&&file.size>0?await safeFile(file):null;
+ if(file instanceof File&&file.size>0&&!fileType)return respond({error:"Documento de identificação inválido. Envie um PDF, JPG ou PNG de até 10 MB."},422);
+ const upload=async(f:File,t:{type:string,ext:string})=>{
+  const path="admissions/"+crypto.randomUUID()+"."+t.ext;
+  // Track before upload to cover a lost response after storage receives the file.
+  uploadedPaths.push(path);
+  const {error}=await sb.storage.from(bucket).upload(path,f,{contentType:t.type,upsert:false});
+  if(error)throw Error("upload");
+  return {object_path:path,original_name:text(f.name,200)||("documento."+t.ext),mime_type:t.type,size_bytes:f.size};
+ };
+ let fileRecord=null,proofRecord;
+ try {
+  if(file instanceof File&&fileType)fileRecord=await upload(file,fileType);
+  proofRecord=await upload(proof,proofType);
+ } catch {await cleanup();return respond({error:"Não foi possível enviar os anexos. Confira a conexão e tente novamente."},503);}
+ rpcStarted=true;
+ const {data:e,error:err}=await sb.rpc("pessoas_submit_admission_v142",{p_hash:hash,p_employee:data,p_file:fileRecord,p_residence:proofRecord});
+ if(err){if(/^(?:[0-9]{2}|P0)[0-9A-Z]{3}$/.test(String(err.code||"")))await cleanup();return respond({error:err.code==="23505"?"Já existe um cadastro com este CPF. Solicite ao RH um link de atualização vinculado à sua ficha.":err.code==="P0001"?"Convite encerrado. Procure o RH.":err.code==="P0002"?"O CPF informado não corresponde ao cadastro vinculado a este convite. Procure o RH.":err.code==="P0004"?"Confirme a ciência do Aviso de Privacidade e tente novamente.":err.code==="P0005"?"Anexe um comprovante de residência válido.":"Não foi possível registrar a atualização. Confira os dados e tente novamente."},["P0004","P0005"].includes(err.code)?422:["23505","P0001","P0002"].includes(err.code)?409:500);}
+ uploadedPaths=[];
  return respond({ok:true,protocol:e});
-}catch{if(objectPath)await sb.storage.from(bucket).remove([objectPath]).catch(()=>{});return respond({error:"Não foi possível processar o formulário. Tente novamente."},500);}
+}catch{if(!rpcStarted)await cleanup();return respond({error:"Não foi possível processar o formulário. Tente novamente."},500);}
 });
