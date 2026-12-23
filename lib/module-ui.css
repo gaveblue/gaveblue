@@ -114,3 +114,38 @@ body[data-gb-module=ofertas] :is(.offer,.panel){border-color:var(--gb-line);bord
 
 @media(max-width:650px){body[data-gb-module=ofertas] .gb-module-actions #share{display:none}body[data-gb-module=ofertas] .gb-module-actions #admin-nav{padding:9px;min-height:38px}}
 @media(max-width:360px){body[data-gb-module=wedanfe] .gb-module-identity{gap:5px}body[data-gb-module=wedanfe] .gb-module-logo{width:85px}body[data-gb-module=wedanfe] .gb-module-actions #help,body[data-gb-module=wedanfe] .gb-module-actions #cert,body[data-gb-module=wedanfe] .gb-module-home{padding:6px;min-width:32px}}
+
+/* Rodapé institucional — mesmo layout, logotipo, redes e direitos do WeConsultas. */
+body[data-gb-module]{display:flex;flex-direction:column;min-height:100dvh}
+body[data-gb-module] > main{flex:1 0 auto}
+body[data-gb-module=wedocs] > .shell{width:100%;min-height:0}
+body[data-gb-module=welinks] > .wrap{width:100%}
+body[data-gb-module=ofertas] > main{width:100%}
+body[data-gb-module] > footer.gb-shared-footer{
+  margin:0;width:100%;padding:0 32px;flex-shrink:0;background:#fff;
+  border-top:1px solid #e0e8f4;font-family:var(--gb-font);font-size:14px;
+  color:#526681;text-align:initial;font-weight:400;line-height:1.5;
+}
+.gb-shared-footer .gb-footer-inner{max-width:1280px;margin:0 auto;padding:24px 0}
+.gb-shared-footer .gb-footer-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.gb-shared-footer .gb-footer-brand a{display:inline-flex;align-items:center;text-decoration:none}
+.gb-shared-footer .gb-footer-brand img{display:block;width:155px;height:auto;max-width:35vw;filter:brightness(0) saturate(100%) invert(34%) sepia(95%) saturate(2134%) hue-rotate(215deg) brightness(93%) contrast(94%)}
+.gb-shared-footer .gb-footer-social{display:flex;align-items:center;justify-content:center;gap:8px}
+.gb-shared-footer .gb-footer-social-link{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#f5f8fd;border:1px solid #e1e9f5;color:#172b4d;box-shadow:0 4px 9px #0f172a14;text-decoration:none;transition:background .18s,border-color .18s}
+.gb-shared-footer .gb-footer-social-link:hover{background:#edf4ff;border-color:#a9c5f4;color:#2868e8}
+.gb-shared-footer .gb-footer-social-link svg{width:16px;height:16px;flex:none;color:inherit;stroke-width:initial}
+.gb-shared-footer .gb-footer-social-link[title="WhatsApp"] svg{fill:currentColor;stroke:none}
+.gb-shared-footer .gb-footer-legal{text-align:right}
+.gb-shared-footer .gb-footer-legal a{display:block;color:#526681;text-decoration:none;font-size:14px}
+.gb-shared-footer .gb-footer-legal a:hover{color:#2868e8}
+.gb-shared-footer .gb-footer-legal p{margin:4px 0 0;color:#677b94;font-size:12px;line-height:1.5}
+.gb-shared-footer .gb-footer-disclosure{max-width:920px;margin:16px auto 0;padding-top:12px;border-top:1px solid #e0e8f4;color:#677b94;text-align:center;font-size:12px;line-height:1.6}
+@media(max-width:1023px){
+  body[data-gb-module] > footer.gb-shared-footer{padding:0 24px}
+  .gb-shared-footer .gb-footer-row{flex-direction:column;text-align:center;gap:20px}
+  .gb-shared-footer .gb-footer-legal{text-align:center}
+}
+@media(max-width:700px){
+  body[data-gb-module] > footer.gb-shared-footer{padding:0 16px}
+  .gb-shared-footer .gb-footer-brand img{width:130px}
+}
