@@ -259,3 +259,43 @@ input,textarea,select{font-weight:400}
 .delete-warning{background:#fff4f4;border:1px solid #f0d3d6;border-radius:12px;padding:16px;margin:16px 0}
 .delete-warning strong{display:block;color:var(--danger);margin-bottom:8px;font-size:16px}
 .delete-warning p{margin:0;font-size:14px;color:var(--ink);line-height:1.6}
+
+/* Pessoas 1.2.0: top progress, popups and imports */
+dialog::backdrop{background:rgba(19,37,66,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+dialog[open]{animation:pessoas-dialog-in .17s ease-out}
+@keyframes pessoas-dialog-in{from{opacity:.4;scale:.985}to{opacity:1;scale:1}}
+#pessoas-top-progress{position:fixed;inset:0 0 auto;height:4px;z-index:2147483647;overflow:hidden;pointer-events:none;background:transparent}
+#pessoas-top-progress span,.pessoas-loading dialog[open]::before{display:block;width:38%;height:4px;border-radius:0 999px 999px 0;background:linear-gradient(90deg,#06b6d4,#2563eb,#4f46e5);box-shadow:0 2px 12px rgba(37,99,235,.48);animation:pessoas-top-progress 1.25s ease-in-out infinite alternate}
+.pessoas-loading dialog[open]::before{content:"";position:fixed;top:0;left:0;z-index:999;pointer-events:none}
+@keyframes pessoas-top-progress{from{transform:translateX(-105%)}to{transform:translateX(265%)}}
+.loading-inline{display:flex;align-items:center;gap:9px;color:var(--muted);padding:10px 0}
+.loading-inline [data-icon] svg{animation:pessoas-spin .85s linear infinite}
+@keyframes pessoas-spin{to{transform:rotate(360deg)}}
+button[aria-busy=true]{cursor:progress;opacity:.75}
+.import-dialog{width:min(1080px,calc(100% - 28px));max-height:90dvh}
+.import-dialog h2{margin:0}
+.import-upload{border:1px dashed #aabed9;background:#f7faff;border-radius:14px;padding:18px;margin:16px 0;display:flex;align-items:center;gap:15px}
+.import-upload>span[data-icon]{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#e8efff;color:var(--blue)}
+.import-upload label{flex:1;min-width:0}.import-upload input{padding:8px;background:#fff}
+.import-options{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0}
+.import-options label{min-width:150px;flex:1}
+.import-options .import-toggle{display:flex;gap:9px;align-items:center;flex:2;font-size:13px;font-weight:500;min-width:220px}
+.import-toggle input{flex-shrink:0;width:18px;height:18px}
+.import-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.import-summary>div{padding:12px;border:1px solid var(--border);background:#f8faff;border-radius:10px}
+.import-summary b{display:block;font-size:22px;font-weight:650}.import-summary small{display:block;font-size:12px}
+.import-table-wrap{max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:11px}
+.import-table{width:100%;border-collapse:collapse;font-size:12px;min-width:730px}
+.import-table th{position:sticky;top:0;background:#f3f6fa;padding:11px 10px;text-align:left;font-weight:600;z-index:1;color:var(--muted)}
+.import-table td{padding:10px;border-top:1px solid var(--border);vertical-align:top}
+.import-table input[type=checkbox]{margin:2px}
+.import-table small{display:block;margin-top:3px;font-size:11px}
+.import-table .import-review{font-size:11px;color:#885619}
+.import-table .import-alternate{width:min(100%,215px);padding:5px 7px;font-size:11px;margin-top:4px}
+.import-table .import-disabled{opacity:.75}
+.import-actions{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:16px 0 0}
+.import-actions button{flex-shrink:0}.import-actions small{max-width:60%}
+.import-empty{padding:22px;text-align:center;color:var(--muted)}
+.import-error{margin:10px 0}
+@media(max-width:600px){.import-dialog{width:calc(100% - 18px);padding:17px;max-height:90dvh}.import-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.import-upload{padding:12px}.import-options{display:grid;grid-template-columns:1fr;gap:12px}.import-table-wrap{max-height:35dvh}.import-actions{flex-wrap:wrap}.import-actions button{width:100%}.import-actions small{max-width:100%}}
+@media(prefers-reduced-motion:reduce){dialog[open],#pessoas-top-progress span,.pessoas-loading dialog[open]::before,.loading-inline [data-icon] svg{animation:none}#pessoas-top-progress span,.pessoas-loading dialog[open]::before{width:100%;opacity:.8}}
