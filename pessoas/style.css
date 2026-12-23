@@ -352,3 +352,68 @@ button[aria-busy=true]{cursor:progress;opacity:.75}
  .session-settings-actions button{flex:1}
 }
 @media(max-width:350px){.session-controls .session-label{font-size:0}.session-controls strong{font-size:12px}.admin-header{gap:5px;padding-inline:10px}}
+
+/* Pessoas 1.4.0 — spreadsheet-like employee grid and health-plan dependents. */
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.people-toolbar{margin:12px 0 16px}
+.people-toolbar #search{min-width:170px}
+.people-toolbar #people-clear-filters{margin:7px 0 0;white-space:nowrap;min-height:43px}
+.people-table-wrap{max-width:100%;scrollbar-gutter:auto;overscroll-behavior-inline:contain}
+.people-table{min-width:980px;font-size:13px;table-layout:auto}
+.people-table th{padding:0;text-transform:none;letter-spacing:0;font-size:12px;background:#f5f7fb}
+.people-table td{padding:11px 10px;min-width:0}
+.people-table td:first-child{min-width:210px;max-width:300px}
+.people-table .people-date,.people-table .people-cpf{white-space:nowrap;font-variant-numeric:tabular-nums}
+.people-table .people-action-col{min-width:84px;width:84px;text-align:center;position:sticky;right:0;background:white;box-shadow:-1px 0 #e2e8f0}
+.people-table th.people-action-col{background:#f5f7fb}
+.people-table tr:hover td.people-action-col{background:#f7faff}
+.people-data-row{cursor:pointer}
+.people-data-row:focus-visible{outline:2px solid #93b8ff;outline-offset:-2px}
+.people-name-cell{display:flex;align-items:center;gap:9px;min-width:0}
+.people-name-cell .avatar{width:34px;height:34px;font-size:12px;border-radius:10px}
+.people-name-cell strong{font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.people-head-button{border:0;border-radius:0;background:transparent;width:100%;justify-content:space-between;min-height:42px;padding:10px 11px;gap:8px;color:#50627a;font-size:12px;font-weight:600}
+.people-head-button:hover,.people-head-button.filtered{background:#eaf1ff;color:var(--blue)}
+.column-symbols{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.column-symbols svg{width:13px;height:13px}
+.people-table th[aria-sort] .column-symbols{color:var(--blue)}
+.people-table .table-action{padding:6px 8px;font-size:12px;min-height:34px}
+.people-table-caption{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:10px 0 0}
+.people-column-menu{position:fixed;margin:0;inset:auto;z-index:25;width:min(335px,calc(100vw - 24px));max-height:min(620px,85dvh);padding:15px;background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:15px;box-shadow:0 10px 38px #142c5126;overflow:auto}
+.people-column-menu.fallback-open{display:block}
+.people-column-menu:not(:popover-open):not(.fallback-open){display:none}
+.column-menu-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.column-menu-title .icon-button{padding:5px;min-height:30px;width:30px}
+.column-menu-sort{display:grid;gap:4px;border-bottom:1px solid var(--border);padding:0 0 10px;margin-bottom:10px}
+.column-menu-sort button{justify-content:flex-start;border:0;font-size:13px;min-height:34px;padding:7px 9px}
+.column-menu-sort button.selected{background:#e9f0ff;color:var(--blue)}
+.column-menu-sort svg{width:15px;height:15px}
+.people-column-menu label{font-size:12px}
+.people-column-menu input:not([type=checkbox]),.people-column-menu select{font-size:13px;padding:8px;margin:5px 0 8px}
+.column-selection-actions{display:flex;gap:4px;justify-content:space-between;margin:0 0 5px}
+.column-selection-actions button{font-size:11px;padding:5px 7px;min-height:28px;border:0;color:var(--blue)}
+.column-values{max-height:186px;overflow:auto;padding:5px;border:1px solid var(--border);border-radius:8px}
+.column-value{display:flex;align-items:flex-start;gap:8px;padding:7px 5px;cursor:pointer;overflow-wrap:anywhere}
+.column-value input{flex-shrink:0;width:16px;height:16px}
+.column-value:hover{background:#f4f7ff}
+.column-menu-actions{display:flex;justify-content:space-between;gap:10px;margin-top:13px}
+.column-menu-actions button{min-height:38px;font-size:13px}
+.plan-dependents{border-top:1px solid var(--border);padding-top:19px;margin-top:22px;scroll-margin-top:12px}
+.plan-dependents h3{display:flex;align-items:center;gap:7px;margin:0 0 3px;font-size:16px}
+.plan-dependents h3 svg{color:var(--blue);width:19px;height:19px}
+.plan-dependents .spread{margin-bottom:14px}
+.plan-dependents .primary{font-size:13px}
+.dependent-empty{border:1px dashed #cbd7e9;padding:18px;border-radius:12px;background:#f8faff}
+.dependent-empty p{margin:0 0 4px;font-weight:550;color:var(--ink)}
+.dependent-holder{background:#f1f5fd;padding:12px;border-radius:10px;margin:12px 0 16px}
+.dependents-table{min-width:625px;font-size:13px}
+.dependents-table td,.dependents-table th{padding:10px 12px}
+.dependents-table td:first-child{min-width:170px}
+.dependents-table td:nth-child(2),.dependents-table td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums}
+.dependent-actions{display:flex;align-items:center;gap:6px}
+.dependent-actions .icon-button{width:34px;height:34px;min-height:34px;padding:5px}
+@media(max-width:800px){.people-table{min-width:940px}.people-table-caption{font-size:11px}.people-toolbar #people-clear-filters{margin:0}}
+@media(max-width:650px){.people-column-menu{inset:auto 10px 10px;max-height:calc(82dvh - env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:none;padding:16px;border-radius:18px}.column-values{max-height:28dvh}.plan-dependents .spread{align-items:flex-start}.plan-dependents #new-dependent{width:100%}.plan-dependents h3{font-size:15px}.people-table-wrap{scrollbar-width:thin}.people-table .people-action-col{width:78px;min-width:78px}.people-table td:first-child{min-width:195px}.people-name-cell .avatar{display:none}.people-table-caption small:first-child{display:none}}
+.people-column-menu{display:none}
+.people-column-menu:popover-open{display:block}
+.people-column-menu.fallback-open{display:block}
