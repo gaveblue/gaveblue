@@ -26,7 +26,7 @@ function renderPartnerLogos(isClone = false) {
 
 const pages = {
       inicio: () => `
-        <section class="mt-10 sm:mt-16 px-1 sm:px-0">
+        <section id="sobre" class="mt-10 sm:mt-16 px-1 sm:px-0 scroll-mt-24">
           <div class="max-w-4xl mx-auto text-center mb-8 sm:mb-10">
             <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-400/20 text-indigo-200 text-sm font-semibold mb-5">O que você encontra na GaveBlue</span>
             <h1 id="hero-title" class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
@@ -170,7 +170,7 @@ const pages = {
             </div>
             <p class="gbc-disclaimer">As interações acima são demonstrações com valores ilustrativos e não movimentam dados financeiros.</p>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          <div id="modulos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 scroll-mt-24">
             <a href="https://gaveblue.com.br/recibos/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-6 xl:p-5 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
@@ -257,7 +257,7 @@ const pages = {
               <h3 class="text-xl sm:text-2xl xl:text-xl font-bold text-white mb-3">OPF</h3>
               <p class="text-slate-300 leading-relaxed xl:text-sm">Emita ordens de pagamento financeiro com uma interface centralizada para lançamentos, cadastros e conferência operacional.</p>
             </a>
-            <a href="/phone-flip-simulator/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-emerald-400/25 bg-gradient-to-br from-emerald-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-6 xl:p-5 hover:border-emerald-400/50 transition-all relative overflow-hidden">
+            <a id="jogos" href="/phone-flip-simulator/" class="scroll-mt-24 group rounded-[1.5rem] sm:rounded-[1.75rem] border border-emerald-400/25 bg-gradient-to-br from-emerald-500/10 via-slate-900/90 to-slate-950/90 p-5 sm:p-6 xl:p-5 hover:border-emerald-400/50 transition-all relative overflow-hidden">
               <span class="absolute top-5 right-5 px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold shadow-lg">Jogo</span>
               <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/20 flex items-center justify-center mb-5">
                 <svg class="w-7 h-7 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5" stroke-width="2"></rect><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 5h4m-4 10 4-4m-4 0h4v4m-3 4h2" /></svg>
@@ -314,7 +314,7 @@ const pages = {
             </a>
           </div>
         </section>
-        <section id="gb-partners-marquee" aria-labelledby="gbpm-title">
+        <section id="gb-partners-marquee" class="scroll-mt-24" aria-labelledby="gbpm-title">
           <div class="gbpm-heading">
             <span class="gbpm-kicker">CONEXÕES QUE MOVEM IDEIAS</span>
             <h2 id="gbpm-title" class="gbpm-title">Marcas conectadas à GaveBlue</h2>
