@@ -187,6 +187,14 @@ const pages = {
               <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDANFE</h3>
               <p class="text-slate-300 leading-relaxed">Visualize e imprima DANFEs em A4 ou salve em PDF. Importe XMLs em lote ou consulte pela chave com certificado A1 no computador.</p>
             </a>
+            <a href="/wedocs/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+              <span class="module-badge module-badge--free">Grátis</span>
+              <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
+                <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7"/></svg>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDocs</h3>
+              <p class="text-slate-300 leading-relaxed">Junte, divida, converta, organize e proteja PDFs e documentos com 20 ferramentas que processam seus arquivos no navegador.</p>
+            </a>
             <a href="/welinks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
