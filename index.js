@@ -187,6 +187,14 @@ const pages = {
               <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeDANFE</h3>
               <p class="text-slate-300 leading-relaxed">Visualize e imprima DANFEs em A4 ou salve em PDF. Importe XMLs em lote ou consulte pela chave com certificado A1 no computador.</p>
             </a>
+            <a href="/welinks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-blue-400/40 transition-all relative overflow-hidden">
+              <span class="module-badge module-badge--free">Grátis</span>
+              <div class="w-14 h-14 rounded-2xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center mb-5">
+                <svg class="w-7 h-7 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 13.5a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7m2.4 3.6a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/></svg>
+              </div>
+              <h3 class="text-xl sm:text-2xl font-bold text-white mb-3">WeLinks</h3>
+              <p class="text-slate-300 leading-relaxed">Encurte endereços longos, compartilhe links curtos no domínio GaveBlue e gerencie seus links em um só lugar.</p>
+            </a>
             <a href="https://gaveblue.com.br/wetasks/" class="group rounded-[1.5rem] sm:rounded-[1.75rem] border border-slate-700/50 bg-white/[0.04] p-5 sm:p-7 hover:bg-white/[0.06] hover:border-amber-400/40 transition-all relative overflow-hidden">
               <span class="module-badge module-badge--free">Grátis</span>
               <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/20 flex items-center justify-center mb-5">
