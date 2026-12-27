@@ -3,12 +3,12 @@ export function terrain(scene,ground,ocean){
  let pixels=new Uint8Array(256*256*4)
  for(let j=0;j<256;j++)for(let i=0;i<256;i++){
   let a=i*Math.PI/128,b=j*Math.PI/128
-  let v=223+10*Math.sin(a*3+b*2)+8*Math.sin(b*5+Math.cos(a*4))+7*Math.sin(a-b*3)+6*Math.cos(i*321+j*113)
-  pixels.set([v-5,v,v-2,255],4*(i+j*256))
+  let v=226+10*Math.sin(a*3+b*2+2*Math.sin(b*4))+8*Math.sin(b*5+Math.cos(a*4))+7*Math.sin(a-b*3)+12*Math.cos(i*321+j*113+i*j)
+  pixels.set([Math.min(255,v-5),Math.min(255,v),Math.min(255,v-2),255],4*(i+j*256))
  }
  let texture=new T.DataTexture(pixels,256,256)
  texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter;texture.generateMipmaps=true
- texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(5,5);texture.needsUpdate=true
+ texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(3,3);texture.needsUpdate=true
  ground.material.map=texture
  let water=ocean.material;water.roughness=.26;water.metalness=.08
  let timer={value:0}
@@ -67,5 +67,38 @@ export function premises(n,r,block,u,night){
   }
   if(r&&r[0])for(let i=0;i<4;i++)block(i%2?0xf6e8ce:0xb44938,.28,.612+i*.126,-.215,.094,.128,.094)
   else for(let j=0;j<3;j++)block(j===1?0xbd613c:0x387e8d,-.23+j*.23,.634,-.227,.192,.161,.31)
+ }
+}
+
+// One shared world-space irradiance map for the whole street network.
+export function streetLightMap(materials){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=1024
+ const ctx=canvas.getContext('2d'),map=new T.CanvasTexture(canvas)
+ map.flipY=false
+ const power={value:0}
+ for(const material of materials)material.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{streetPower:power,lightAtlas:{value:map}})
+  shader.vertexShader='varying vec3 cityPos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+   vec4 cityPoint=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    cityPoint=instanceMatrix*cityPoint;
+   #endif
+   cityPos=(modelMatrix*cityPoint).xyz;`)
+  shader.fragmentShader='uniform float streetPower;uniform sampler2D lightAtlas; varying vec3 cityPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float grain=fract(52.982*fract(dot(floor(cityPos.xz*143.+cityPos.y*99.),vec2(.06711,.005838))));
+   float lux=texture2D(lightAtlas,cityPos.xz/42.+.5).r*streetPower;
+   outgoingLight+=lux*vec3(1.,.69,.36)*(diffuseColor.rgb+.045)*(1.-smoothstep(.12,.64,cityPos.y));
+   outgoingLight*=.93+.14*grain;
+   #include <opaque_fragment>`)
+ }
+ return {
+  begin(night,dusk){power.value=night?1.85:dusk?.44:0;ctx.fillStyle='black';ctx.fillRect(0,0,1024,1024);map.needsUpdate=true},
+  add(x,z){
+   let u=(x/42+.5)*1024,v=(z/42+.5)*1024
+   let fade=ctx.createRadialGradient(u,v,0,u,v,23)
+   fade.addColorStop(0,'white');fade.addColorStop(.48,'rgba(255,255,255,.46)');fade.addColorStop(1,'transparent')
+   ctx.fillStyle=fade;ctx.fillRect(u-24,v-24,48,48)
+  }
  }
 }

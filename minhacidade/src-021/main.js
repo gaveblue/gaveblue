@@ -1,5 +1,5 @@
 import {catalog} from './catalog.mjs'
-import {terrain,premises} from './scenery.mjs'
+import {terrain,premises,streetLightMap} from './scenery.mjs'
 import {rules,policy,unlock,rank,advance} from './balance.mjs'
 import {migrate,setting,population,factor,fiscal,settle,debt} from './finance.mjs'
 import {recipes,facilities,geography,sync,slots,marketDay} from './industry.mjs'
@@ -34,7 +34,7 @@ function box(parent,color,w,h,d,x,y,z){
  let o=new T.Mesh(cube,new T.MeshStandardMaterial({color}));o.scale.set(w,h,d);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;parent.add(o);return o
 }
 const sky=scene.children[1],V=T.Vector3,M=T.Matrix4,clamp=T.MathUtils.clamp,fmt=n=>n.toLocaleString('pt-BR')
-const meadow=box(scene,0x86c06b,41,.55,41,0,-.279,0)
+const meadow=box(scene,0x719b57,41,.55,41,0,-.279,0)
 const ocean=box(scene,0x359eb4,200,.1,200,0,-.25,0)
 let dusk=true;let angle=.67,size=10,tilt=.72,focus=new V,mode='',tool='Mover',rate=1,elapsed=0,time=0,night=false,auto=false
 let dirtyView=true
@@ -672,7 +672,6 @@ function calculate(){
   if(utilities[n])bills.push([k,n,'Redes',utilities[n][1]])
   if(['Praça','Parque','Estacionamento'].includes(n))bills.push([k,n,'Lazer',n==='Parque'?2:1])
   if(road(n)&&!(pos(k)[1]===0&&(mode!=='zero'||pos(k)[0]<=-6)))bills.push([k,n,'Vias',n==='Terra'?.06:n==='Rua'?.14:n==='Rua com vagas'?.22:.36])
-  if(s.lamps?.[k])bills.push([k,'Iluminação','Redes',.05])
  }
  s.wings??={};s.stop??={};s.calls??=[];s.beds??=[];s.injured??=0;s.recovered??=0;s.grid??=false
  
@@ -764,7 +763,13 @@ const hipRoof=new T.BufferGeometry()
  hipRoof.setAttribute('position',new T.Float32BufferAttribute([0,4,5,0,5,1,1,5,2,2,5,4,2,4,3,3,4,0,0,1,2,0,2,3].flatMap(i=>v[i]),3))
  hipRoof.computeVertexNormals()
 }
-const leaf=new T.DodecahedronGeometry(.5,0),farLeaf=new T.OctahedronGeometry(.5,0)
+const leaf=new T.IcosahedronGeometry(.5,1),farLeaf=new T.OctahedronGeometry(.5,0)
+const canopy=leaf.attributes.position
+for(let i=0;i<canopy.count;i++){
+ let x=canopy.getX(i),y=canopy.getY(i),z=canopy.getZ(i),f=1+.13*Math.sin(x*71+y*31+z*54)
+ canopy.setXYZ(i,x*f,y*f,z*f)
+}
+leaf.computeVertexNormals()
 const matte=new T.MeshStandardMaterial({roughness:.92}),glow=new T.MeshBasicMaterial(),cone=new T.ConeGeometry(.5,1,7),axes=new V(0,1,0)
 const pavement=new T.MeshStandardMaterial({vertexColors:true,roughness:1})
 const stopCanvas=document.createElement('canvas')
@@ -924,7 +929,7 @@ function safetyDay(){
   if(!fire&&stats.pop<policy.firstCrime)continue
   let weighted=[],total=0
   for(let b of lots){
-   let lit=stats.u.loss>0&&[b.street,...neighbors(b.street)].some(q=>s.lamps[q]&&road(s.map[q])&&!closures.has(q))
+   let lit=[b.street,...neighbors(b.street)].some(q=>lampSide(q))
    let patrol=cityUnits.some(a=>a.service==='Polícia'&&a.g.visible&&a.g.position.distanceToSquared(new V(b.x,0,b.z))<9)
    let risk=fire?(s.map[b.k]==='Fábrica'?2.5:1):(lit?.25:1)*(patrol?.4:1)
    total+=risk;weighted.push([total,b])
@@ -1103,52 +1108,38 @@ function animateSites(){
  for(let mesh of [equipment,particles])if(mesh.count){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
 }
 
-const lampTools={'Poste com fio':1,'Poste sem fio':2,'Retirar poste':0}
-Object.assign(costs,{'Poste com fio':25,'Poste sem fio':40,'Retirar poste':0})
 const poolGeometry=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)
 const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=64
 const lc=glowCanvas.getContext('2d'),fadePool=lc.createRadialGradient(32,32,0,32,32,32)
-fadePool.addColorStop(0,'rgba(255,199,102,.65)');fadePool.addColorStop(1,'rgba(255,172,70,0)');lc.fillStyle=fadePool;lc.fillRect(0,0,64,64)
+fadePool.addColorStop(0,'rgba(255,214,153,.52)');fadePool.addColorStop(1,'rgba(255,188,104,0)');lc.fillStyle=fadePool;lc.fillRect(0,0,64,64)
 const poolMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(glowCanvas),transparent:true,depthWrite:false,blending:T.AdditiveBlending})
-function polePlace(k){
- let [x,z]=pos(k),h=neighbors(k).map(q=>road(s.map[q]))
- let a=h[0]||h[2]?-Math.PI/2:0
- return [x+.46*Math.cos(a),z-.46*Math.sin(a),a]
+// Integrated LEDs, staggered by block. Keep the corners clear of signal heads.
+function lampSide(k){
+ if(!road(s.map[k])||closures.has(k)||spanAt(k))return 0
+ let [x,z]=pos(k),[e,n,w,b]=neighbors(k).map(q=>road(s.map[q]))
+ if((e||w)&&(n||b))return 0
+ return (e||w?1:2)*((e||w?x:z)%2?-1:1)
 }
 function streetLamp(k,part){
- const [x,z]=pos(k),[px,pz,a]=polePlace(k),wire=s.lamps[k]===1,on=(night||dusk)&&connected.has(k)&&stats.u.loss>0
- const steel=0x344351,h=wire?.78:.607
- part(steel,px,h/2,pz,.028,h,.028,a)
- part(steel,px,.104,pz,.05,.12,.05,a)
- part(steel,x+.365*Math.cos(a),.595,z-.365*Math.sin(a),.22,.026,.035,a)
- part(on?0xffe5a2:0xcad3d7,x+.297*Math.cos(a),.574,z-.297*Math.sin(a),.114,.019,.044,a,on?2:0)
- if(on)part(night?0xfff3d0:0xffd480,x+.12*Math.cos(a),.079,z-.12*Math.sin(a),1.26,1,1.26,0,7)
- if(!wire)return
- for(let height of [.68,.77])part(0x192532,px,height,pz,.05,.033,.05,a)
- // Visit each span once, including corners without a pole on the bend.
- for(let next of neighbors(k)){
-  let prev=k,q=next
-  for(let step=1;step<=4;step++){
-   if(!road(s.map[q])||closures.has(q)||spanAt(q))break
-   if(s.lamps[q]){
-    if(s.lamps[q]===1&&k<q){
-     let [u,v]=polePlace(q),dx=u-px,dz=v-pz,L=Math.hypot(dx,dz),angle=Math.atan2(dx,dz)
-     let count=step>1?8:4
-     for(let height of [.68,.77])for(let i=0;i<count;i++){
-      let t=(i+.5)/count,y=n=>height-(.04+.036*L)*4*n*(1-n),lo=y(i/count),hi=y((i+1)/count)
-      part(0x151d27,px+dx*t,(hi+lo)/2,pz+dz*t,.018,.018,Math.hypot(L/count,hi-lo)+.004,angle,6,-Math.atan2(hi-lo,L/count))
-     }
-    }
-    break
-   }
-   let options=neighbors(q).filter(p=>p!==prev&&road(s.map[p]))
-   let straight=options.find(p=>{let [i,j]=pos(prev),[u,v]=pos(q);return p===key(2*u-i,2*v-j)})
-   prev=q;q=straight||(options.length===1?options[0]:null)
-   if(!q||q===k)break
-  }
+ let side=lampSide(k)
+ if(!side)return
+ let [x,z]=pos(k),a=(Math.abs(side)===1?-Math.PI/2:0)+(side<0?Math.PI:0)
+ const on=night||dusk
+ function piece(c,r,y,w,h,d,g=0){part(c,x+r*Math.cos(a),y,z-r*Math.sin(a),w,h,d,a,g)}
+ piece(0x263641,.456,.284,.014,.506,.014)
+ piece(0x394550,.456,.08,.026,.093,.026)
+ piece(0x263641,.396,.535,.132,.013,.016)
+ piece(0x33434a,.314,.535,.096,.019,.034)
+ piece(on?0xfff3d7:0xcbd3d1,.31,.522,.082,.009,.029,on?2:0)
+ if(on){
+  atlas.add(x+.18*Math.cos(a),z-.18*Math.sin(a))
+  piece(0xffedd1,.31,.519,.19,1,.16,7)
  }
 }
+const atlas=streetLightMap([matte,meadow.material])
+const shadeMat=new T.MeshBasicMaterial({map:poolMaterial.map,transparent:true,depthWrite:false})
 function refresh(){
+ atlas.begin(night,dusk)
  dirtyView=true
  develop()
  factories=[];cranes=[];windRotors=[];windMesh=null;windLast=-1;buildingVisuals=new Map;visualFacings=new Map
@@ -1160,17 +1151,17 @@ function refresh(){
  let points=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])>0?[a,b,c,a,c,d]:[a,c,b,a,d,c]
  for(let v of points){vertices.push(...v);tints.push(col.r,col.g,col.b)}
  }
- let ponds=[];let houseScale=null,signs=[],groups={},parts=[[],[],[],[],[],[],[],[]],gray=false,lotTag=null;links={};lights=[];signalFrame=-1
+ let ponds=[];let houseScale=null,signs=[],groups={},parts=Array.from({length:9},()=>[]),gray=false,lotTag=null;links={};lights=[];signalFrame=-1
  function part(color,x,y,z,w,h,d,a=0,g=0,pitch=0){let m=new M().makeRotationFromEuler(new T.Euler(pitch,a,0,'YXZ')).scale(new V(w,h,d)).setPosition(x,y,z);if(houseScale)m.premultiply(houseScale);parts[g].push([m,gray?new T.Color(color).lerp(new T.Color(0x92979b),.8):color,lotTag])}
  function tree(x,z,h,seed=Math.abs(Math.round(x*17+z*31))){
- let kind=seed%5, shade=(seed*7+Math.floor(seed/5))%6
+ part(0x172618,x,.009,z,h*1.67,1,h*1.52,seed,8);let kind=seed%5, shade=(seed*7+Math.floor(seed/5))%6
  part(0x84563e,x,h*.24,z,.048,h*.48,.048)
  if(kind===0){
   part(0x22644e,x,h*.49,z,h*.61,h*.62,h*.61,seed,1)
   part(0x418963,x,h*.79,z,h*.47,h*.63,h*.47,seed,1)
  }else{
-  let w=h*(kind===1?.39:kind===2?.82:.66),c=[0x79ae47,0x449d6c,0x9dc857,0xc468d3,0x5da844,0x86b939][shade]
-  part([0x457939,0x286e50,0x729337,0x934aa9,0x347946,0x528637][shade],x,h*.54,z,w,h*.57,w,seed,3)
+  let w=h*(kind===1?.39:kind===2?.82:.66),c=[0x79ae47,0x449d6c,0x9dc857,0x70954a,0x5da844,0x86b939][shade]
+  part([0x457939,0x286e50,0x729337,0x345033,0x347946,0x528637][shade],x,h*.54,z,w,h*.57,w,seed,3)
   part(c,x+w*.09,h*.76,z-w*.06,w*.9,h*(kind===1?.82:.56),w*.91,seed+.8,3)
   if(kind!==1&&h>.32){
    part(c,x-w*.28,h*.68,z+w*.14,w*.66,h*.41,w*.63,seed+2,3)
@@ -1188,9 +1179,14 @@ function refresh(){
   tree(x+.27,z-.22,.36,seed+8)
  }
  }
- for(let j=0;j<520;j++){
- let x=(Math.sin(j*793)*2014%20),z=(Math.cos(j*321)*401%20)
- if(!s.map[key(Math.round(x),Math.round(z))])part(j%2?0x93bc66:0x7bad62,x,-.004,z,.12+j%5*.05,.009,.077,j*.13)
+ // Soft forest edges on empty lots only. No occupancy or bulldozing costs.
+ const protectedLots=new Set([...s.spans,...s.diag].flatMap(([a,b])=>segmentKeys(a,b)))
+ for(let j=1;j<=940;j++){
+  let x=Math.sin(738*j)*1301%19.8,z=Math.sin(j*151)*754%19.8
+  let k=key(Math.round(x),Math.round(z))
+  if(s.map[k]||protectedLots.has(k)||s.zones?.[k]||s.works[k]||Math.abs(z)<.9||Math.hypot(x+2,z)<3)continue
+  if(Math.sin(.87*x+z*.42)+Math.cos(.77*z-.23*x)<.53)continue
+  tree(x,z,.38+j%13*.052,j)
  }
  if(s.grid){
  let length=s.limit*2+1
@@ -1423,11 +1419,15 @@ function refresh(){
  if(!dirt&&links[k].length===2&&((adj[0]&&adj[2])||(adj[1]&&adj[3]))){
  for(let side of [-1,1]){
   let edge=side*(w*.5+.031)
+  for(let t of [-.25,0,.25]){
+   let c=side*(w*.25+.25)
+   part(0x878987,x+(adj[1]?c:t),.0355,z+(adj[1]?t:c),adj[1]?.48-w*.5:.007,.002,adj[1]?.007:.48-w*.5)
+  }
   part(0xbec4bf,x+(adj[1]?edge:0),.038,z+(adj[1]?0:edge),adj[1]?.033:.985,.009,adj[1]?.985:.033)
  }
  }
- let asphalt=heat?((traffic[k]||0)>=2?0xdb6140:traffic[k]?0xe59f46:0x439e7c):dirt?0xb88351:0x464e60
- const paving=dirt?0x99b86b:0xdad6ca,curb=dirt?0xc39864:0xeee3ca
+ let asphalt=heat?((traffic[k]||0)>=2?0xdb6140:traffic[k]?0xe59f46:0x439e7c):dirt?0xb88351:0x3e454c
+ const paving=dirt?0x99b86b:0xb6b6af,curb=dirt?0xc39864:0xeee3ca
  if(links[k].length===2&&(adj[0]||adj[2])&&(adj[1]||adj[3])){
  let sx=adj[0]?1:-1,sz=adj[1]?1:-1
  if(s.grid){
@@ -1506,7 +1506,7 @@ function refresh(){
  for(let side of [1,-1])signs.push(new M().makeRotationY(Math.atan2(dx*side,dz*side)).setPosition(px+side*dx*.018,.455,pz+side*dz*.018))
  }
  })
- if(s.lamps[k])streetLamp(k,part)
+ streetLamp(k,part)
  }else if(n==='Prefeitura'){
  let ivory=0xfff1d4,blue=0x245366,gold=0xe9aa36
  block(0xc9bba4,0,.035,0,.99,.065,.99)
@@ -1565,6 +1565,8 @@ function refresh(){
  }
  for(let sign of [-1,1]){
   block(0xfff4dc,.215*sign,.28,.224,.172,.164,.018)
+  block(0xeee7da,.215*sign,.197,.248,.192,.023,.057)
+  block(0xebe6d8,.215*sign,.28,.252,.009,.14,.01)
   block(glass,.215*sign,.28,.239,.134,.13,.018,0,night?2:0)
   block(0x437b43,.32*sign,.09,.44,.31,.128,.086)
   block(glass,.353*sign,.28,-.09,.012,.14,.205)
@@ -1723,7 +1725,7 @@ function refresh(){
  for(let [a,b] of s.diag){
  let [x,z]=pos(a),[u,v]=pos(b),rot=-Math.atan2(v-z,u-x)
  part(0xc9bdac,(x+u)/2,.042,(z+v)/2,1.42,.017,.79,rot)
- part(0x464e60,(x+u)/2,.052,(z+v)/2,1.42,.014,.56,rot)
+ part(0x3e454c,(x+u)/2,.052,(z+v)/2,1.42,.014,.56,rot)
  for(let p of [.25,.5,.75])part(0xffda84,x+(u-x)*p,.064,z+(v-z)*p,.17,.006,.016,rot)
  }
  for(let [a,b,t] of s.spans){
@@ -1758,7 +1760,7 @@ function refresh(){
  function disc(rad,height,col){
  for(let j=0;j<32;j++){let a=j*Math.PI/16,b=(j+1)*Math.PI/16
  quad([x,height,z],[x+rad*Math.cos(a),height,z+rad*Math.sin(a)],[x+rad*Math.cos(b),height,z+rad*Math.sin(b)],[x,height,z],col)}}
- disc(.426,.048,0x464e60);disc(.196,.055,0xfff3d0);disc(.167,.063,0x78a452)
+ disc(.426,.048,0x3e454c);disc(.196,.055,0xfff3d0);disc(.167,.063,0x78a452)
  part(0x488c51,x,.15,z,.21,.19,.21,0,3)
  for(let j=0;j<12;j++){let t=j*Math.PI/6;part(0xffde86,x+.38*Math.cos(t),.057,z+.38*Math.sin(t),.015,.01,.08,-t)}
  }}
@@ -1793,9 +1795,9 @@ function refresh(){
  part(0xffdd85,i,.067,sign*(s.limit+.5),.72,.014,.034,0,2);part(0xffdd85,sign*(s.limit+.5),.067,i,.034,.014,.72,0,2)}
  parts.forEach((list,j)=>{
  if(!list.length)return
- let m=new T.InstancedMesh(j===1?cone:j===3?leaf:j===5?hipRoof:j===7?poolGeometry:cube,j===7?poolMaterial:j===2||j===6?glow:matte,list.length)
+ let m=new T.InstancedMesh(j===1?cone:j===3?leaf:j===5?hipRoof:j>=7?poolGeometry:cube,j===8?shadeMat:j===7?poolMaterial:j===2||j===6?glow:matte,list.length)
  list.forEach(([matrix,color,k],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,new T.Color(color));rememberVisual(k,m,i,matrix)})
- m.castShadow=m.receiveShadow=j!==2&&j!==6&&j!==7;layer.add(m)
+ m.castShadow=m.receiveShadow=j!==2&&j!==6&&j<7;layer.add(m)
  if(j===3){m.userData.foliage=true;if(size>18)m.geometry=farLeaf}
  if(j===4){windMesh=m;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage)}
  })
@@ -1807,12 +1809,12 @@ function refresh(){
 }
 function lighting(){
  sun.position.set(...(dusk?[-10,7,-4]:[-8,13,6]))
- sun.color.set(dusk?0xffaf70:0xfff1dd)
+ sun.color.set(dusk?0xffc18a:0xfff1dd)
  ambient.intensity=dusk?.21:.05
  sky.groundColor.set(night?0x596bb3:dusk?0xffbf99:0xffdebc)
- poolMaterial.opacity=night?1:.52
+ poolMaterial.opacity=night?.93:.36
  
- sun.intensity=night?.62:dusk?2.84:2.45;sky.intensity=night?.72:dusk?1.74:1.8
+ sun.intensity=night?.44:dusk?3.15:2.91;sky.intensity=night?.63:dusk?1.43:1.5
  sky.color.set(night?0x849cff:dusk?0xffece8:0xfffaff);scene.fog.color.set(night?0x192948:dusk?0xffc695:0xb6ddeb);scene.background.copy(scene.fog.color)
  $('#light').textContent=(auto?'↻ ':'')+(night?'☾':dusk?'◒':'☀');refresh()
 }
@@ -2491,7 +2493,7 @@ function openPanel(name){
  }
  if(['Vias','Construir','Zonas','Infraestrutura','Mais'].includes(name)){
  const streets=name==='Vias',building=name==='Construir'||name==='Infraestrutura'
- let tabs=streets?{'Ruas':[...menus.Vias.slice(0,5),'Diagonal'],'Sinalização':['Faixa','Semáforo','PARE','Sem sinalização','Nomear','Mão única','Rotatória','Estacionamento','Interdição'],'Luzes':Object.keys(lampTools),'Pontes':['Ponte','Viaduto','Rio','Lago']}:building?{'Serviços':['Banco','Hospital','Escola','Polícia','Bombeiros','Praça','Bosque','Parque'],'Educação':['Escola','Universidade','Biblioteca','Centro de pesquisa'],'Transporte':['Terminal de ônibus','Ponto de ônibus','Estacionamento'],'Redes':menus.Infraestrutura}:name==='Zonas'?{Zonas:Object.keys(zones)}:{Mais:['Gestão','Expandir','Desfazer','Demolir']}
+ let tabs=streets?{'Ruas':[...menus.Vias.slice(0,5),'Diagonal'],'Sinalização':['Faixa','Semáforo','PARE','Sem sinalização','Nomear','Mão única','Rotatória','Estacionamento','Interdição'],'Pontes':['Ponte','Viaduto','Rio','Lago']}:building?{'Serviços':['Banco','Hospital','Escola','Polícia','Bombeiros','Praça','Bosque','Parque'],'Educação':['Escola','Universidade','Biblioteca','Centro de pesquisa'],'Transporte':['Terminal de ônibus','Ponto de ônibus','Estacionamento'],'Redes':menus.Infraestrutura}:name==='Zonas'?{Zonas:Object.keys(zones)}:{Mais:['Gestão','Expandir','Desfazer','Demolir']}
  let tab=name==='Infraestrutura'?'Redes':Object.hasOwn(tabs,chosen[name])?chosen[name]:Object.keys(tabs)[0]
  const wrap=cls=>{let el=document.createElement('nav');el.className=cls;p.append(el);return el}
  if(Object.keys(tabs).length>1){
@@ -2523,7 +2525,6 @@ function openPanel(name){
  b.title=utilities[t]?.[4]||instructions[t]||label
  if(lock)b.classList.add('locked')
  }
- if(tab==='Luzes')add('<p>Toque ou arraste pela rua. Postes com fio se conectam a até 4 trechos de distância pela rua. A luz acende ao entardecer com energia.</p>')
  if(tab==='Serviços'&&!Object.values(s.map).includes('Prefeitura'))btn('Prefeitura · Grátis',()=>select('Prefeitura','Construir'))
  if(tab==='Redes')btn('Consumo e capacidade',()=>openPanel('Redes'))
  if(tab==='Pontes')btn('Vista de cima',()=>{close();select('Mover');focus.set(0,0,0);size=innerWidth<600?52:32;tilt=1.2;view()})
@@ -2766,16 +2767,6 @@ function plan(e,draw){
   if(Object.keys(s.gates).some(h=>Math.hypot(...pos(h).map((v,i)=>v-pos(k)[i]))<5))return tip('Mínimo de 5 quadras entre praças')
   let price=free()?0:costs[tool]
   return confirmWork(tool,price,[k],()=>{s.coins-=price;s.gates[k]={name:tool,flow:0,gross:0,concession:false};history=[];commit()})
- }
- if(Object.hasOwn(lampTools,tool)){
-  let [x,z]=pos(cell(down)),[u,v]=pos(cell(e)),path=[key(x,z)],kind=lampTools[tool]
-  while(x!==u){x+=Math.sign(u-x);path.push(key(x,z))}
-  while(z!==v){z+=Math.sign(v-z);path.push(key(x,z))}
-  let list=path.filter(k=>road(s.map[k])&&!closures.has(k)&&!spanAt(k)&&pos(k).every(t=>Math.abs(t)<=s.limit)&&(s.lamps[k]||0)!==kind)
-  if(draw)return paintPreview(list,0xffc354)
-  if(!list.length)return tip('Toque ou arraste sobre uma rua disponível')
-  let price=free()?0:list.length*costs[tool]
-  return confirmWork(tool,price,list,()=>{history.push({old:[],layout:{lamps:{...s.lamps}},price});s.coins-=price;for(let k of list)if(kind)s.lamps[k]=kind;else delete s.lamps[k];commit()})
  }
  if(tool==='Transferir imóvel')return editLocation(editing,cell(e),false,draw)
  if(tool==='Interdição'){
