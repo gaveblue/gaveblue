@@ -1,0 +1,71 @@
+import * as T from 'three'
+export function terrain(scene,ground,ocean){
+ let pixels=new Uint8Array(256*256*4)
+ for(let j=0;j<256;j++)for(let i=0;i<256;i++){
+  let a=i*Math.PI/128,b=j*Math.PI/128
+  let v=223+10*Math.sin(a*3+b*2)+8*Math.sin(b*5+Math.cos(a*4))+7*Math.sin(a-b*3)+6*Math.cos(i*321+j*113)
+  pixels.set([v-5,v,v-2,255],4*(i+j*256))
+ }
+ let texture=new T.DataTexture(pixels,256,256)
+ texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter;texture.generateMipmaps=true
+ texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(5,5);texture.needsUpdate=true
+ ground.material.map=texture
+ let water=ocean.material;water.roughness=.26;water.metalness=.08
+ let timer={value:0}
+ water.onBeforeCompile=shader=>{
+  shader.uniforms.tide=timer
+  shader.vertexShader='varying vec3 shore;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+  vec4 current=vec4(transformed,1.);
+  #ifdef USE_INSTANCING
+  current=instanceMatrix*current;
+  #endif
+  shore=(modelMatrix*current).xyz;`)
+  shader.fragmentShader='uniform float tide;varying vec3 shore;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  float wave=sin(shore.z*28.+sin(shore.x*7.+tide)+tide*1.8)*cos(shore.x*6.-tide);
+  diffuseColor.rgb*=1.+wave*.09;
+  diffuseColor.rgb+=vec3(.28,.42,.45)*smoothstep(.84,1.,wave);`)
+ }
+ const ridge=new T.PlaneGeometry(68,68,64,64).rotateX(-Math.PI/2),v=ridge.attributes.position,colors=[]
+ for(let i=0;i<v.count;i++){
+  let x=v.getX(i),z=v.getZ(i),edge=Math.max(Math.abs(x),Math.abs(z)),r=Math.hypot(x,z)
+  let y=Math.min(1,Math.max(0,(edge-22)/7))*(3.6+1.7*Math.sin(x*.6+z*.3)+1.4*Math.cos(z*.7-x*.1)+Math.sin(r*9))-.6
+  if(x<0&&Math.abs(z)<2)y=-1
+  v.setY(i,y)
+  colors.push(...new T.Color(y>4?0xa3ac97:y>2?0x597e64:0x558659).toArray())
+ }
+ ridge.setAttribute('color',new T.Float32BufferAttribute(colors,3));ridge.computeVertexNormals()
+ let mesh=new T.Mesh(ridge,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}));scene.add(mesh)
+ return {timer,water}
+}
+export function premises(n,r,block,u,night){
+ let field=r&&!r[0]&&r[6]&&n!=='Pesqueiro'
+ block(field?0xa47846:0xbcbeb3,0,.02,0,.986,.046,.986)
+ if(field){
+  for(let j=0;j<6;j++){
+   let x=-.415+.098*j
+   block(j%2?0x8da43e:0x739539,x,.068,0,.073,.06,.91)
+   if(n==='Pomar'||n==='Silvicultura'||n==='Cafezal'){
+    if(j%2===0)for(let l=-1;l<=1;l++){
+     block(0x8f5b3d,x,.14,l*.275,.033,.22,.033)
+     block(n==='Pomar'?0x9cb74a:0x348256,x,.29,l*.275,.201,.34,.212,0,n==='Silvicultura'?1:3)
+    }
+   }else block(n==='Lavoura'?0xe2b752:n==='Algodoal'?0xfff6dc:0x93b765,x,.109,0,.042,.034,.87)
+  }
+  block(0xb24e35,.291,.207,.14,.33,.33,.45)
+  block(0x405063,.291,.366,.14,.378,.14,.51,0,5)
+  block(0xffe9c8,.291,.154,.371,.164,.222,.019)
+  block(0x9eafae,.302,.267,-.263,.19,.45,.19)
+  block(0xeae5d5,.302,.55,-.263,.235,.16,.235,0,1)
+ }else{
+  let color=[0xb75c47,0x448f9a,0x568ca5,0xdf9440][u%4]
+  block(0xe2dac8,0,.274,-.098,.87,.46,.665)
+  block(color,0,.517,-.098,.915,.074,.724)
+  for(let j of [-1,0,1]){
+   block(0x586879,j*.266,.178,.24,.21,.26,.019)
+   block(night?0xffd484:0x336580,j*.266,.409,.24,.21,.098,.021,0,night?2:0)
+   block(0xfbd16a,j*.266,.052,.363,.014,.01,.178)
+  }
+  if(r&&r[0])for(let i=0;i<4;i++)block(i%2?0xf6e8ce:0xb44938,.28,.612+i*.126,-.215,.094,.128,.094)
+  else for(let j=0;j<3;j++)block(j===1?0xbd613c:0x387e8d,-.23+j*.23,.634,-.227,.192,.161,.31)
+ }
+}

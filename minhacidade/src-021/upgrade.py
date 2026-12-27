@@ -1,0 +1,41 @@
+from playwright.sync_api import sync_playwright
+import http.server,threading,os,shutil,tempfile
+src=os.getcwd()
+root=tempfile.mkdtemp()
+for n in ['sw.js','city-192.png','city-512.png','manifest.webmanifest','MinhaCidade.html']:shutil.copy(n if os.path.exists(n) else '../'+n,root+'/'+('index.html' if n.endswith('html') else n))
+shutil.copy(os.getenv('LEGACY_HTML','../MinhaCidade.html'),root+"/index.html")
+os.chdir(root)
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+with sync_playwright() as a:
+ b=a.chromium.launch(executable_path=os.getenv("CHROMIUM","/tmp/chromium"),args=['--no-sandbox','--enable-unsafe-swiftshader'])
+ errors=[];p=b.new_page(viewport={'width':390,'height':780});p.set_default_timeout(19000);p.on('pageerror',lambda e:errors.append(str(e)));p.goto('http://127.0.0.1:'+str(server.server_port)+'/')
+ def tap(t):p.locator('button:visible').filter(has_text=t).first.click()
+ def shot(name):p.screenshot(path='/tmp/'+name+'.jpg')
+ p.wait_for_selector('#install');shot('start11')
+ p.set_default_timeout(30000)
+ def choose(t):p.locator('button:visible').filter(has_text=t).first.evaluate('b=>b.click()')
+ for t in ['Novo jogo','Modo Livre','Criar mundo']:choose(t)
+ p.wait_for_timeout(700)
+ key=p.evaluate('Object.keys(localStorage).find(k=>k.startsWith("gb.city.09.livre."))')
+ assert key
+ shutil.copy(src+'/MinhaCidade.html','index.html')
+ p.reload();p.wait_for_selector('#install')
+ assert '0.21.0+economia' in p.locator('body').inner_text()
+ choose('Continuar');choose('Cidade 1')
+ p.locator('#light').evaluate('b=>{b.click();b.click();b.click()}')
+ p.wait_for_timeout(600);shot('day21')
+ assert p.locator('footer').is_visible()
+ print('upgrade OK',p.locator('#pop').inner_text())
+ assert p.evaluate('Object.keys(localStorage).some(k=>k.startsWith("backup21."))')
+ p.locator('#balance').evaluate('b=>b.click()');choose('Finanças')
+ for w,h in [(320,640),(844,390),(1360,780)]:
+  p.set_viewport_size(dict(width=w,height=h))
+  p.wait_for_timeout(400)
+  print('viewport',w,p.locator('#panel').evaluate('b=>[b.getBoundingClientRect().right,b.clientWidth,b.scrollWidth,b.getBoundingClientRect().bottom]'))
+  shot('finance'+str(w))
+ p.evaluate('navigator.serviceWorker.ready.then(()=>true)');p.context.set_offline(True);p.reload();p.wait_for_selector('#install')
+ print('offline',p.locator('body').inner_text()[:70])
+
+ assert '0.21.0+economia' in p.locator('body').inner_text()
+ assert not errors,errors

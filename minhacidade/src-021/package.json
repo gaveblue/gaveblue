@@ -1,0 +1,1 @@
+{"name":"minhacidade","private":true,"version":"0.21.0","scripts":{"test":"node chains.test.mjs && node audit.test.mjs","build":"python3 build.py"},"dependencies":{"three":"0.160.0"},"devDependencies":{"esbuild":"0.28.2"}}
