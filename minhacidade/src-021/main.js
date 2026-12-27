@@ -10,7 +10,16 @@ const audioCity=soundscape()
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import data from './assets.json'
-const $=s=>document.querySelector(s),scene=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,.1,160),r=new T.WebGLRenderer({antialias:true}),c=r.domElement
+const $=s=>document.querySelector(s),scene=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,.1,160),r=createRenderer(),c=r.domElement
+function createRenderer(){
+ try{return new T.WebGLRenderer({antialias:true})}
+ catch(error){
+  $('#info').textContent='O navegador não conseguiu iniciar o WebGL. Ative a aceleração gráfica ou abra em outro navegador compatível. As partidas salvas neste navegador permanecem intactas.'
+  let b=document.createElement('button');b.textContent='Tentar novamente';b.onclick=()=>location.reload()
+  $('#choices').append(b)
+  throw error
+ }
+}
 document.body.append(c)
 scene.background=new T.Color(0xffdfb8);scene.fog=new T.Fog(0xffdfb8,39,62)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false
