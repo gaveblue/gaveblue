@@ -1,3 +1,4 @@
+import {catalog} from './catalog.mjs'
 import {terrain,premises} from './scenery.mjs'
 import {rules,policy,unlock,rank,advance} from './balance.mjs'
 import {migrate,setting,population,factor,fiscal,settle,debt} from './finance.mjs'
@@ -2441,6 +2442,7 @@ function openPanel(name){
  let a=stats
  if(financePanels.has(name))add('<small class=paused>SIMULAÇÃO PAUSADA</small>')
  if(dashboard({name,s,a,btn,row,title,add,money,openPanel,select,tip,act:()=>{history=[];commit();openPanel(name)},p})){p.scrollTop=priorScroll;return}
+ if(name==='Construir')return catalog({p,s,a,free:free(),costs,services,utilities,zones,unlocks,money,select,openPanel,close,icon,tool})
  if(name==='Edifício'){
  let k=editing,n=s.map[k];if(!building(n)){close();return}
  row('Imóvel',n);row('Estado',buildingState.get(k)?.join(' · ')||'Ativo');if(needs.has(k))row('Faltando',needs.get(k).join(' · '))
