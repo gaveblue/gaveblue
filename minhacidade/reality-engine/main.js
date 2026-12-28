@@ -190,7 +190,7 @@ function upgradeBuilding(k){
  if(!canUpgrade(n)||level>=5||s.works[k])return tip('Edifício indisponível para aprimorar')
  if(!free()&&(buildingState.has(k)||stats.u.loss<.8||stats.u.wet<.8))return tip('Regularize o acesso, energia e água primeiro')
  let price=upgradeCost(k)
- confirmWork('Aprimorar · nível '+(level+1),price,[k],()=>{let item=snapshotEdit([k]);item.price=price;history.push(item);s.coins-=price;s.levels[k]=level+1;commit();openPanel('Edifício')})
+ confirmWork('Aprimorar · nível '+(level+1)+(emergencyTypes.includes(n)&&level===1?' · Helicóptero '+airNames[n]:''),price,[k],()=>{let item=snapshotEdit([k]);item.price=price;history.push(item);s.coins-=price;s.levels[k]=level+1;commit();openPanel('Edifício')})
 }
 // Transform the existing instanced models for the preview only. The city data
 // stays untouched until the single final confirmation.
@@ -601,9 +601,139 @@ function crash(k){
  tip('Acidente · '+injured+' ferido(s) · Veja o atendimento em Gestão')
 }
 function hospitals(){return Object.keys(s.map).filter(k=>!s.off[k]&&s.map[k]==='Hospital'&&frontage(k).length)}
+// Flight records are plain save data. Scene objects stay in shared batches.
+const pads=new Map(),airNames={'Hospital':'SAMU','Polícia':'Polícia','Bombeiros':'Bombeiros'}
+let airClock=0
+function helipad(k,x,z,a,f,h,block){
+ const u=-.46*f,v=-.085,y=h+.09
+ block(0x394d54,u,y,v,.69,.07,.68)
+ for(let i of [-1,1]){
+  block(0xffffff,u+i*.087,y+.04,v,.04,.012,.26)
+  for(let j of [-1,1])block(0xffce52,u+i*.299,y+.045,v+j*.3,.042,.023,.042,0,2)
+ }
+ block(0xffffff,u,y+.04,v,.19,.012,.039)
+ pads.set(k,{x:x+u*Math.cos(a)+v*Math.sin(a),z:z+v*Math.cos(a)-u*Math.sin(a),y:y+.13,type:s.map[k],a})
+}
+function airState(k){
+  const f=s.airFlights?.[k]
+  return !airReady(k)?'Indisponível':!f?'Disponível':f.stage==='ida'?'Em voo':f.stage==='local'?'Em atendimento':'Voltando à base'
+ }
+function airReady(k){return pads.has(k)&&!s.off[k]&&levelAt(k)>=2&&s.map[k]===pads.get(k).type}
+function airJobs(){return [...s.calls,...s.safety.open]}
+function syncAir(){
+ s.airFlights??={}
+ airClock=0
+ for(let job of airJobs())if(job.air&&!s.airFlights[job.air])delete job.air
+}
+function dispatchAir(){
+ if(!pads.size||time<airClock)return
+ airClock=time+.25
+ for(let job of airJobs()){
+  if(job.air||job.path||cityUnits.some(a=>a.event===job))continue
+  let type=job.injured?'Hospital':job.fire?'Bombeiros':'Polícia'
+  let [x,z]=pos(job.k)
+  if(s.plots[job.k]?.big){x+=.5;z+=.5}
+  let base=null,best=Infinity
+  for(let [k,p] of pads){
+   if(p.type!==type||!airReady(k)||s.airFlights[k])continue
+   let d=Math.hypot(x-p.x,z-p.z)
+   if(d<best){best=d;base=k}
+  }
+  if(!base)continue
+  let p=pads.get(base)
+  job.air=base
+  s.airFlights[base]={type,x,z,y:job.injured?.55:buildingHeight(job.k)+.54,stage:'ida',t:0,origin:{...p},duration:.68+best/5.6}
+  tip('Helicóptero · '+airNames[type]+' a caminho')
+  if(job.injured)update()
+ }
+}
+function flightPoint(f){
+ if(f.stage==='local')return new V(f.x,f.y,f.z)
+ const p=f.origin,t=f.stage==='ida'?f.t:1-f.t
+ const ramp=Math.min(.32,.44/f.duration),u=clamp((t-ramp)/(1-2*ramp),0,1)
+ const top=Math.max(3.65,f.y+.55,p.y+.6)
+ return new V(p.x+(f.x-p.x)*u,t<ramp?p.y+(top-p.y)*t/ramp:t>1-ramp?f.y+(top-f.y)*(1-t)/ramp:top,p.z+(f.z-p.z)*u)
+}
+function airStep(dt){
+ if(!mode)return
+ dispatchAir()
+ for(let k in s.airFlights){
+  let f=s.airFlights[k],med=f.type==='Hospital'
+  let job=(med?s.calls:s.safety.open).find(j=>j.air===k)
+  if(!airReady(k)||pads.get(k).type!==f.type){
+   if(job)delete job.air
+   delete s.airFlights[k];continue
+  }
+  if(!job&&f.stage!=='volta'){f.t=f.stage==='ida'?1-f.t:0;f.stage='volta'}
+  f.t=Math.min(1,f.t+dt/(f.stage==='local'?(med?1.05:f.type==='Polícia'?1.25:1.65):f.duration))
+  if(f.t<1)continue
+  f.t=0
+  if(f.stage==='ida'){f.stage='local';continue}
+  if(f.stage==='local'){
+   f.stage='volta'
+   if(!med&&job)resolveEvent(job)
+   continue
+  }
+  delete s.airFlights[k]
+  if(med&&job){
+   s.calls.splice(s.calls.indexOf(job),1)
+   s.beds.push({count:job.injured,release:s.day+(levelAt(k)>=3?1:2)})
+   tip('SAMU · '+job.injured+' paciente(s) no hospital')
+   update();save()
+  }
+ }
+}
+const airPaint=new T.MeshStandardMaterial({roughness:.54,flatShading:true})
+function airBatch(geometry,n){
+ let b=new T.InstancedMesh(geometry,airPaint,n)
+ b.count=0;b.frustumCulled=false;scene.add(b);return b
+}
+const airHull=airBatch(new T.SphereGeometry(1,10,7),32),airParts=airBatch(cube,320)
+function drawAir(){
+ airHull.count=airParts.count=0
+ if(!s?.airFlights||!pads.size)return
+ let root=new M(),tmp=new M(),color=new T.Color(),scale=new V()
+ function part(batch,c,x,y,z,w,h,d,a=0,tilt=0){
+  if(batch.count===batch.instanceMatrix.count){
+   let n=batch.count*2,mat=new T.InstancedBufferAttribute(new Float32Array(n*16),16),paint=new T.InstancedBufferAttribute(new Float32Array(n*3),3)
+   mat.array.set(batch.instanceMatrix.array);paint.array.set(batch.instanceColor.array)
+   batch.dispose();batch.instanceMatrix=mat;batch.instanceColor=paint
+  }
+  tmp.makeRotationFromEuler(new T.Euler(0,a,tilt)).scale(scale.set(w,h,d)).setPosition(x,y,z).premultiply(root)
+  batch.setMatrixAt(batch.count,tmp);batch.setColorAt(batch.count++,color.set(c))
+ }
+ for(let [k,p] of pads){
+  let f=s.airFlights[k],v=f?flightPoint(f):p
+  let yaw=f?-Math.atan2(f.z-f.origin.z,f.x-f.origin.x)+(f.stage==='volta'?Math.PI:0):p.a
+  let med=p.type==='Hospital',fire=p.type==='Bombeiros',paint=med?0xf7f7ef:fire?0xd72821:0x134284,accent=med?0xf52b1a:fire?0xffcf28:0xf3f6fe
+  root.makeRotationY(yaw).setPosition(v.x,v.y+.048,v.z)
+  let b=(...args)=>part(airParts,...args)
+  part(airHull,paint,.035,0,0,.193,.108,.105)
+  part(airHull,0x193346,.125,.018,0,.112,.085,.094)
+  b(paint,-.221,.025,0,.31,.046,.046,0,-.13)
+  b(accent,-.352,.087,0,.054,.133,.024,0,-.32)
+  b(0x273039,0,.115,0,.026,.075,.026)
+  for(let i of [-1,1]){
+   b(0x222930,.03,-.12,i*.075,.305,.018,.016)
+   b(0x363e43,.02,-.09,i*.075,.018,.064,.016)
+   b(accent,.02,0,i*.104,.121,.03,.009)
+   if(med)b(accent,.02,0,i*.105,.03,.101,.009)
+   b(0x202833,-.35,.082,.03,.155,.014,.012,0,(f?time*22:0)+i*.785)
+   b(0x232b32,0,.151,0,.686,.011,.029,(f?time*18:0)+i*.785)
+  }
+  b(f&&Math.floor(time*6)%2?0xff2311:accent,-.074,.1,0,.04,.029,.049)
+  if(f?.stage==='local'&&fire)for(let i=0;i<8;i++){
+   let t=(time*1.8+i/8)%1
+   b(0x88defb,.09*Math.sin(i*4),-.11-t*.63,.1*Math.cos(i*4),.042,.1,.042)
+  }
+ }
+ for(let b of [airParts,airHull])if(b.count){b.instanceMatrix.needsUpdate=b.instanceColor.needsUpdate=true}
+}
+
 function dispatch(){
  let hospitalsOpen=hospitals()
  for(let call of s.calls){
+ if(call.air)continue
  let best=null
  for(let hospital of hospitalsOpen){
  for(let h of frontage(hospital)){
@@ -619,11 +749,11 @@ function dispatch(){
  }
 }
 function rescue(dt){
- if(!s.calls.length||!mode){ambulance.visible=false;return}
- let call=s.calls[0]
+ let call=s.calls.find(c=>!c.air)
+ if(!call||!mode){ambulance.visible=false;return}
  if(!call.path){
   if(time<dispatchAfter)return
-  dispatchAfter=time+2;dispatch();call=s.calls[0]
+  dispatchAfter=time+2;dispatch();call=s.calls.find(c=>!c.air)
   if(!call.path)return
   call.depart=0;update()
  }
@@ -667,7 +797,7 @@ function rescue(dt){
   ambulance.rotation.y=-Math.atan2(end.z-call.loc[2],end.x-call.loc[0])
   ambulance.position.lerp(end,call.arrive)
   if(call.arrive<1)return
-  s.calls.shift();s.beds.push({count:call.injured,release:s.day+(levelAt(call.hospital)>=3?1:2)});ambulance.visible=false
+  s.calls.splice(s.calls.indexOf(call),1);s.beds.push({count:call.injured,release:s.day+(levelAt(call.hospital)>=3?1:2)});ambulance.visible=false
   tip('Hospital · '+call.injured+' paciente(s) em tratamento')
   dispatchAfter=0;update();save();return
  }
@@ -687,7 +817,8 @@ function emergencyPanel(row,add){
  row('Feridos acumulados',s.injured)
  row('Aguardando ou em transporte',pending)
  row('Em tratamento',s.beds.reduce((t,q)=>t+q.count,0));row('Altas',s.recovered)
- if(c)add('<p>'+(c.path?(c.index<c.pickup?'Ambulância a caminho':c.index===c.pickup&&c.loading>0?'Socorro no local':'Transporte ao hospital'):'Aguardando hospital com uma rota de ida e volta')+'</p>')
+ if(c?.air)add('<p>SAMU · '+airState(c.air)+'</p>')
+ else if(c)add('<p>'+(c.path?(c.index<c.pickup?'Ambulância a caminho':c.index===c.pickup&&c.loading>0?'Socorro no local':'Transporte ao hospital'):'Aguardando hospital com uma rota de ida e volta')+'</p>')
 }
 
 const palette={Azul:0x2962ce,Verde:0x018969,Roxo:0x843fc9,Vermelho:0xd43846,Laranja:0xf57923,Amarelo:0xf2bc26,Preto:0x243348,Rosa:0xe0448a}
@@ -795,7 +926,7 @@ function update(){
  $('#found').hidden=!founding()
  $('#found').textContent=tool==='Prefeitura'?'Prefeitura grátis · Toque em um lote livre':'Selecionar a Prefeitura · Grátis'
  $('#rescue').hidden=!s.calls.length&&!s.beds.length
- $('#rescue').textContent=s.calls.length?(s.calls[0].path?'Ambulância em rota':'Socorro pendente'):'Em tratamento'
+ $('#rescue').textContent=s.calls.some(c=>c.air)?'SAMU em missão':s.calls.length?(s.calls[0].path?'Ambulância em rota':'Socorro pendente'):'Em tratamento'
  $('#net').textContent=[stats.u.loss<1?'Energia −'+fmt(stats.u.need-stats.u.power):null,stats.u.wet<1?'Água':null,stats.u.sewer<stats.pop?'Esgoto':null,s.waste?'Lixo':null,stats.life<60?'Saúde':null].filter(Boolean).join(' · ')||'Redes'
  $('#net').className=$('#net').textContent==='Redes'?'':'alert'
  $('#balance b').textContent=free()?'R$ ∞':money(s.coins)
@@ -960,7 +1091,7 @@ function safetyDay(){
  let c=s.safety,damage=0
  for(let e of [...c.open]){
   if(!privateTypes.includes(s.map[e.k])){c.open.splice(c.open.indexOf(e),1);continue}
-  if(s.day-e.day>=8&&!cityUnits.some(a=>a.event===e&&(a.working||time-a.progressAt<12))){
+  if(!e.air&&s.day-e.day>=8&&!cityUnits.some(a=>a.event===e&&(a.working||time-a.progressAt<12))){
    c.open.splice(c.open.indexOf(e),1);c.missed++
    let loss=e.fire?250:95
    if(!free())damage+=loss
@@ -1081,7 +1212,7 @@ function scheduleUnits(){
   }
   let fire=a.service==='Bombeiros'
   for(let e of s.safety.open){
-   if(e.fire!==fire||cityUnits.some(t=>t.event===e)||!connected.has(e.street))continue
+   if(e.air||e.fire!==fire||cityUnits.some(t=>t.event===e)||!connected.has(e.street))continue
    let base=nearbyBase(a.service,e.street)
    if(!base||a.slot>=levelAt(base.k))continue
    let path=route(base.home,e.street)
@@ -1259,7 +1390,7 @@ function refresh(){
  dirtyView=true
  develop()
  factories=[];cranes=[];windRotors=[];windMesh=null;windLast=-1;buildingVisuals=new Map;visualFacings=new Map
- calculate();planWaste()
+ calculate();planWaste();pads.clear();syncAir()
  locks.clear();queued.clear();layer.children.forEach(o=>o.isInstancedMesh?o.dispose():o.geometry.dispose());layer.clear()
  let vertices=[],tints=[]
  function quad(a,b,c,d,color){
@@ -1412,11 +1543,11 @@ function refresh(){
  let white=0xf7f0db,glass=night?0xffcf83:0x295569,h=(med?1.2:fire?.77:1.03)+(levelAt(k)-1)*.245
  if(levelAt(k)>1){
  for(let i=1;i<levelAt(k);i++)piece(0xffca65,-.76+i*.12,h+.07,.237,.078,.075,.05,true)
- if(levelAt(k)>=3){piece(tone,-.24,h+.23,-.17,.184,.41,.16);piece(0xff4f30,-.24,h+.47,-.17,.06,.08,.06,true)}
+ if(levelAt(k)>=2)helipad(k,x,z,a,f,h,block)
  }
  piece(white,-.46,h/2,-.085,.87,h,.68)
  piece(tone,-.46,h,-.085,.96,.084,.74)
- piece(0x9caeaf,-.56,h+.106,-.08,.39,.14,.31)
+ if(levelAt(k)<2)piece(0x9caeaf,-.56,h+.106,-.08,.39,.14,.31)
  for(let level=.44;level<h-.06;level+=.24){
  for(let j=-2;j<=2;j++){
  piece(glass,-.46+j*.153,level,.26,.125,.145,.019,night)
@@ -2217,6 +2348,7 @@ tires.frustumCulled=false;tires.count=0;scene.add(tires)
 const beams=new T.InstancedMesh(poolGeometry,poolMaterial,vehicleLimit+24),beamMatrix=new M()
 beams.frustumCulled=false;beams.count=0;scene.add(beams)
 function drawActors(){
+ drawAir()
  tires.count=0
  beams.count=0
  flashBatch.count=0
@@ -2299,7 +2431,7 @@ function move(dt){
  if(incident){let [x,z]=pos(incident.k);warning.position.set(x,.35+.05*Math.sin(time*8),z)}
  traffic={}
  if(dt<=0)return
- clearReservations();rescue(dt);scheduleUnits()
+ clearReservations();airStep(dt);rescue(dt);scheduleUnits()
  let ready=mode!=='zero'||connected.has('-5,0')
  let demand=Math.min(vehicleLimit-2,ready?Math.max(1,1+Math.floor(stats.pop/11)+(rush&&stats.pop>3?2:0)-(transit.stops.length?2:0)):0)
  let people=Math.min(walkerLimit,stats.pop,Math.ceil(6+stats.pop/8))
@@ -2630,6 +2762,7 @@ function openPanel(name){
  row('Imóvel',n);row('Estado',buildingState.get(k)?.join(' · ')||'Ativo');if(needs.has(k))row('Faltando',needs.get(k).join(' · '))
  if(s.plots[k])row('Ocupação',s.works[k]?'Em obras':s.plots[k].big?'Casa 2 × 2':'1 imóvel')
  if(emergencyTypes.includes(n)){row('Resposta rápida',fastRadius(k)+' blocos');row(n==='Hospital'?'Tratamento':'Equipes de resposta',n==='Hospital'?(levelAt(k)>=3?'1 dia':'2 dias'):Math.min(4,levelAt(k)))}
+ if(emergencyTypes.includes(n))row('Helicóptero · '+airNames[n],levelAt(k)<2?'Libera no nível 2':airState(k))
  if(canUpgrade(n)){row('Nível',levelAt(k)+' / 5');if(levelAt(k)<5)btn('Aprimorar · '+money(upgradeCost(k)),()=>upgradeBuilding(k));if(s.works[k])row('Obra','Em andamento')}
  if(services[n]||utilities[n]||s.firms[k]||['Praça','Parque','Estacionamento'].includes(n))btn(s.off[k]?'Reativar':'Suspender operação',()=>{if(s.off[k])delete s.off[k];else s.off[k]=true;commit();openPanel(name)})
  if(s.firms[k]){let f=s.firms[k];row('Equipe',f.staff+' / '+slots(f));row('Resultado anterior',money(f.sales-f.cost-f.tax));btn('Produção e estoques',()=>openPanel('Empresas'))}

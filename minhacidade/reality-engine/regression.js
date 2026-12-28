@@ -64,3 +64,29 @@ window.busTest=()=>{
  }
  return {stopped,returned,max}
 }
+window.testAir=()=>{
+ resetActors();mode='zero';init(false);time=0;rate=0
+ Object.assign(s.map,{'-9,1':'Polícia','-8,-1':'Hospital','-7,1':'Bombeiros','-2,1':'Casa','-1,1':'Loja'})
+ refresh()
+ if(pads.size)throw Error('level1')
+ Object.assign(s.levels,{'-9,1':2,'-8,-1':2,'-7,1':2})
+ refresh()
+ if(pads.size!==3)throw Error('pads '+pads.size)
+ s.calls=[{k:'0,0',injured:2}]
+ s.safety.open=[{k:'-2,1',street:'-2,0',day:1,fire:false},{k:'-1,1',street:'-1,0',day:1,fire:true}]
+ let local={},arrived={},complete
+ for(let i=0;i<285;i++){
+  time+=1/30;move(1/30)
+  if(i===0&&Object.keys(s.airFlights).length!==3)throw Error('dispatch')
+  if(cityUnits.some(a=>a.event)||ambulance.visible)throw Error('duplicate')
+  if(i===25){s=JSON.parse(JSON.stringify(s));refresh()}
+  if(i===40||i===90){drawActors();drawCity();if(airHull.count!==6)throw Error('meshes')}
+  for(let f of Object.values(s.airFlights))if(f.stage==='local'){local[f.type]=(local[f.type]||0)+1;arrived[f.type]??=time}
+  if(!Object.keys(s.airFlights).length){complete=time;break}
+ }
+ if(!complete||s.safety.solved!==2||s.calls.length||s.beds.length!==1||s.beds[0].count!==2||Object.keys(local).length!==3)throw Error(JSON.stringify([s.airFlights,s.beds,s.safety]))
+ s.calls=[{k:'0,0',injured:1},{k:'-1,0',injured:1}]
+ airClock=dispatchAfter=0;move(1/30)
+ if(!ambulance.visible||s.calls.filter(q=>q.air).length!==1)throw Error('overflow')
+ return {arrived,local,complete}
+}

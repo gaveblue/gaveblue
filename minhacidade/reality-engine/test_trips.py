@@ -13,3 +13,4 @@ with sync_playwright() as a:
  import http.server,threading;server=http.server.ThreadingHTTPServer(('127.0.0.1',0),http.server.SimpleHTTPRequestHandler);threading.Thread(target=server.serve_forever,daemon=True).start();p.goto('http://127.0.0.1:'+str(server.server_port)+'/qa.html');p.wait_for_selector('#install',state='attached')
  r=p.evaluate('tripTest()');print(r);assert all(v['done'] and v['solved'] and v['max']<.09 and (v['stopped']>25 or k=='Civil') for k,v in r.items());assert r['Aterro']['removed']==1
  bus=p.evaluate('busTest()');print(bus);assert bus['returned'] and bus['max']<.09
+ print(p.evaluate('testAir()'))
