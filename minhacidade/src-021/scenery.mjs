@@ -21,9 +21,13 @@ export function terrain(scene,ground,ocean){
   #endif
   shore=(modelMatrix*current).xyz;`)
   shader.fragmentShader='uniform float tide;varying vec3 shore;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-  float wave=sin(shore.z*28.+sin(shore.x*7.+tide)+tide*1.8)*cos(shore.x*6.-tide);
-  diffuseColor.rgb*=1.+wave*.09;
-  diffuseColor.rgb+=vec3(.28,.42,.45)*smoothstep(.84,1.,wave);`)
+  vec2 p=shore.xz;
+  float swell=sin(dot(p,vec2(2.7,4.1))+tide*.66)+.44*sin(p.x*9.6-tide);
+  float wave=sin(p.y*41.+p.x*11.+swell*3.+tide*2.)*.53+sin(p.x*17.-p.y*57.+swell*5.-tide*1.5)*.29+.18*cos(p.y*77.+p.x*3.+tide);
+  float depth=smoothstep(-1.6,1.6,swell+sin(p.y*1.63+p.x*.65));
+  diffuseColor.rgb=mix(vec3(.012,.063,.077),vec3(.044,.183,.154),depth)*(.94+.19*wave);
+  diffuseColor.rgb+=vec3(.23,.29,.31)*smoothstep(.77,1.,wave);
+  `)
  }
  const ridge=new T.PlaneGeometry(68,68,64,64).rotateX(-Math.PI/2),v=ridge.attributes.position,colors=[]
  for(let i=0;i<v.count;i++){
@@ -89,7 +93,26 @@ export function streetLightMap(materials){
    float grain=fract(52.982*fract(dot(floor(cityPos.xz*143.+cityPos.y*99.),vec2(.06711,.005838))));
    float lux=texture2D(lightAtlas,cityPos.xz/42.+.5).r*streetPower;
    outgoingLight+=lux*vec3(1.,.69,.36)*(diffuseColor.rgb+.045)*(1.-smoothstep(.12,.64,cityPos.y));
-   outgoingLight*=.93+.14*grain;
+   outgoingLight*=.92+.16*grain;
+   #ifdef USE_INSTANCING
+    vec3 basePaint=diffuseColor.rgb;
+    vec3 wn=inverseTransformDirection(normal,viewMatrix);
+    if(cityPos.y>.071 && basePaint.b>basePaint.r*1.9 && basePaint.g>basePaint.r*1.65 && basePaint.b<.255 && abs(wn.y)<.22){
+     vec3 ref=reflect(-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]),wn);
+     float across=dot(cityPos.xz,abs(wn.zx));
+     float tile=floor((across+ref.x*.25+ref.z*.12)*4.);
+     float skyline=.33+1.31*fract(sin(tile*42.)*371.);
+     float sky=smoothstep(skyline-.028,skyline+.028,cityPos.y);
+     vec3 color=mix(vec3(.019,.033,.039),vec3(.18,.267,.32),sky);
+     outgoingLight=mix(outgoingLight,color*(1.-streetPower*.48),.48);
+    }
+    if(cityPos.y>.36 && wn.y>.48 && wn.y<.994 && basePaint.r>basePaint.g*1.65){
+     float row=fract(cityPos.y*42.);
+     float ridges=cos((cityPos.x*abs(wn.z)+cityPos.z*abs(wn.x))*152.);
+     outgoingLight*=.73+.26*smoothstep(.0,.24,row)+.105*ridges;
+    }
+    if(cityPos.y>.064 && abs(wn.y)<.3) outgoingLight*=.76+.24*smoothstep(.06,.34,cityPos.y);
+   #endif
    #include <opaque_fragment>`)
  }
  return {

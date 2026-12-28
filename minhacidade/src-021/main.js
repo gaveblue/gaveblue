@@ -1,3 +1,4 @@
+import {tower,bank as shoreline} from './architecture.mjs'
 import {catalog} from './catalog.mjs'
 import {terrain,premises,streetLightMap} from './scenery.mjs'
 import {rules,policy,unlock,rank,advance} from './balance.mjs'
@@ -35,7 +36,7 @@ function box(parent,color,w,h,d,x,y,z){
 }
 const sky=scene.children[1],V=T.Vector3,M=T.Matrix4,clamp=T.MathUtils.clamp,fmt=n=>n.toLocaleString('pt-BR')
 const meadow=box(scene,0x719b57,41,.55,41,0,-.279,0)
-const ocean=box(scene,0x359eb4,200,.1,200,0,-.25,0)
+const ocean=box(scene,0x185652,200,.1,200,0,-.25,0)
 let dusk=true;let angle=.67,size=10,tilt=.72,focus=new V,mode='',tool='Mover',rate=1,elapsed=0,time=0,night=false,auto=false
 let dirtyView=true
 const financePanels=new Set(['Finanças','Tributos','Empresas','Orçamento','Mercado','Rodovias','Metas','Bancos'])
@@ -549,7 +550,7 @@ import fleet from './fleet.json'
  }
  fleet.cargo=[pts,paints]
 }
-const vehicleModels=new Map,bodyPaint=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.65})
+const vehicleModels=new Map,bodyPaint=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.29,metalness:.14})
 function vehicleModel(name,color=0xffffff){
  let id=name+color
  if(!vehicleModels.has(id)){
@@ -563,12 +564,22 @@ function vehicleModel(name,color=0xffffff){
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   geo.computeVertexNormals()
   let batch=new T.InstancedMesh(geo,bodyPaint,48)
-  batch.frustumCulled=false;batch.count=0;scene.add(batch);vehicleModels.set(id,batch)
+  batch.receiveShadow=true;batch.frustumCulled=false;batch.count=0;scene.add(batch);vehicleModels.set(id,batch)
  }
  return vehicleModels.get(id)
 }
 function lightbar(g,x,y){
  return [-1,1].map((side,i)=>box(g,i?0x168aff:0xff1824,.033,.026,.049,x,y,side*.027))
+}
+const headlights={value:0}
+bodyPaint.onBeforeCompile=shader=>{
+ shader.uniforms.headlights=headlights
+ shader.fragmentShader='uniform float headlights;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  vec3 paint=diffuseColor.rgb;
+  float sheen=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
+  outgoingLight+=vec3(.29,.36,.44)*(.18+sheen)*smoothstep(.025,.12,paint.b)*(1.-headlights*.8);
+  if(distance(paint,vec3(1.,.888,.497))<.035||distance(paint,vec3(1.,.038,.018))<.014)outgoingLight+=paint*headlights;
+  #include <opaque_fragment>`)
 }
 const ambulance=new T.Group
 scene.add(ambulance);ambulance.visible=false
@@ -1160,7 +1171,7 @@ function refresh(){
   part(0x22644e,x,h*.49,z,h*.61,h*.62,h*.61,seed,1)
   part(0x418963,x,h*.79,z,h*.47,h*.63,h*.47,seed,1)
  }else{
-  let w=h*(kind===1?.39:kind===2?.82:.66),c=[0x79ae47,0x449d6c,0x9dc857,0x70954a,0x5da844,0x86b939][shade]
+  let w=h*(kind===1?.39:kind===2?.82:.66),c=[0x6c8c40,0x427156,0x849651,0x617b43,0x476a39,0x758749][shade]
   part([0x457939,0x286e50,0x729337,0x345033,0x347946,0x528637][shade],x,h*.54,z,w,h*.57,w,seed,3)
   part(c,x+w*.09,h*.76,z-w*.06,w*.9,h*(kind===1?.82:.56),w*.91,seed+.8,3)
   if(kind!==1&&h>.32){
@@ -1329,10 +1340,8 @@ function refresh(){
  for(let j=0;j<4;j++){
  let [a,b]=dirs[j]
  if(!lake(s.map[key(x+a,z+b)])){
- part(0xd5bc86,x+a*.463,.024,z+b*.463,a?.075:1,.032,b?.075:1)
- if((u+j)%4===0)part(0x57884b,x+a*.427,.09,z+b*.427,.13,.18,.13,0,3)
+ shoreline(part,x,z,a,b,u+j)
  }}
- for(let j=0;j<2;j++)part(0x80c7ce,x+.25*Math.sin(u+j),.019,z+.28*Math.cos(u+j*3),.14+.06*j,.004,.018)
  continue
  }
  if(n==='Estacionamento'){
@@ -1548,9 +1557,9 @@ function refresh(){
  block(color,0,.63,.346,.062,.065,.02)
  block(stone,0,.3,.255,.016,.41,.018)
  }else if(n==='Casa'){
- block(0x8eb563,0,.016,0,.99,.034,.99);block(0xe7dcc0,0,.038,.31,.18,.014,.38)
- let style=u%5,roof=[0xb35034,0x374e63,0xd17143,0xad5038][u%4],glass=night?0xffcf72:0x355d70
- block([0xffdfae,0xfff5dc,0xb2dada,0xf3c7a6][u%4],0,.246,-.07,.7,.42,.57)
+ block(0x758558,0,.016,0,.99,.034,.99);block(0xe7dcc0,0,.038,.31,.18,.014,.38)
+ let style=u%5,roof=[0x934b35,0x414751,0xa0684b,0x684437][u%4],glass=night?0xffcf72:0x355d70
+ block([0xcbb9a6,0xe2ded4,0xa5b5ad,0xc8a78e][u%4],0,.246,-.07,.7,.42,.57)
  if(style===0||style===3){
   block(roof,0,.45,-.07,.79,.225,.66,0,5)
   block(0x9e5137,-.22,.55,-.18,.085,.26,.093)
@@ -1582,7 +1591,12 @@ function refresh(){
   block(glass,.256,.61,.247,.19,.165,.018)
  }
  block(roof,0,.36,.294,.32,.035,.191,.12)
- block(0x89533b,0,.16,.225,.123,.255,.025)
+ for(let side of [-1,1]){
+   block(0x443b32,.355*side,.395,-.07,.022,.029,.61)
+   block(0x534b45,.352*side,.22,-.325,.021,.369,.022)
+   for(let q=0;q<4;q++)block(0x6c7548,side*.421,.1,-.32+.148*q,.116,.17+.044*Math.sin(q+u),.166,q,3)
+  }
+  block(0x89533b,0,.16,.225,.123,.255,.025)
  block(0xf9ecce,0,.414,-.07,.727,.036,.59)
  for(let side of [-1,1]){
   block(0xfff1d7,side*.285,.075,.47,.375,.078,.028)
@@ -1623,7 +1637,7 @@ function refresh(){
  else if(n==='Universidade'){block(color,0,.9,-.08,.27,.26,.28);block(0xffd16b,0,1.09,-.08,.32,.12,.32)}
  }
  }else if(n==='Loja'||services[n]){
- let color=services[n]?.color||[0xbf5736,0x278378,0xf2a73d,0x40669c][u%4]
+ let color=services[n]?.color||[0x874536,0x305d58,0xb48848,0x405470][u%4]
  block(0xd6ceb8,0,.024,0,.99,.054,.99)
  block(0xf1e5cd,0,.34,-.08,.78,.59,.65)
  block(0x435461,0,.65,-.08,.84,.04,.71)
@@ -1635,6 +1649,12 @@ function refresh(){
  block(color,0,.535,.27,.82,.147,.068)
  if(n==='Loja'){
   for(let side of [-1,1]){
+   block(0x8e918e,side*.395,.687,-.08,.033,.081,.7)
+   block(0x8e918e,0,.687,side*.333-.08,.812,.081,.032)
+   block(0x333a3c,side*.117,.242,.276,.019,.345,.035)
+   for(let q=0;q<3;q++)block(0x515a5e,side*.391,.298,-.314+q*.19,.018,.258,.157)
+  }
+  for(let side of [-1,1]){
    block(0xc57b48,side*.381,.126,.371,.094,.14,.116)
    block(0x429351,side*.381,.243,.371,.135,.177,.135,0,3)
   }
@@ -1645,6 +1665,9 @@ function refresh(){
  else for(let j=-2;j<=2;j++)block(0xfff6e0,j*.057,.54,.31,.034,.062,.014)
  if(services[n]){block(color,0,.84,-.08,.75,.36,.65);for(let j=-2;j<=2;j++)block(0x476175,j*.135,.84,.25,.093,.17,.021);block(0xe6dbc8,0,1.04,-.08,.81,.06,.7)}
  tree(x-.37,z+.33,.42)
+ }else if(n==='Bosque'){
+  block(0x596f48,0,.005,0,.982,.02,.982)
+  for(let j=0;j<4;j++)tree(x+(j%2-.5)*.44,z+(Math.floor(j/2)-.5)*.47,.49+.24*Math.sin(u+j*13),u+3*j+1)
  }else if(n==='Mata'){tree(x+.085*Math.cos(u),z+.085*Math.sin(u),.61+u%6*.08,u);if(u%2)tree(x-.28,z+.28,.45)}
  else if(n==='Fábrica'){
  block(0x85898a,0,.032,0,.98,.061,.98)
@@ -1665,25 +1688,7 @@ function refresh(){
  block(0xc09254,-.31,.135,.37,.18,.145,.15)
  }else if(n==='Escritório'||n==='Prédio'){
  let h=n==='Escritório'?6+u%6:4+u%3
- block(0xd7ceba,0,.03,0,1,.065,1)
- block(n==='Escritório'?[0x456882,0x426a6b,0x344964][u%3]:[0xe7d3ba,0xc58b69,0xf2e7cc][u%3],0,h*.12,0,.71,h*.24,.71)
- for(let l=0;l<h;l++){
- block(0xe8e4d7,0,l*.24+.22,0,.77,.038,.77)
- for(let j=-1;j<=1;j++)for(let sign of [-1,1]){
- let lit=(night&&(l+j+u)%3!==0)||(dusk&&(l+j+u)%4===0),col=lit?0xffcf84:0x345970
- block(col,.22*j,.12+l*.24,.36*sign,.16,.127,.015,0,lit?2:0)
- block(col,.36*sign,.12+l*.24,.22*j,.015,.127,.16,0,lit?2:0)
- }}
- if(n==='Escritório'){
- block(0x274754,-.3,h*.12,.386,.1,h*.24,.065)
- block(0xf3bd68,.29,h*.12,.386,.035,h*.24,.04)
- block(0x344959,0,.245,.412,.59,.046,.156)
- }else{
- for(let l=1;l<h;l++)for(let side of [-1,1])block(0x498065,side*.19,.24*l+.072,.404,.105,.075,.082)
- }
- if(n==='Prédio')for(let j=1;j<h;j++)block(0xf6eed8,0,.24*j,.4,.54,.085,.12)
- block(0xe7e1d2,-.14,h*.24+.13,-.12,.32,.26,.28)
- block(0x929b99,.16,h*.24+.065,.09,.2,.13,.23)
+ tower(block,h,u,n==='Escritório',night,dusk)
  }else if(colors[n])part(colors[n],x,.017,z,.94,.04,.94)
  else model(n==='Loja'?'building-small-d':n==='Praça'?'pavement-fountain':'grass-trees',x,z,a)
  }
@@ -1808,6 +1813,7 @@ function refresh(){
  r.shadowMap.needsUpdate=true;if(draft)updateDraft()
 }
 function lighting(){
+ headlights.value=night?1:dusk?.63:0
  sun.position.set(...(dusk?[-10,7,-4]:[-8,13,6]))
  sun.color.set(dusk?0xffc18a:0xfff1dd)
  ambient.intensity=dusk?.21:.05
@@ -2061,9 +2067,12 @@ const actorBatch=new T.InstancedMesh(cube,matte,(vehicleLimit+walkerLimit)*8+150
 actorBatch.castShadow=actorBatch.receiveShadow=true;actorBatch.frustumCulled=false;actorBatch.count=0;scene.add(actorBatch)
 const flashBatch=new T.InstancedMesh(cube,glow,32)
 flashBatch.frustumCulled=false;flashBatch.count=0;scene.add(flashBatch)
+const tires=new T.InstancedMesh(poolGeometry,shadeMat,vehicleLimit+24)
+tires.frustumCulled=false;tires.count=0;scene.add(tires)
 const beams=new T.InstancedMesh(poolGeometry,poolMaterial,vehicleLimit+24),beamMatrix=new M()
 beams.frustumCulled=false;beams.count=0;scene.add(beams)
 function drawActors(){
+ tires.count=0
  beams.count=0
  flashBatch.count=0
  for(let batch of vehicleModels.values())batch.count=0
@@ -2072,6 +2081,8 @@ function drawActors(){
   g.updateMatrixWorld(true)
   if(g.body){
    g.body.setMatrixAt(g.body.count++,g.matrixWorld)
+   beamMatrix.makeScale(.456,1,.222).setPosition(0,.061,0).premultiply(g.matrixWorld)
+   tires.setMatrixAt(tires.count++,beamMatrix)
    if(night||dusk){
     beamMatrix.makeScale(.53,1,.21).setPosition(.34,.067,0).premultiply(g.matrixWorld)
     beams.setMatrixAt(beams.count++,beamMatrix)
@@ -2082,13 +2093,14 @@ function drawActors(){
   for(let o of g.children){actorBatch.setMatrixAt(j,o.matrixWorld);actorBatch.setColorAt(j++,o.material.color)}
  }
  for(let batch of vehicleModels.values())if(batch.count)batch.instanceMatrix.needsUpdate=true
+ if(tires.count)tires.instanceMatrix.needsUpdate=true
  if(beams.count)beams.instanceMatrix.needsUpdate=true; if(flashBatch.count){flashBatch.instanceMatrix.needsUpdate=true;flashBatch.instanceColor.needsUpdate=true}
  actorBatch.count=j;actorBatch.instanceMatrix.needsUpdate=true;if(actorBatch.instanceColor)actorBatch.instanceColor.needsUpdate=true
 }
 let actors=[],traffic={}
 for(let i=0;i<vehicleLimit+walkerLimit;i++){
  let g=new T.Group,walk=i>=vehicleLimit,bus=!walk&&i>=vehicleLimit-2
- let color=[0xef6144,0x4591a9,0xf8f0d6,0xf8bb35,0x224766][i%5],legs=[],arms=[]
+ let color=[0x902e2a,0x74868c,0xe0dfda,0xaba59a,0x273845][i%5],legs=[],arms=[]
  if(!walk){
  g.body=vehicleModel(bus?'bus':['sedan','hatch','suv'][i%3],bus?0xffffff:color)
  }else{
