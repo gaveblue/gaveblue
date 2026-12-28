@@ -1,0 +1,1 @@
+{"name":"minha-cidade-reality-engine","private":true,"version":"0.22.0","scripts":{"build":"python3 build.py","model":"blender -b --python models_blender.py"},"dependencies":{"three":"0.160.0"},"devDependencies":{"esbuild":"0.28.2"}}
