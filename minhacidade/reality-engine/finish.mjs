@@ -16,22 +16,25 @@ export function cityRenderer(renderer,scene,camera,enabled=()=>true){
    vertexShader:'varying vec2 v; void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
    fragmentShader:`
    varying vec2 v;
-   uniform sampler2D frame,depthMap;
+   uniform highp sampler2D frame,depthMap;
    uniform vec2 texel;
    uniform float range,meters;
-   float depthAt(vec2 p){return texture2D(depthMap,p).x*range;}
+   float depthAt(ivec2 pixel){
+     return texelFetch(depthMap,clamp(pixel,ivec2(0),textureSize(depthMap,0)-1),0).x*range;
+   }
    float pairShade(vec2 delta,float z,float radius){
-    vec2 diff=z-vec2(depthAt(v+delta),depthAt(v-delta));
+    ivec2 center=ivec2(gl_FragCoord.xy),offsetPx=ivec2(round(delta));
+    vec2 diff=z-vec2(depthAt(center+offsetPx),depthAt(center-offsetPx));
     vec2 weight=smoothstep(vec2(radius*.28),vec2(radius*1.2),diff)*(1.-smoothstep(vec2(.13),vec2(.64),diff));
-    return dot(weight,vec2(1.))*smoothstep(radius*.15,radius*.9,diff.x+diff.y);
+    return dot(weight,vec2(1.))*smoothstep(.0015+radius*.15,.0015+radius*.9,diff.x+diff.y);
    }
    void main(){
     vec3 base=texture2D(frame,v).rgb;
-    float z=depthAt(v),ao=0.;
+    float z=depthAt(ivec2(gl_FragCoord.xy)),ao=0.;
     for(int i=0;i<6;i++){
      float a=float(i)*1.94161;
      float r=max(1.4*meters,.011+float(i*i)*.004);
-     ao+=pairShade(texel*(r/meters)*vec2(cos(a),sin(a)),z,r);
+     ao+=pairShade((r/meters)*vec2(cos(a),sin(a)),z,r);
     }
     vec3 c=base*(1.-min(.48,ao*.108));
     float haze=smoothstep(36.,46.,z)*.14;
