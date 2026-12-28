@@ -619,35 +619,67 @@ function dispatch(){
  }
 }
 function rescue(dt){
- ambulance.visible=false
- if(!s.calls.length||!mode)return
+ if(!s.calls.length||!mode){ambulance.visible=false;return}
  let call=s.calls[0]
  if(!call.path){
- if(time<dispatchAfter)return
- dispatchAfter=time+2;dispatch();call=s.calls[0];if(call.path)update()
- if(!call.path)return
+  if(time<dispatchAfter)return
+  dispatchAfter=time+2;dispatch();call=s.calls[0]
+  if(!call.path)return
+  call.depart=0;update()
  }
- if(s.map[call.hospital]!=='Hospital'||!frontage(call.hospital).includes(call.path[0])||call.path.some((k,j)=>!connected.has(k)||j&&(!adjacent(call.path[j-1]).includes(k)||!canDrive(call.path[j-1],k)))){
- delete call.path;dispatchAfter=0;update();return
- }
- let {path,index,pickup}=call,[x,z]=pos(path[index])
+ let at=call.path[call.index],[x,z]=pos(at)
  ambulance.visible=true
  ambulanceLights.forEach((o,i)=>{o.material.emissive.copy(o.material.color);o.material.emissiveIntensity=Math.floor(time*7)%2===i?3:.05})
- if(index===pickup&&call.loading>0){
- call.loading-=dt;ambulance.position.set(x,.018,z+.19);return
+ if(!call.loc)call.loc=[x,.018,z+.16]
+ ambulance.position.fromArray(call.loc)
+ if(call.depart<1){
+  call.depart=Math.min(1,call.depart+dt)
+  let from=garage(call.hospital,at)
+  ambulance.position.lerpVectors(from,new V(...call.loc),call.depart)
+  ambulance.rotation.y=-Math.atan2(call.loc[2]-from.z,call.loc[0]-from.x)
+  return
  }
- if(index===path.length-1){
- s.calls.shift();s.beds.push({count:call.injured,release:s.day+(levelAt(call.hospital)>=3?1:2)});ambulance.visible=false
- tip('Hospital · '+call.injured+' paciente(s) em tratamento')
- dispatchAfter=0;update();save();return
+ if(call.index===call.pickup&&call.loading>0){
+  call.loading=Math.max(0,call.loading-dt);return
  }
- let [u,v]=pos(path[index+1]),dx=u-x,dz=v-z,d=Math.hypot(dx,dz)
- call.t=Math.min(1,call.t+dt*(call.fast?2.3:1.8)/d)
- let span=s.spans.find(b=>b.slice(0,2).includes(path[index])&&b.slice(0,2).includes(path[index+1]))
- let y=span?elevation(call.t*d,d,span[2]==='Ponte'?.23:.91):0
- ambulance.position.set(x+dx*call.t-.12*dz/d,y+.014,z+dz*call.t+.12*dx/d)
- ambulance.rotation.y=-Math.atan2(dz,dx)
- if(call.t===1){call.index++;call.t=0}
+ let next=call.path[call.index+1],home=call.path.at(-1)
+ if(!call.t&&(s.map[call.hospital]!=='Hospital'||s.off[call.hospital]||!frontage(call.hospital).includes(home)||next&&(!traversable(next)||!canDrive(at,next)||!adjacent(at).includes(next)))){
+  if(time<dispatchAfter)return
+  dispatchAfter=time+1
+  let loaded=call.index>=call.pickup,dest=loaded?at:call.path[call.pickup]
+  let out=route(at,dest)
+  if(at!==dest&&!out.length)return
+  let changed=false
+  for(let h of hospitals()){
+   for(let door of frontage(h)){
+    let back=route(dest,door)
+    if(door!==dest&&!back.length)continue
+    Object.assign(call,{hospital:h,path:[at,...out,...back],index:0,pickup:out.length,arrive:0})
+    changed=true;break
+   }
+   if(changed)break
+  }
+  return
+ }
+ if(!next){
+  let end=garage(call.hospital,at)
+  call.arrive=Math.min(1,(call.arrive||0)+dt/1.25)
+  ambulance.rotation.y=-Math.atan2(end.z-call.loc[2],end.x-call.loc[0])
+  ambulance.position.lerp(end,call.arrive)
+  if(call.arrive<1)return
+  s.calls.shift();s.beds.push({count:call.injured,release:s.day+(levelAt(call.hospital)>=3?1:2)});ambulance.visible=false
+  tip('Hospital · '+call.injured+' paciente(s) em tratamento')
+  dispatchAfter=0;update();save();return
+ }
+ let [u,v]=pos(next),dx=u-x,dz=v-z,d=Math.hypot(dx,dz)
+ let shoulder=call.index+1===call.pickup?.31:.15
+ let end=new V(u-dz*shoulder/d,.018,v+dx*shoulder/d)
+ let span=s.spans.find(b=>b.slice(0,2).includes(at)&&b.slice(0,2).includes(next))
+ call.t=Math.min(1,call.t+dt*(call.fast?2.3:1.8)/Math.max(.3,end.distanceTo(ambulance.position)))
+ ambulance.rotation.y=-Math.atan2(end.z-ambulance.position.z,end.x-ambulance.position.x)
+ ambulance.position.lerp(end,call.t)
+ if(span)ambulance.position.y+=elevation(call.t*d,d,span[2]==='Ponte'?.23:.91)
+ if(call.t===1){call.index++;call.t=0;call.loc=end.toArray()}
 }
 function emergencyPanel(row,add){
  let c=s.calls[0],pending=s.calls.reduce((t,q)=>t+q.injured,0)
@@ -742,7 +774,7 @@ function calculate(){
 function cycle(){
  let a=stats,expired=false,claims=s.ec.claimed.length
  let market=marketDay(s,a,tradingPaths())
- for(let l of market.loads)if(l.road.length>1&&fleetLoads.length<24)fleetLoads.push(l.road)
+ for(let l of market.loads)if(l.road.length>1&&fleetLoads.length<24)fleetLoads.push({road:l.road,base:l.from})
  processDay(a.u);let damage=safetyDay()||0
  settle(s,a,market,damage)
  if(!free()&&s.ec.claimed.length>claims)tip('Meta alcançada · +'+money(s.ec.records.at(-1).revenue.Missões))
@@ -828,12 +860,10 @@ function startRoad(old,price,type,keys=old.map(a=>a[0])){
  s.sites.push(task);history.at(-1).site=id
  for(let a of actors){
  if(!a.g.visible)continue
- if(a.service&&[a.k,...a.path,...(a.back||[])].some(k=>keys.includes(k))){retire(a);continue}
+ if(!a.walk)continue // Finish the current edge. Replan at the node when the road closes.
  if(a.walk){
  if(keys.includes(footGraph.get(a.node)?.k)||keys.includes(a.steps?.[0]?.node.k)){a.g.visible=false;a.waiting=a.crossing=null}
- }else if(keys.includes(a.k)||keys.includes(a.segment?.next)){
- a.g.visible=false;a.segment=null;a.finish=null;a.path=[]
- }else if(a.path.some(k=>keys.includes(k)))a.path=a.segment?.next?[a.segment.next]:[]
+ }
  }
 }
 function runRoads(dt){
@@ -930,7 +960,7 @@ function safetyDay(){
  let c=s.safety,damage=0
  for(let e of [...c.open]){
   if(!privateTypes.includes(s.map[e.k])){c.open.splice(c.open.indexOf(e),1);continue}
-  if(s.day-e.day>=8){
+  if(s.day-e.day>=8&&!cityUnits.some(a=>a.event===e&&(a.working||time-a.progressAt<12))){
    c.open.splice(c.open.indexOf(e),1);c.missed++
    let loss=e.fire?250:95
    if(!free())damage+=loss
@@ -970,18 +1000,31 @@ function planWaste(){
   bags.push({k,street,x:u+(x-u)*.46,z:v+(z-v)*.46,sideX:x-u,sideZ:z-v})
  }
  for(let e of s.safety.open){let b=bags.find(b=>b.k===e.k);if(b)e.street=b.street}
- for(let a of cityUnits)if(a.g.visible&&(a.event&&!s.safety.open.includes(a.event)||a.service==='Aterro'&&!depots.includes(a.home)||!connected.has(a.k)||a.path.some(q=>!connected.has(q)||s.barriers[q])||a.base&&s.map[a.base]!==a.service||a.bag&&!bags.some(b=>b.k===a.bag.k&&b.street===a.bag.street)))retire(a)
+ for(let a of cityUnits)if(a.g.visible){
+  // A map refresh must never recycle a dispatched vehicle.
+  a.retry=0
+  if(a.bag){
+   let b=bags.find(b=>b.k===a.bag.k)
+   if(b&&b.street===a.bag.street)a.bag=b
+  }
+ }
  unitClock=0
 }
 function retire(a){
- a.g.visible=false;a.path=[];a.segment=null;a.back=a.bag=a.event=a.through=a.base=null;a.wait=0;a.prev=null;a.returning=false
+ a.g.visible=false;a.path=[];a.segment=null;a.back=a.bag=a.event=a.through=a.base=null;a.wait=0;a.prev=null;a.returning=false;a.dock=null;a.working=false;a.speed=0;a.retry=0
  for(let [k,v] of locks)if(v===a)locks.delete(k)
 }
 function launchUnit(a,home,path,job){
- if(!path.length||actors.some(b=>!b.walk&&b.g.visible&&(b.k===home&&(!b.segment||b.t<.46)||b.segment?.next===home&&b.t>.54)))return false
- let [x,z]=pos(home),[u,v]=pos(path[0]),dx=u-x,dz=v-z,L=Math.hypot(dx,dz)
- Object.assign(a,{k:home,path,goal:path.at(-1),home,wait:0,t:0,prev:null,segment:null,finish:null,returning:false},job)
+ if(!home||!traversable(home)||s.barriers[home]||(!path.length&&!job.event)||actors.some(b=>!b.walk&&b.g.visible&&(b.k===home&&(!b.segment||b.t<.46)||b.segment?.next===home&&b.t>.54)))return false
+ let [x,z]=pos(home),[u,v]=pos(path[0]||home),dx=u-x,dz=v-z,L=Math.hypot(dx,dz)||1
+ Object.assign(a,{k:home,path,goal:path.at(-1)||home,home,wait:0,t:0,prev:null,segment:null,finish:null,returning:false},job)
  a.g.position.set(x-dz*.155/L,0,z+dx*.155/L);a.g.rotation.y=-Math.atan2(dz,dx);a.g.visible=true
+ a.progressAt=time;a.speed=0;a.retry=0;a.working=false
+ if(a.base){
+  const entry=a.g.position.clone()
+  a.g.position.copy(garage(a.base,home))
+  a.dock={from:a.g.position.clone(),to:entry,t:0}
+ }
  return true
 }
 function collectionPath(home,b){
@@ -1016,7 +1059,12 @@ function scheduleUnits(){
   if(a.g.visible)continue
   if(a.service==='Carga'){
    let l=fleetLoads[0]
-   if(l&&launchUnit(a,l[0],l.slice(1),{}))fleetLoads.shift()
+   if(l){
+    let base=l.base&&s.map[l.base]?l.base:null
+    let home=base?l.road[0]:'-24,0',out=route(home,l.road.at(-1),null,2)
+    if(!out.length){fleetLoads.push(fleetLoads.shift());continue}
+    if(launchUnit(a,home,out,{base}))fleetLoads.shift()
+   }
    continue
   }
   if(a.service==='Aterro'){
@@ -1027,7 +1075,7 @@ function scheduleUnits(){
     if(clearedBags.get(b.k)>time||cityUnits.some(t=>t.bag?.k===b.k))continue
     let trip=collectionPath(home,b)
     if(!trip)continue
-    if(launchUnit(a,home,trip.path,{bag:b,back:trip.back}))break
+    if(launchUnit(a,home,trip.path,{bag:b,back:trip.back,base:stations('Aterro').find(k=>frontage(k).includes(home))}))break
    }
    continue
   }
@@ -1037,7 +1085,7 @@ function scheduleUnits(){
    let base=nearbyBase(a.service,e.street)
    if(!base||a.slot>=levelAt(base.k))continue
    let path=route(base.home,e.street)
-   if(base.home===e.street){e.local=(e.local||0)+1;if(e.local>=3)resolveEvent(e);break}
+   if(base.home!==e.street&&(!path.length||!route(e.street,base.home).length))continue
    if(launchUnit(a,base.home,path,{event:e,base:base.k,fast:base.fast}))break
   }
   if(fire||a.g.visible||a.slot!==3)continue
@@ -1053,21 +1101,73 @@ function resolveEvent(e){
  if(i<0)return
  c.open.splice(i,1);c.solved++;tip(e.fire?'Incêndio controlado':'Roubo atendido pela polícia');save()
 }
+function garage(base,street){
+ let [x,z]=pos(street),[u,v]=pos(estate(base).find(k=>neighbors(k).includes(street))||base)
+ return new V(x+(u-x)*.91,0,z+(v-z)*.91)
+}
+function dockStep(g,d,dt){
+ d.t=Math.min(1,d.t+dt/1.15)
+ const t=d.t
+ g.position.lerpVectors(d.from,d.to,t*t*(3-2*t))
+ g.rotation.y=-Math.atan2(d.to.z-d.from.z,d.to.x-d.from.x)
+ return t===1
+}
+function serviceRoute(a){
+ if(time<a.retry)return
+ a.retry=time+1
+ let path
+ if(a.bag&&!a.returning){
+  const trip=collectionPath(a.k,a.bag)
+  if(!trip)return
+  path=trip.path;a.back=trip.back
+ }else path=route(a.k,a.goal,null,a.service==='Carga'?2:0)
+ if(path.length){a.path=path;a.retry=0}
+}
+function goBack(a){
+ a.goal=a.home;a.returning=true;a.working=false;a.wait=0;a.retry=0
+ a.event=null;a.bag=null;a.path=a.back||[];a.back=null
+ if(!a.path.length&&a.k!==a.goal)serviceRoute(a)
+}
 function serviceStop(a,dt){
  if(!a.g.visible)return true
- if(a.segment||a.path.length)return false
- if(a.returning){retire(a);return true}
- if(a.wait>0){
-  a.wait-=dt
-  if(a.wait>0)return true
-  if(a.bag)clearedBags.set(a.bag.k,time+25)
-  if(a.event)resolveEvent(a.event)
-  a.event=null;a.bag=null
-  a.path=a.back||route(a.k,a.home);a.back=null;a.returning=true;a.goal=a.home
-  if(!a.path.length){retire(a);return true}
-  return false
+ if(a.dock){
+  if(dockStep(a.g,a.dock,dt)){
+   if(a.dock.inside)retire(a)
+   else a.dock=null
+  }
+  return true
  }
- a.wait=a.bag?1.35:a.event?Math.max(1,4.4-levelAt(a.base)*.55):.5
+ if(a.segment)return false
+ if(a.base&&(!s.map[a.base]||a.service!=='Carga'&&s.map[a.base]!==a.service||!neighbors(a.home).some(k=>estate(a.base).includes(k)))){
+  a.base=null;a.home='-24,0';a.back=null
+  if(a.returning)goBack(a)
+ }
+ if(a.returning&&a.goal!=='-24,0'&&!road(s.map[a.goal])&&!closures.has(a.goal)){a.base=null;a.home='-24,0';goBack(a)}
+ if(!a.returning&&!traversable(a.goal)&&!closures.has(a.goal)&&!road(s.map[a.goal])){
+  a.back=null;goBack(a)
+ }
+ if(!a.returning&&(a.event&&!s.safety.open.includes(a.event)||a.bag&&(!privateTypes.includes(s.map[a.bag.k])||!estate(a.bag.k).some(q=>neighbors(q).includes(a.goal))))){
+  a.back=null;goBack(a)
+ }
+ if(a.path.length)return false
+ if(a.k!==a.goal){serviceRoute(a);return true}
+ a.speed=0
+ if(a.returning){
+  if(a.k==='-24,0'){retire(a);return true}
+  if(!a.base){a.home='-24,0';goBack(a);return true}
+  a.dock={from:a.g.position.clone(),to:garage(a.base,a.home),t:0,inside:true}
+  return true
+ }
+ if(!a.working){
+  a.working=true
+  a.wait=a.bag?1.35:a.event?Math.max(1,4.4-levelAt(a.base)*.55):a.service==='Carga'?2:1.2
+  return true
+ }
+ a.wait=Math.max(0,a.wait-dt)
+ if(a.wait>0)return true
+ if(a.bag)clearedBags.set(a.bag.k,time+25)
+ if(a.event)resolveEvent(a.event)
+ goBack(a)
  return true
 }
 function drawWaste(put){
@@ -2218,14 +2318,16 @@ function move(dt){
  if(publicBus){
  let k=transit.stops[0]
  if(actors.some(b=>b!==a&&!b.walk&&b.g.visible&&b.k===k))continue
- let [x,z]=pos(k);a.k=k;g.position.set(x,0,z);a.trip=0;a.path=[];a.wait=0;a.segment=null;a.dest=null;a.finish=null;a.prev=null;a.stopIndex=0;a.goal=null;g.visible=true
+ let [x,z]=pos(k);a.k=k;g.position.copy(garage(transit.terminal,k))
+ a.dock={from:g.position.clone(),to:new V(x,0,z),t:0};a.speed=0;a.retryTrip=false;a.trip=0;a.path=[];a.wait=0;a.segment=null;a.dest=null;a.finish=null;a.prev=null;a.stopIndex=0;a.goal=null;g.visible=true
  }else{
  if(!mayEnter||actors.some(b=>!b.walk&&b.g.visible&&b.k==="-24,0"))continue
  mayEnter=false;nextEntry=time+Math.max(.65,2.2-stats.pop*.004);a.k='-24,0';g.position.set(-24,0,.022+(a.i%2+.5)*.179);a.wait=0
- a.dest=null;a.trip=0;a.segment=null;a.path=[];a.prev=null;g.visible=true
+ a.dest=null;a.trip=0;a.segment=null;a.path=[];a.prev=null;a.retryTrip=false;a.speed=0;g.visible=true
  }}
+ if(a.bus&&a.dock){if(dockStep(g,a.dock,dt))a.dock=null;continue}
  if(!walk)traffic[a.k]=(traffic[a.k]||0)+1
- if(a.wait>0){a.wait-=dt;continue}
+ if(a.wait>0){a.speed=0;a.wait-=dt;continue}
  if(!a.segment){
  if(a.finish){
  if(a.finish==='exit'){g.visible=false;a.finish=null;continue}
@@ -2239,7 +2341,14 @@ function move(dt){
  a.goal=transit.stops[a.stopIndex]
  }
  a.dest=null;a.path=route(a.k,a.goal,null,1)
- if(!a.path.length){a.goal=null;if(!connected.has(a.k)){a.g.visible=false;a.segment=null}continue}
+ if(!a.path.length){a.goal=null;a.wait=.6;continue}
+ }
+ if(!a.path.length&&a.goal&&a.goal!==a.k&&a.retryTrip){
+  if(!traversable(a.goal)&&!closures.has(a.goal)){a.dest=null;a.goal='-24,0'}
+  if(a.dest&&!parking.some(d=>d.lot===a.dest.lot)){a.dest=null;a.goal='-24,0'}
+  a.path=route(a.k,a.goal)
+  if(!a.path.length){a.wait=.7;continue}
+  a.retryTrip=false
  }
  if(!a.path.length){
  let leave=!wanted||(!walk&&a.trip>=3)||!destinations.length
@@ -2266,26 +2375,25 @@ function move(dt){
  }
  if(!a.path.length&&a.k!==a.goal){
  if(s.sites.length)continue
- // Retorno gradual ao ponto de acesso após uma demolição.
- let [x,z]=pos(a.k),closest='-20,0',best=Infinity
- for(let k of connected){let [u,v]=pos(k),d=(x-u)**2+(z-v)**2;if(d<best){closest=k;best=d}}
- a.path=[closest];a.goal=closest;a.dest=null
+ // Stay at the last reachable point until a legal connection exists.
+ a.wait=.8;continue
  }
  }
  let next=a.path[0]
- if(next&&(!traversable(next)||!canDrive(a.k,next)||!adjacent(a.k).includes(next))){if(a.service)retire(a);else a.path=[];continue}
+ if(next&&(!traversable(next)||!canDrive(a.k,next)||!adjacent(a.k).includes(next))){a.path=[];a.speed=0;if(a.service)serviceRoute(a);else {a.retryTrip=!publicBus;a.wait=.35}continue}
  let [x,z]=pos(a.k),end,control,bend=null,orbit=null
  if(next){
  let [u,v]=pos(next),dx=u-x,dz=v-z,dist=Math.hypot(dx,dz)||1
  dx/=dist;dz/=dist
- if(blockedAhead(a,next))continue
+ if(blockedAhead(a,next)){a.speed=0;continue}
  if(incident?.k===next||!enter(a,next,dz,phase)){
+ a.speed=0
  // A car waiting for a second junction must not reserve both indefinitely.
  if(locks.get(a.k)===a&&locks.has(next)&&locks.get(next)!==a){
   let other=locks.get(next)
   if(!other.segment&&other.path?.[0]===a.k){
    let bypass=adjacent(a.k).find(q=>q!==next&&q!==a.prev&&canDrive(a.k,q)&&traversable(q)&&!locks.has(q)&&!blockedAhead(a,q))
-   if(bypass&&!a.service){a.path=[bypass,...route(bypass,a.goal)];continue}
+   if(bypass&&!a.service){let tail=route(bypass,a.goal);if(tail.length||bypass===a.goal){a.path=[bypass,...tail];continue}}
   }
  }
  continue
@@ -2294,7 +2402,7 @@ function move(dt){
  let count=dist===1||next.endsWith(',0')&&u< -20?laneCount(approach?s.map[a.k]:u< -20?'Avenida':s.map[next]):1
  let lane=a.bag?count-1:a.i%count,offset=count===1?.152:.022+(lane+.5)*((count===3?.42:.38)-.022)/count
  a.lane=lane
- if(a.bag&&next===a.bag.street)offset=count===1?.315:count===2?.377:.401
+ if((a.service||publicBus)&&next===a.goal&&!a.returning&&!circle(next))offset=count===1?.315:count===2?.377:.401
  end=new V(u-dz*offset,0,v+dx*offset)
  control=new V(x-dz*offset,0,z+dx*offset)
  let after=a.path[1]
@@ -2336,8 +2444,12 @@ function move(dt){
  }
  let m=a.segment
  g.scale.z=T.MathUtils.lerp(g.scale.z,laneCount(s.map[a.k])===3||laneCount(s.map[m.next])===3?.82:1,.25)
- let speed=a.service?(a.event?(a.fast?2.28:1.68):a.bag?1.05:1.28):s.map[a.k]==='Terra'?.78:pos(a.k)[0]<-8?2.6:a.bus?1.05:1.39
- let step=dt*speed/(m.orbit?1+m.orbit.sweep*.31:Math.max(.23,m.from.distanceTo(m.end)))
+ let speed=m.park?.58:a.service?(a.event?(a.fast?2.28:1.68):a.bag?1.05:1.28):s.map[a.k]==='Terra'?.78:pos(a.k)[0]<-8?2.6:a.bus?1.05:1.39
+ let stopping=m.park||a.path.length===1&&(a.service||publicBus||a.dest)
+ let remaining=(1-a.t)*Math.max(.23,m.from.distanceTo(m.end))
+ let limit=stopping?Math.min(speed,Math.sqrt(4.5*remaining)):speed
+ a.speed=Math.min(limit,(a.speed??0)+dt*(a.service?1.7:2.1))
+ let step=dt*a.speed/(m.orbit?1+m.orbit.sweep*.31:Math.max(.23,m.from.distanceTo(m.end)))
  if(locks.get(a.k)===a&&a.t>.60)locks.delete(a.k)
  if(!m.park&&!m.bend&&!m.orbit&&!m.span){
  let [x,z]=pos(a.k),[u,v]=pos(m.next),dx=u-x,dz=v-z
@@ -2348,8 +2460,9 @@ function move(dt){
    step=Math.min(step,Math.max(0,room/maxRate))
   }
  }
- if(step<.0001)continue
+ if(step<.0001){a.speed=0;continue}
  }
+ let prior=a.t
  a.t=Math.min(1,a.t+step)
  let t=a.t,last=g.position.clone()
  if(m.orbit){
@@ -2366,13 +2479,23 @@ function move(dt){
  else{let angle=(t-t0)/(1-t0)*Math.PI/2;g.position.set(cx+radius*(dx*Math.sin(angle)-bx*Math.cos(angle)),0,cz+radius*(dz*Math.sin(angle)-bz*Math.cos(angle)))}
  }else g.position.copy(m.from).multiplyScalar((1-t)**2).addScaledVector(m.control,2*t*(1-t)).addScaledVector(m.end,t*t)
  if(m.span){g.position.lerpVectors(m.from,m.end,t);g.position.y=elevation(t*m.span.n,m.span.n,m.span.h)}
+ // Bound travel along curves as well as straight segments. Carry the
+ // unfinished distance over to the next tick instead of snapping to the end.
+ let distance=g.position.distanceTo(last),budget=dt*a.speed
+ if(distance>budget+.00001){
+  let fraction=budget/distance
+  g.position.lerpVectors(last,g.position.clone(),fraction)
+  a.t=t=prior+(t-prior)*fraction
+ }
  let vx=g.position.x-last.x,vz=g.position.z-last.z
  if(Math.abs(vx)+Math.abs(vz)>.00001)g.rotation.y=-Math.atan2(vz,vx)
  if(walk)a.legs.forEach((l,j)=>l.rotation.z=Math.sin(time*11+i+j*Math.PI)*.55)
  if(t>=1){
+ if(stopping)a.speed=0
  a.segment=null
  if(m.park){if(a.dest.pub||s.map[a.k]==='Rua com vagas')s.ec.fees.Rotativo=(s.ec.fees.Rotativo||0)+1;g.rotation.y=-Math.atan2(-a.dest.dx,a.dest.dz);a.finish='park';continue}
  if(locks.get(a.k)===a)locks.delete(a.k)
+ if(a.service)a.progressAt=time
  if(a.through===a.k)a.through=null;a.prev=a.k;a.k=m.next;a.path.shift()
  if((!a.service||a.service==='Carga')&&s.gates[a.k]){collect(s,a,a.k,a.service==='Carga'?2:a.bus?1:0);if(s.gates[a.k].name==='Pedágio')a.wait=.48}
  if(!a.path.length){
@@ -2412,7 +2535,7 @@ function move(dt){
  }
 }
 let nextEntry=0
-function resetActors(){fleetLoads.length=0;unitClock=0;clearedBags.clear();wasteCursor=0;for(let a of cityUnits)retire(a);debris=[];waves.clear();ambulance.visible=false;dispatchAfter=0;locks.clear();queued.clear();incident=null;nextEntry=0;for(let a of actors){a.paidUntil=0;a.g.visible=false;a.through=null;a.crossing=null;a.waiting=null;a.finish=null;a.dest=null;a.segment=null;a.path=[]}}
+function resetActors(){fleetLoads.length=0;unitClock=0;clearedBags.clear();wasteCursor=0;for(let a of cityUnits)retire(a);debris=[];waves.clear();ambulance.visible=false;dispatchAfter=0;locks.clear();queued.clear();incident=null;nextEntry=0;for(let a of actors){a.paidUntil=0;a.dock=null;a.speed=0;a.retryTrip=false;a.g.visible=false;a.through=null;a.crossing=null;a.waiting=null;a.finish=null;a.dest=null;a.segment=null;a.path=[]}}
 function point(d,offset){let [x,z]=pos(d.k);return new V(x+d.dx*offset,0,z+d.dz*offset)}
 function traversable(k){let [x,z]=pos(k);return connected.has(k)||x<-20&&x>=-24&&z===0}
 function rebuildTransit(){
