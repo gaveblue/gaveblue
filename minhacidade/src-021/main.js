@@ -390,7 +390,7 @@ function layoutSnapshot(){
 }
 const quote=$('#quote'),money=n=>'R$ '+fmt(n)
 function confirmWork(name,price,lots,apply){
- if(quote.open)return
+ if(quote.open||uiModal.open)return
  const short=price>0&&price>s.coins
  const demolition=name==='Demolir'
  $('#quoteTitle').textContent=name.startsWith('Desapropriação')?'Confirmar desapropriação?':demolition?'Confirmar demolição?':name==='Expandir'?'Confirmar expansão?':name.startsWith('Mover')?'Confirmar mudança?':name.startsWith('Girar')?'Confirmar rotação?':name.startsWith('Aprimorar')?'Confirmar aprimoramento?':name.startsWith('Interdição')?'Interditar a via?':name==='Retirar cones'?'Liberar a via?':'Confirmar construção?'
@@ -400,7 +400,7 @@ function confirmWork(name,price,lots,apply){
  $('#quoteAfter').textContent=free()?'R$ ∞':money(s.coins-price)
  $('#quoteNote').textContent=name.startsWith('Desapropriação')?'Os imóveis no traçado serão demolidos. '+(short?'Saldo insuficiente.':free()?'Sem cobrança no modo Livre.':'O custo inclui indenização.'):short?'Faltam '+money(price-s.coins):free()?'Modo Livre · Sem cobrança':price===0?'Sem custo':''
  $('#accept').disabled=short
- $('#accept').textContent=demolition?'Demolir':'Confirmar'
+ quote.classList.toggle('danger',demolition||name.startsWith('Desapropriação'));$('#quoteMark').innerHTML=glyph(demolition?'trash':name.startsWith('Desapropriação')?'warning':'check');$('#accept').textContent=demolition?'Demolir':'Confirmar'
  $('#accept').onclick=()=>{
  if(!quote.open||short)return
  quote.close();clearPreview();apply();audioCity.effect(demolition?'demolish':'build')
@@ -526,7 +526,7 @@ function init(f){
 function save(){
  if(!mode)return
  try{s.savedAt=Date.now();localStorage.setItem(slot(),JSON.stringify(s));$('#saved').textContent='✓ Salvo';blocked=false}
- catch{$('#saved').textContent='Erro';if(!blocked)alert('Armazenamento indisponível. Exporte a partida no menu.');blocked=true}
+ catch{$('#saved').textContent='Erro';if(!blocked)modalAsk('Armazenamento indisponível. Exporte a partida no menu.',{title:'Não foi possível salvar',notice:true});blocked=true}
 }
 let connected=new Set,stops=[]
 const doubleLot=n=>['Prefeitura','Hospital','Polícia','Bombeiros'].includes(n)
@@ -2068,7 +2068,7 @@ function lighting(){
  
  sun.intensity=night?.44:dusk?3.15:2.91;sky.intensity=night?.63:dusk?1.43:1.5
  sky.color.set(night?0x849cff:dusk?0xffece8:0xfffaff);scene.fog.color.set(night?0x192948:dusk?0xffc695:0xb6ddeb);scene.background.copy(scene.fog.color)
- $('#light').textContent=(auto?'↻ ':'')+(night?'☾':dusk?'◒':'☀');refresh()
+ $('#light').innerHTML=glyph(auto?'auto':night?'moon':dusk?'dusk':'sun');$('#light').ariaLabel=auto?'Iluminação automática':night?'Noite':dusk?'Entardecer':'Dia';refresh()
 }
 let footGraph=new Map,parking=[],crossings=new Set,locks=new Map,queued=new Map,incident=null
 const controlled=k=>!circle(k)&&s.controls[k]===true
@@ -2679,7 +2679,7 @@ const menus={Infraestrutura:Object.keys(utilities),Vias:['Terra','Rua','Rua com 
 $('#found').onclick=()=>{close();select('Prefeitura','Construir')}
 $('#cancel').onclick=()=>select('Mover')
 function activeBar(){
- $('#cancel').hidden=tool==='Mover';$('#cancel').textContent='✕  '+tool
+ $('#cancel').hidden=tool==='Mover';$('#cancel').innerHTML=glyph('close')+'<span></span>';$('#cancel span').textContent=tool
  for(let b of $('footer').children)b.classList.toggle('on',b.title===(panel||current)||b.title==='Mais'&&['Expandir','Demolir','Gestão','Redes','População'].includes(panel||current))
 }
 function close(){panel='';p.style.display='none';activeBar()}
@@ -2713,19 +2713,53 @@ function undo(){
  for(let [k,v] of item.old){if(v==='Banco')s.banks[k]=item.removedBanks[k];else delete s.banks[k];if(!item.restore?.plots){delete s.works[k];delete s.grown[k];delete s.plots[k]};if(v)s.map[k]=v;else delete s.map[k]}
  s.coins+=item.price;commit();tip('Obra desfeita')
 }
+const uiPaths={
+ close:'M6 6l12 12M18 6 6 18',back:'M15 18l-6-6 6-6',next:'M9 18l6-6-6-6',check:'M4 12l5 5L20 6',menu:'M4 6h16M4 12h16M4 18h16',coin:'M3 6h18v12H3zM7 9h.01M17 15h.01M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',user:'M20 21v-2a8 8 0 0 0-16 0v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19',moon:'M21 14a9 9 0 0 1-11-11 9 9 0 1 0 11 11z',dusk:'M3 17h18M7 14a5 5 0 0 1 10 0M12 3v3M4 8l2 2m12 0 2-2',auto:'M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5',plus:'M5 12h14M12 5v14',minus:'M5 12h14',rotate:'M20 12a8 8 0 1 1-3-6l3 3m0-6v6h-6',tilt:'M3 19l17-14v14zM3 5h17',home:'M3 11l9-8 9 8M5 10v11h14V10',undo:'M9 4l-6 6 6 6M3 10h11a7 7 0 0 1 7 7',money:'M3 6h18v12H3zM12 9v6m-2-5h3m-3 4h3',chart:'M3 3v18h18M7 16v-4m5 4V8m5 8V5',bank:'M2 8l10-5 10 5M3 9h18M5 10v9m7-9v9m7-9v9M2 21h20',shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM9 12l2 2 4-4',heart:'M3 10h4l2-4 4 11 2-7h6M12 21S2 15 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 7-10 13-10 13z',bus:'M5 17V5q0-2 7-2t7 2v12zM5 11h14M7 17v3m10-3v3M8 14h.1m8 0h.1',book:'M3 5h7l2 2 2-2h7v15h-7l-2 1-2-1H3zM12 7v14',factory:'M3 21V10l6 4V8l6 5V4h4l2 17zM6 18h2m4 0h2m3 0h2',box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',network:'M12 2v10M6 6h12M12 12l-7 8m7-8 7 8M3 20h4m10 0h4',bolt:'M13 2 4 14h7l-1 8 10-12h-7z',water:'M12 2C8 8 4 11 4 15a8 8 0 0 0 16 0c0-4-4-7-8-13z',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',settings:'M4 7h16M4 17h16M8 4v6m8 4v6',expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',save:'M4 3h13l3 3v15H4zM8 3v7h8V3M8 21v-7h8v7',import:'M12 3v12m-5-5 5 5 5-5M3 16v5h18v-5',export:'M12 16V3m-5 5 5-5 5 5M3 16v5h18v-5',edit:'M4 20l4-1L20 7l-4-4L4 15zM14 5l4 4',warning:'M12 3l10 18H2zM12 9v5m0 3h.01',flag:'M5 22V3h14l-3 5 3 5H5',move:'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4',audio:'M3 9h4l5-5v16l-5-5H3zM16 8q5 4 0 8m3-11q7 7 0 14',lock:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4',grid:'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18',road:'M7 3 3 21M17 3l4 18M12 3v4m0 3v4m0 3v4',zone:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+}
+function glyph(name){return icon(uiPaths[name]||uiPaths.next)}
+function iconFor(t){
+ if(t==='População'||t==='Demografia')return 'user';if(t==='Menu')return 'settings';if(t==='Urbanismo')return 'zone';if(t==='Redes')return 'network';const groups={money:/Finanças|Receita|aplicar alíquotas|Tributos|Tarifa|Preço|quitar|crédito/i,bank:/Banco|empréstim|renegoci|financiamento/i,chart:/Gestão|Demanda|Estatística|Mercado|Histórico/i,shield:/Segurança|Polícia|Bombeiro|incêndio/i,heart:/Socorro|Hospital|Saúde/i,bus:/Transporte|Terminal|passageiro|ônibus/i,book:/Ciência|Educação|universidade|pesquisa|Biblioteca/i,factory:/Produção|Empresas|Indústria/i,box:/Estoque|Logística/i,network:/Redes|cobertura|Infraestrutura/i,road:/Rodovia|Pedágio|via|trânsito/i,settings:/Orçamento|Configuração|Suspender|Reativar/i,expand:/Expandir|Ampliar/i,trash:/Demolir|Excluir|Recomeçar/i,undo:/Desfazer/i,save:/Salvar/i,export:/Exportar/i,import:/Importar/i,edit:/Nomear|Renomear/i,move:/Mover|girar/i,flag:/Meta/i,zone:/Zonear|Zonas/i,home:/Construir/i}
+ return Object.keys(groups).find(k=>groups[k].test(t))||'next'
+}
+const uiModal=$('#uiModal')
+function modalAsk(message,{title='Confirmar operação',action='Confirmar',danger=false,value,notice=false}={}){
+ if(uiModal.open)return Promise.resolve(false)
+ return new Promise(resolve=>{
+  const input=$('#uiInput'),cancel=$('#uiNo'),yes=$('#uiYes')
+  $('#uiTitle').textContent=title;$('#uiMessage').textContent=message
+  $('#uiMark').innerHTML=glyph(danger?'warning':value!==undefined?'edit':notice?'warning':'check')
+  uiModal.classList.toggle('danger',danger)
+  input.hidden=value===undefined;input.value=value??'';cancel.hidden=notice;yes.textContent=notice?'Entendi':action
+  let answer=false
+  uiModal.onclose=()=>{resolve(answer);uiModal.onclose=null}
+  uiModal.oncancel=()=>{answer=false}
+  yes.onclick=()=>{answer=value===undefined?true:input.value;uiModal.close()}
+  cancel.onclick=()=>uiModal.close()
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();yes.click()}}
+  uiModal.showModal();(input.hidden?(notice?yes:cancel):input).focus()
+ })
+}
+function confirmUI(question,options={}){return modalAsk(question,options)}
+function promptUI(title,value){return modalAsk('Informe o novo nome.',{title,value,action:'Salvar'})}
+const panelParents={'Finanças':'Gestão','Tributos':'Gestão','Orçamento':'Gestão','Empresas':'Gestão','Mercado':'Gestão','Produção':'Gestão','Rodovias':'Gestão','Metas':'Gestão','Segurança':'Gestão','Urbanismo':'Gestão','Ciência':'Gestão','Transporte público':'Gestão','Bancos':'Gestão','Socorro':'Gestão','População':'Gestão','Redes':'Gestão','Gestão':'Mais','Expandir':'Mais','Menu':'Mais','Infraestrutura':'Construir','Cor do banco':'Construir'}
 function openPanel(name){
  if(draft)cancelDraft()
  if(founding()&&['Construir','Vias','Mais','Zonas','Expandir','Bancos','Infraestrutura','Gestão','Redes'].includes(name)){close();select('Prefeitura','Construir');return tip('Primeiro, escolha o terreno da sede')}
  if(panel!==name){clearTimeout(fade);$('#tip').style.opacity=0}
- let priorScroll=panel===name?p.scrollTop:0;panel=name;p.dataset.view=name;activeBar();p.style.display='block';p.innerHTML='<button class="close">✕</button><h3>'+name+'</h3>';p.firstChild.onclick=close
+ let priorScroll=panel===name?p.scrollTop:0;panel=name;p.dataset.view=name;activeBar();p.style.display='block';p.innerHTML=''
+ let head=document.createElement('div');head.className='panelHead'
+ let heading=document.createElement('h3');heading.textContent=name
+ if(panelParents[name]){let back=document.createElement('button');back.className='panelBack';back.ariaLabel='Voltar';back.innerHTML=glyph('back');back.onclick=()=>openPanel(panelParents[name]);head.append(back)}
+ head.append(heading)
+ let exit=document.createElement('button');exit.className='close';exit.ariaLabel='Fechar painel';exit.innerHTML=glyph('close');exit.onclick=close;head.append(exit);p.append(head)
  let scroll=priorScroll
  function add(html){p.insertAdjacentHTML('beforeend',html)}
- function btn(t,fn){let b=document.createElement('button');b.textContent=t;b.onclick=fn;p.append(b);return b}
- function row(k,v){let d=document.createElement('div'),b=document.createElement('b');b.textContent=v;d.append(String(k),b);p.append(d)}
+ function btn(t,fn){let b=document.createElement('button');b.textContent=t;b.onclick=fn;if(t){b.className='uiAction';b.prepend(Object.assign(document.createElement('i'),{innerHTML:glyph(iconFor(t))}));if(/^(Demolir|Recomeçar|Excluir)/.test(t))b.classList.add('dangerAction')}p.append(b);return b}
+ function row(k,v){let d=document.createElement('div'),b=document.createElement('b'),label=document.createElement('span');d.className='dataRow';label.textContent=k;b.textContent=v;d.append(label,b);p.append(d)}
  function title(v){let h=document.createElement('h4');h.textContent=v;p.append(h)}
  let a=stats
  if(financePanels.has(name))add('<small class=paused>SIMULAÇÃO PAUSADA</small>')
- if(dashboard({name,s,a,btn,row,title,add,money,openPanel,select,tip,act:()=>{history=[];commit();openPanel(name)},p})){p.scrollTop=priorScroll;return}
+ if(dashboard({name,s,a,btn,row,title,add,money,openPanel,select,tip,confirmUI,act:()=>{history=[];commit();openPanel(name)},p})){p.scrollTop=priorScroll;return}
  if(name==='Construir')return catalog({p,s,a,free:free(),costs,services,utilities,zones,unlocks,money,select,openPanel,close,icon,tool})
  if(name==='Edifício'){
  let k=editing,n=s.map[k];if(!building(n)){close();return}
@@ -2776,7 +2810,7 @@ function openPanel(name){
  }
  if(['Vias','Construir','Zonas','Infraestrutura','Mais'].includes(name)){
  const streets=name==='Vias',building=name==='Construir'||name==='Infraestrutura'
- let tabs=streets?{'Ruas':[...menus.Vias.slice(0,5),'Diagonal'],'Sinalização':['Faixa','Semáforo','PARE','Sem sinalização','Nomear','Mão única','Rotatória','Estacionamento','Interdição'],'Pontes':['Ponte','Viaduto','Rio','Lago']}:building?{'Serviços':['Banco','Hospital','Escola','Polícia','Bombeiros','Praça','Bosque','Parque'],'Educação':['Escola','Universidade','Biblioteca','Centro de pesquisa'],'Transporte':['Terminal de ônibus','Ponto de ônibus','Estacionamento'],'Redes':menus.Infraestrutura}:name==='Zonas'?{Zonas:Object.keys(zones)}:{Mais:['Gestão','Expandir','Desfazer','Demolir']}
+ let tabs=streets?{'Ruas':[...menus.Vias.slice(0,5),'Diagonal'],'Sinalização':['Faixa','Semáforo','PARE','Sem sinalização','Nomear','Mão única','Rotatória','Estacionamento','Interdição'],'Pontes':['Ponte','Viaduto','Rio','Lago']}:building?{'Serviços':['Banco','Hospital','Escola','Polícia','Bombeiros','Praça','Bosque','Parque'],'Educação':['Escola','Universidade','Biblioteca','Centro de pesquisa'],'Transporte':['Terminal de ônibus','Ponto de ônibus','Estacionamento'],'Redes':menus.Infraestrutura}:name==='Zonas'?{Zonas:Object.keys(zones)}:{Mais:['Gestão','Redes','População','Expandir','Menu','Desfazer','Demolir']}
  let tab=name==='Infraestrutura'?'Redes':Object.hasOwn(tabs,chosen[name])?chosen[name]:Object.keys(tabs)[0]
  const wrap=cls=>{let el=document.createElement('nav');el.className=cls;p.append(el);return el}
  if(Object.keys(tabs).length>1){
@@ -2801,9 +2835,9 @@ function openPanel(name){
  let label=({Terra:'Terra','Rua com vagas':'Com vagas',Avenida:'Avenida 2+2','Avenida 3×3':'Avenida 3+3',Faixa:'Faixa','Sem sinalização':'Remover sinais','Nomear':'Nomear via','Tratamento de esgoto':'Esgoto','Estação de água':'Estação de água'})[t]||t
  let model=thumbs[zones[t]||t]
  let art=model?'<img alt="" src="'+model+'">':road(t)||t==='Diagonal'?'<i class="pave p'+menus.Vias.indexOf(t)+'"></i>':icon(symbols[t]||paths[3])
- if(name==='Mais')art=icon(paths[{Gestão:4,Expandir:5,Demolir:6,Desfazer:7}[t]])
+ if(name==='Mais')art=glyph(iconFor(t)==='next'?'settings':iconFor(t))
  if(colors[t])b.style.borderBottom='3px solid #'+colors[t].toString(16)
- let cost=lock?'🔒 '+unlocks[t]+' hab.':!free()&&costs[t]?money(costs[t]):''
+ let cost=lock?glyph('lock')+' '+unlocks[t]+' hab.':!free()&&costs[t]?money(costs[t]):''
  b.innerHTML=art+'<strong>'+label+'</strong>'+(cost?'<em>'+cost+'</em>':'')
  b.title=utilities[t]?.[4]||instructions[t]||label
  if(lock)b.classList.add('locked')
@@ -2868,10 +2902,11 @@ function openPanel(name){
  return
  }else if(name==='Gestão'){
  title(rank(a.pop)+' · '+s.ec.mode)
- for(let t of ['Finanças','Tributos','Orçamento','Empresas','Mercado','Produção','Rodovias','Metas'])btn(t,()=>openPanel(t))
-
- btn('Segurança e incêndios · '+s.safety.open.length,()=>openPanel('Segurança'))
- btn('Demanda urbana',()=>openPanel('Urbanismo'));btn('Ciência e tecnologia',()=>openPanel('Ciência'));btn('Transporte público',()=>openPanel('Transporte público'));btn('Bancos e empréstimos',()=>openPanel('Bancos'))
+ for(let [label,items] of [['Economia',['Finanças','Tributos','Orçamento','Bancos']],['Desenvolvimento',['Empresas','Mercado','Produção','Metas','Urbanismo','Ciência']],['Serviços',['Redes','Segurança','Socorro','Transporte público','Rodovias','População']]]){
+ title(label);let grid=document.createElement('nav');grid.className='manageGrid';p.append(grid)
+ for(let t of items){let b=btn(t,()=>openPanel(t));grid.append(b)}
+ }
+ title('Resumo municipal')
  row('Dívida total',money(debt(s)))
  btn('Energia, água, lixo e saúde',()=>openPanel('Redes')).className='on'
  row('Saúde',a.life+'%');row('Acidentes',s.crashes);btn('Socorro e internações',()=>openPanel('Socorro'))
@@ -2892,15 +2927,15 @@ function openPanel(name){
  title(s.name);row('Modo',free()?'Livre':mode==='zero'?'Progresso · Do zero':'Progresso')
  add('<p>Salvamento automático neste navegador, vários mundos por modo.</p>')
  audioCity.settings(btn,add)
- btn('Renomear cidade',()=>{s.name=prompt('Nome da cidade',s.name)?.trim().slice(0,30)||s.name;save();openPanel(name)})
- btn('Salvar e sair',()=>{save();if(blocked&&!confirm('Falha ao salvar. Sair mesmo assim?'))return;location.reload()})
+ btn('Renomear cidade',async()=>{let v=await promptUI('Nome da cidade',s.name);if(v===false)return;s.name=v.trim().slice(0,30)||s.name;save();openPanel(name)})
+ btn('Salvar e sair',async()=>{save();if(blocked&&!(await confirmUI('Falha ao salvar. Sair mesmo assim?',{danger:true,action:'Sair'})))return;location.reload()})
  if(localStorage.getItem('backup21.'+slot()))btn('Exportar original anterior à reforma',()=>{let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify({mode,s:JSON.parse(localStorage.getItem('backup21.'+slot()))})],{type:'application/json'}));b.download='MinhaCidade-original.json';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),5000)})
  btn('Exportar partida',()=>{let b=document.createElement('a');b.href=URL.createObjectURL(new Blob([JSON.stringify({mode,s})],{type:'application/json'}));b.download='MinhaCidade-'+mode+'.json';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),5000)})
  btn('Importar',()=>{let f=document.createElement('input');f.type='file';f.accept='.json';f.onchange=async()=>{try{
  let d=JSON.parse(await f.files[0].text());if(d.mode!==mode||!valid(d.s))throw Error()
- if(confirm('Substituir a cidade atual pelo arquivo?')){resetActors();s=d.s;history=[];close();select(founding()?'Prefeitura':'Mover');commit();home()}
- }catch{alert('Arquivo inválido ou de outro modo.')}};f.click()})
- btn('Recomeçar',()=>{if(confirm('Apagar o progresso deste mundo e recomeçar?')){init(free());history=[];elapsed=0;home();select(founding()?'Prefeitura':'Mover','Construir');commit()}})
+ if(await confirmUI('A partida atual será substituída pelo arquivo selecionado.',{title:'Importar partida',danger:true,action:'Substituir'})){resetActors();s=d.s;history=[];close();select(founding()?'Prefeitura':'Mover');commit();home()}
+ }catch{modalAsk('Arquivo inválido ou de outro modo.',{title:'Falha na importação',notice:true})}};f.click()})
+ btn('Recomeçar',async()=>{if(await confirmUI('Todo o progresso deste mundo será perdido.',{title:'Recomeçar cidade?',danger:true,action:'Recomeçar'})){init(free());history=[];elapsed=0;home();select(founding()?'Prefeitura':'Mover','Construir');commit()}})
  add('<hr><span>Minha Cidade 0.21.0+economia · Gaveblue<br>Modelos CC0 de Kenney · Three.js</span>')
  }
  p.scrollTop=scroll
@@ -2955,6 +2990,9 @@ function icon(d){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="n
  b.onclick=()=>!i?select(t):panel===t?close():openPanel(t)
  $('footer').append(b)
 })
+for(let [sel,n,label] of [['#menu','menu','Menu da cidade'],['#cameraToggle','move','Câmera'],['aside [title="Aproximar"]','plus','Aproximar'],['aside [title="Afastar"]','minus','Afastar'],['aside [title="Girar"]','rotate','Girar'],['aside [title="Inclinar"]','tilt','Inclinar'],['aside [title="Centralizar"]','home','Centralizar'],['aside [title="Desfazer"]','undo','Desfazer']]){let b=$(sel);b.innerHTML=glyph(n);b.ariaLabel=label}
+$('#pop svg').outerHTML=glyph('user')
+$('#balance').prepend(Object.assign(document.createElement('i'),{innerHTML:glyph('coin')}))
 $('#rescue').onclick=()=>openPanel('Socorro')
 $('#net').onclick=()=>openPanel('Redes')
 $('#cameraToggle').onclick=()=>{let b=$('#cameraToggle'),show=b.getAttribute('aria-expanded')!=='true'; b.setAttribute('aria-expanded',String(show));$('aside').classList.toggle('expanded',show)}
@@ -3043,7 +3081,7 @@ function plan(e,draw){
   if(pos(k).some(x=>Math.abs(x)>s.limit))return tip('Fora da área')
   if(sale){
    if(n||!near(k)||s.sold[k]||spanAt(k)||!pos(k)[1])return tip('Escolha terreno livre junto a uma via')
-   if(confirm('Vender lote '+k+' por R$ 65 a uma loja privada?')){s.sold[k]=true;s.map[k]='Comercial';if(!free()){s.coins+=65;s.ec.receipts??={};s.ec.receipts.Terrenos=(s.ec.receipts.Terrenos||0)+65}history=[];commit()}
+   confirmUI('Vender lote '+k+' por R$ 65 a uma loja privada?',{title:'Venda de terreno',action:'Vender'}).then(ok=>{if(ok&&!s.map[k]){s.sold[k]=true;s.map[k]='Comercial';if(!free()){s.coins+=65;s.ec.receipts??={};s.ec.receipts.Terrenos=(s.ec.receipts.Terrenos||0)+65}history=[];commit()}})
    return
   }
   if(!road(n)||spanAt(k)||closures.has(k)||s.gates[k])return tip('Escolha uma via livre')
@@ -3232,8 +3270,7 @@ c.onpointerup=e=>{
  }
  if(closures.has(k)){down=null;return tip('Trecho em obras')}if(s.barriers[k]){down=null;return tip('Interditada até dia '+s.barriers[k]+' · Retire em Vias')}
  if(tool==='Nomear'&&road(n)){
- let name=prompt('Nome da via',s.names[k]||'')?.trim().slice(0,40)
- if(name){let q=[k],seen=new Set(q);for(let j of q){s.names[j]=name;for(let h of links[j])if(!seen.has(h)&&links[j].length<=2){q.push(h);seen.add(h)}}save()}
+ promptUI('Nome da via',s.names[k]||'').then(v=>{const name=v===false?'':v.trim().slice(0,40);if(name&&road(s.map[k])){let q=[k],seen=new Set(q);for(let j of q){s.names[j]=name;for(let h of links[j]||[])if(!seen.has(h)&&(links[j]||[]).length<=2){q.push(h);seen.add(h)}}save();tip(name)}})
  }
  tip((s.works[k]?'Obra de '+s.works[k].next+' · '+Math.ceil(s.works[k].left)+' s':n||'Terreno')+' · '+k+(road(n)&&s.names[k]?' · '+s.names[k]:'')+(n&&!road(n)&&!near(k)?' · Sem acesso viário':''))
  }
@@ -3312,8 +3349,8 @@ function drawNeeds(now){
 
 function loop(now){
  biome.timer.value=time
- audioCity.tick(!financePanels.has(panel)&&mode&&rate&&!quote.open&&!draft&&!document.hidden,audibleCity)
- if(quote.open||draft){noticeLayer.hidden=true;last=now;drawCity();requestAnimationFrame(loop);return}
+ audioCity.tick(!financePanels.has(panel)&&mode&&rate&&!quote.open&&!uiModal.open&&!draft&&!document.hidden,audibleCity)
+ if(quote.open||uiModal.open||draft){noticeLayer.hidden=true;last=now;drawCity();requestAnimationFrame(loop);return}
  if(financePanels.has(panel)){
   if(dirtyView){drawCity();drawNeeds(now);dirtyView=false}
   last=now;requestAnimationFrame(loop);return
@@ -3416,8 +3453,8 @@ Promise.all(Object.entries(data.models).map(async ([name,v])=>{
  for(let {id,m,d} of list){
  let row=document.createElement('div');menu.append(row)
  option(d.name,(m==='livre'?'Livre':'Progresso')+' · Dia '+d.day+' · '+d.ages.length+' hab.',()=>launch(m,id,d),row)
- let del=option('Excluir','',()=>{
- if(confirm('Excluir “'+d.name+'” do dia '+d.day+'? Esta ação é permanente.')){localStorage.removeItem(id);localStorage.removeItem('backup21.'+id);resume()}
+ let del=option('Excluir','',async()=>{
+ if(await confirmUI('Excluir “'+d.name+'” do dia '+d.day+'? Esta ação é permanente.',{title:'Excluir mundo?',danger:true,action:'Excluir'})){localStorage.removeItem(id);localStorage.removeItem('backup21.'+id);resume()}
  },row);del.className='delete'
  }
  option('Voltar','',initial)

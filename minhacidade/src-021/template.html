@@ -185,7 +185,61 @@ footer button span{font-size:11px}
 .figures strong{display:block;color:#ffdc78;margin-top:5px}.requires{padding:10px;text-align:left;margin:10px auto}
 #panel .catDetails p{margin:8px 0;line-height:1.4;font-size:13px;color:#dfeded}
 #panel[data-view="Construir"] .place{background:#ffd261;color:#0f3038;position:sticky;bottom:0;width:100%;gap:9px;margin-top:12px;min-height:46px;font-size:16px}
-@media(orientation:landscape){#panel[data-view="Construir"]{width:min(420px,47vw);max-height:calc(100dvh - 22px);padding:9px}.catHead strong{font-size:17px}#panel .catGrid img{height:min(11dvh,72px)}#panel .catRow img{height:56px}}
-@media(orientation:landscape) and (max-height:460px){#panel .catGrid .catCard{padding:2px;font-size:12px}#panel .catGrid img{height:9dvh}#panel .catHead{padding-bottom:5px}} </style><body><section id=start><small><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 21h20M4 21V10l5-4v15m0-12 6-6v18m0-10h5v10"/></svg>GAVEBLUE　/　0.21.0+economia</small><h1>Minha Cidade</h1><div id=choices></div><p id=info>Preparando o mundo 3D…</p></section>
+@media(orientation:landscape){#panel[data-view="Construir"]{width:min(405px,44vw);max-height:calc(100dvh - 18px);padding:0 12px 12px}.catHead strong{font-size:17px}#panel .catGrid img{height:min(11dvh,72px)}#panel .catRow img{height:56px}}
+@media(orientation:landscape) and (max-height:460px){#panel .catGrid .catCard{padding:2px;font-size:12px}#panel .catGrid img{height:9dvh}#panel .catHead{padding-bottom:5px}} /* Shared city controls and dialogs */
+:root{--surface:#102d36;--surface-raised:#1b3c45;--ink:#f4f8f7;--muted:#a9c3c8;--accent:#ffd26b;--danger:#f38a80;--edge-line:#779fa433}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header,#clock,footer,aside,#panel,#cancel,#net,#rescue{background:var(--surface);border:1px solid var(--edge-line);box-shadow:0 3px 14px #071b2928}
+header,#clock{border-radius:16px;padding:4px;gap:3px}header button,#clock button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border-radius:11px;padding:4px 7px}
+header svg,#clock svg{display:block;width:18px;height:18px}#balance i{font-style:normal;display:flex;color:var(--accent)}#balance b{white-space:nowrap;font-variant-numeric:tabular-nums}#pop span{font-variant-numeric:tabular-nums}
+footer{border-radius:20px;width:min(430px,95vw);padding:5px;gap:4px}footer button{border-radius:14px;min-height:54px;gap:3px}footer button span{display:block!important;font-size:11px;font-weight:650}footer svg{width:23px;height:23px}footer button.on{background:var(--accent);box-shadow:none}
+aside{border-radius:15px;padding:3px}aside button{min-width:40px;min-height:40px;border-radius:11px}aside svg{width:21px;height:21px}
+#net,#rescue{border-radius:11px;font-weight:650}#net.alert,#rescue{background:#68372f;border-color:#ffb19b35}
+#cancel:not([hidden]){display:flex;align-items:center;gap:6px;border-radius:12px}#cancel svg{width:17px;height:17px}
+#panel{isolation:isolate;border-radius:20px;padding:0 14px 15px;max-height:min(67dvh,calc(100dvh - 170px));color:var(--ink);scrollbar-gutter:stable;background:var(--surface);overflow:auto}
+#panel .panelHead,#panel .catHead{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:flex-start;gap:9px;background:var(--surface);padding:12px 0 10px;margin:0 0 7px;border-bottom:1px solid var(--edge-line);min-height:54px}
+#panel .panelHead h3{flex:1;margin:0!important;padding:0;float:none;font-size:19px;letter-spacing:-.4px;color:var(--ink);line-height:1.2}
+#panel .panelHead button,#panel .catHead .circle{float:none!important;position:static!important;margin:0!important;flex:0 0 35px;min-width:35px;width:35px;height:35px;padding:0!important;border:1px solid var(--edge-line);background:var(--surface-raised);border-radius:10px;display:grid;place-items:center;color:var(--ink)}
+#panel .panelHead svg,#panel .catHead svg{width:20px;height:20px}
+#panel .catHead strong{font-size:19px}#panel .catHead small{font-size:11px!important;letter-spacing:0}
+#panel .dataRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:start;gap:10px;padding:10px 0;border-bottom:1px solid var(--edge-line);font-size:13px;line-height:1.35}
+#panel .dataRow span{font-size:12px;color:var(--muted)}#panel .dataRow b{text-align:right;max-width:155px;color:var(--ink);font-variant-numeric:tabular-nums}
+#panel h4{margin:17px 0 7px;color:var(--muted);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.075em}
+#panel > .uiAction,#panel > button:not(.close):not(.place){display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-height:42px;margin:5px 0;padding:9px 11px;text-align:left;border-radius:11px;background:var(--surface-raised);border:1px solid var(--edge-line);font-weight:600;font-size:13px;color:var(--ink);white-space:normal}
+#panel .uiAction i{display:flex;align-items:center;justify-content:center;flex:0 0 21px;color:var(--muted);font-style:normal}
+#panel .uiAction i svg{width:19px;height:19px}
+#panel .uiAction:hover,#panel .uiAction:focus-visible{background:#29515a}
+#panel .dangerAction{color:#ff9e94!important}#panel .dangerAction i{color:#ff9e94}
+#panel nav{gap:6px;margin:7px 0}
+#panel nav.tabbar button{min-height:36px;border-radius:9px;background:var(--surface-raised)}
+#panel nav.tiles button:not(.close){border-radius:12px;min-height:85px;padding:8px 4px;background:var(--surface-raised);border:1px solid var(--edge-line)}
+#panel nav.tiles button svg{width:25px;height:25px;margin:5px auto}
+#panel nav.tiles button em svg{width:12px;height:12px;display:inline;vertical-align:middle;margin:0}
+#panel nav .picked:not(.close),#panel nav .on:not(.close){color:#0e2d35;background:var(--accent)}
+#panel nav.manageGrid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}#panel nav.manageGrid .uiAction{min-height:58px;font-size:11px;text-align:center;gap:3px}
+#panel nav.manageGrid .uiAction i{flex:0 0 auto;color:#e8f0ef}
+#panel .catGrid{gap:7px}#panel .catGrid .catCard,#panel .catRows .catRow{background:var(--surface-raised);border:1px solid var(--edge-line);border-radius:12px}
+#panel .catGrid strong{font-size:12px;line-height:1.15}#panel .catGrid img{height:clamp(41px,8dvh,75px)}
+#panel .catGrid .catCard small{color:var(--muted);font-size:10px!important}#panel .catGrid .product small{color:var(--accent)}
+#panel .catDetails .figures{gap:5px}#panel .place{min-height:46px;background:var(--accent);color:#102d36;border-radius:12px}
+#panel p{color:var(--muted);font-size:12px;line-height:1.55}
+#quote,#uiModal{position:fixed;inset:0;margin:auto;width:min(390px,calc(100vw - 28px));max-height:calc(100dvh - 26px);overflow:auto;padding:20px;background:var(--surface);color:var(--ink);border:1px solid #8cb2b655;border-radius:22px;box-shadow:0 18px 70px #00191f85}
+#quote::backdrop,#uiModal::backdrop{background:#061b28a0;backdrop-filter:blur(5px)}
+#quote h2,#uiModal h2{font-size:20px;font-weight:750;letter-spacing:-.35px;margin:0 0 8px;line-height:1.2}
+#quoteMark,#uiMark{display:grid!important;place-items:center;justify-content:center!important;width:43px;height:43px;border-radius:12px;padding:0!important;margin:0 0 12px!important;border:0!important;background:#ffd26b1b;color:var(--accent)}
+#quoteMark svg,#uiMark svg{width:24px;height:24px}
+#quote.danger #quoteMark,#uiModal.danger #uiMark{background:#f38a8020;color:var(--danger)}
+#quoteItem,#uiMessage{color:var(--muted);font-size:13px;white-space:pre-line;line-height:1.5;margin:0 0 12px}
+#quote .quoteActions,#uiModal .modalActions{display:flex;gap:8px;margin-top:18px;padding:0;border:0}
+#quote button,#uiModal button{flex:1;min-height:44px;border-radius:11px;padding:10px 9px;background:var(--surface-raised);color:var(--ink);font-weight:650;font-size:13px;border:1px solid var(--edge-line)}
+#quote #accept,#uiModal #uiYes{background:var(--accent);color:#12323a;border-color:transparent}
+#quote.danger #accept,#uiModal.danger #uiYes{background:#ef8378;color:#371b20}
+#uiModal input{display:block;width:100%;border-radius:10px;padding:12px;background:#0b222d;color:var(--ink);border:1px solid #729ba67d;font:15px system-ui;user-select:text}
+#uiModal [hidden]{display:none!important}
+@media(max-width:370px){header button,#clock button{font-size:11px;padding-inline:4px}#balance i{display:none}#panel{width:96vw}}
+@media(orientation:landscape){#panel{inset:max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) auto auto;width:min(405px,44vw);max-height:calc(100dvh - 18px);transform:none}footer{width:min(400px,52vw)}footer button{min-height:43px}footer button svg{width:20px;height:20px}footer button span{font-size:10px}main:has(#panel[style*="block"]) #clock{right:calc(min(405px,44vw) + 17px)}#quote,#uiModal{width:min(390px,90vw)}}
+@media(orientation:landscape){main:has(#panel[style*="block"]) footer{width:min(390px,51vw)}main:has(#panel[style*="block"]) #clock{right:calc(min(405px,44vw) + 20px)}#panel[data-view="Construir"]{width:min(405px,44vw)}}
+</style><body><section id=start><small><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 21h20M4 21V10l5-4v15m0-12 6-6v18m0-10h5v10"/></svg>GAVEBLUE　/　0.21.1</small><h1>Minha Cidade</h1><div id=choices></div><p id=info>Preparando o mundo 3D…</p></section>
 <main><div id=editBar hidden><div class=editHead><strong id=editName>Imóvel</strong><b id=editAngle>0°</b></div><div id=editStatus>Arraste para mudar de lugar</div><div class=editActions><button id=editCancel>Cancelar</button><button id=editRotate aria-label="Girar 90 graus">↻ Girar</button><button id=editConfirm>✓ Confirmar</button></div></div><div id=coverageLegend hidden><strong>Cobertura</strong><span><i style="background:#4ade80"></i>Atendido</span><span><i style="background:#f05d58"></i>Sem cobertura</span></div><button id=found hidden></button><button hidden id=cancel></button><output hidden id=buildStatus></output><button hidden id=rescue>Socorro</button><button id=net>Redes</button><header><button id=menu>☰</button><button id=balance><b></b></button><button id=pop title="População"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 22v-2a9 7 0 0 1 18 0v2Z"/></svg><span></span></button><label id=saved></label></header><div id=clock><button id=light title="Alternar iluminação">☀</button><label></label><button id=speed>1×</button></div><aside><button id="cameraToggle" aria-label="Controles da câmera e desfazer" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3"/></svg></button><button title="Aproximar">+</button><button title="Afastar">−</button><button title="Girar">↻</button><button title="Inclinar">◩</button><button title="Centralizar">⌂</button><button title="Desfazer">↶</button></aside><footer></footer><div id=tip></div><article id=panel></article></main>
-<dialog id="quote" aria-labelledby="quoteTitle" aria-describedby="quoteItem"><h2 id="quoteTitle"></h2><p id="quoteItem"></p><div>Saldo atual<b id="quoteCash"></b></div><div>Custo total<b id="quoteCost"></b></div><div>Saldo após a obra<b id="quoteAfter"></b></div><small id="quoteNote"></small><div><button id="decline" autofocus>Cancelar</button><button id="accept">Confirmar</button></div></dialog>
+<dialog id="quote" aria-labelledby="quoteTitle" aria-describedby="quoteItem"><div id="quoteMark" aria-hidden="true"></div><h2 id="quoteTitle"></h2><p id="quoteItem"></p><div>Saldo atual<b id="quoteCash"></b></div><div>Custo total<b id="quoteCost"></b></div><div>Saldo após a obra<b id="quoteAfter"></b></div><small id="quoteNote"></small><div class="quoteActions"><button id="decline" autofocus>Cancelar</button><button id="accept">Confirmar</button></div></dialog>
+<dialog id="uiModal" aria-labelledby="uiTitle" aria-describedby="uiMessage"><div id="uiMark" aria-hidden="true"></div><h2 id="uiTitle"></h2><p id="uiMessage"></p><input id="uiInput" aria-label="Nome" hidden maxlength="40"><div class="modalActions"><button id="uiNo">Cancelar</button><button id="uiYes">Confirmar</button></div></dialog>

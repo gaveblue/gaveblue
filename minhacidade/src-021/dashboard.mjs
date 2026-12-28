@@ -1,9 +1,9 @@
 import {rank,levels,policy as P,sum,unlock} from './balance.mjs'
 import {borrow,restructure,prepay,recovery,capacity,installment,schedule,debt,forecast,missions,fiscal,setting} from './finance.mjs'
 import {slots,rate,prices,recipes,facilities,geography} from './industry.mjs'
-export function dashboard({name,s,a,row,title,btn,add,money:$,openPanel:open,select,tip,act,p}){
+export function dashboard({name,s,a,row,title,btn,add,money:$,openPanel:open,select,tip,confirmUI,act,p}){
  const e=s.ec,m=e.market,creative=e.mode==='Criativo',r=e.records.at(-1),month=e.records.slice(-30),round=Math.round
- const link=t=>btn(t,()=>open(t)),ask=(label,question,fn)=>btn(label,()=>{if(confirm(question)){if(fn()===false)return tip('Operação indisponível');act()}})
+ const link=t=>btn(t,()=>open(t)),ask=(label,question,fn)=>btn(label,async()=>{if(await confirmUI(question,{title:label,action:"Confirmar"})){if(fn()===false)return tip('Operação indisponível');act()}})
  function picker(values,label){
   let b=document.createElement('select');b.ariaLabel=label
   for(let v of values)b.add(new Option(v,v))
@@ -40,7 +40,7 @@ export function dashboard({name,s,a,row,title,btn,add,money:$,openPanel:open,sel
    note.textContent='Estimativa dos três tributos por dia '+$(v)+'. '+(tax[0]>23?'Risco de êxodo. ':tax[0]>10?'Imigração menor. ':'Imigração favorecida. ')+(Math.max(...tax.slice(1))>16?'Menos contratações nas empresas.':'Equipe regular.')
   }
   fields.forEach(b=>b.addEventListener('input',preview));preview()
-  btn('Aplicar alíquotas',()=>{preview();if(confirm(note.textContent)){e.tax=fields.map(b=>+b.value);s.tax=e.tax[0];act()}})
+  btn('Aplicar alíquotas',async()=>{preview();if(await confirmUI(note.textContent,{title:'Alterar impostos',action:'Aplicar'})){e.tax=fields.map(b=>+b.value);s.tax=e.tax[0];act()}})
  }else if(name==='Orçamento'){
   add('<p>O orçamento reduz capacidade ou qualidade. Toque em um serviço no mapa para suspender a operação.</p>')
   for(let [d,v] of Object.entries(a.charges)){
@@ -121,7 +121,7 @@ export function dashboard({name,s,a,row,title,btn,add,money:$,openPanel:open,sel
   if(e.contract)row(e.contract.g+' · até dia '+e.contract.end,e.contract.filled+' un. · '+$(e.contract.price))
   else{
    let g=picker(Object.keys(prices),'Contrato')
-   btn('Fixar preço por 30 dias',()=>{let price=rate(s,g.value);if(confirm('Exportar até 3 un. de '+g.value+' por dia a '+$(price)+' cada, após consumo local?')){e.contract={g:g.value,price,filled:0,end:s.day+29};act()}})
+   btn('Fixar preço por 30 dias',async()=>{let price=rate(s,g.value);if(await confirmUI('Exportar até 3 un. de '+g.value+' por dia a '+$(price)+' cada, após consumo local?',{title:'Contrato comercial',action:'Contratar'})){e.contract={g:g.value,price,filled:0,end:s.day+29};act()}})
   }
   title('Cotação · estoque')
   for(let g in prices)row(g+' · '+$(rate(s,g)),(m?.stock[g]||0)+' un.')

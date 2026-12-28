@@ -25,9 +25,9 @@ export function catalog({p,s,a,free,costs,services,utilities,zones,unlocks,money
  function start(label,hint=''){
   p.replaceChildren();p.scrollTop=0
   let head=document.createElement('article');head.className='catHead';p.append(head)
-  if(stack.length)button(head,'‹',()=>stack.pop()(),'circle','Voltar')
+  if(stack.length)button(head,icon('M15 18l-6-6 6-6'),()=>stack.pop()(),'circle','Voltar')
   let text=document.createElement('article');text.innerHTML='<strong>'+label+'</strong>'+(hint?'<small>'+hint+'</small>':'');head.append(text)
-  button(head,'×',close,'circle','Fechar')
+  button(head,icon('M6 6l12 12M18 6 6 18'),close,'circle','Fechar')
   let body=document.createElement('article');body.className='catGrid';p.append(body);return body
  }
  function button(parent,html,fn,cls,label){
@@ -48,7 +48,7 @@ export function catalog({p,s,a,free,costs,services,utilities,zones,unlocks,money
   if(Array.isArray(items))return list(title,'',items)
   let body=start(title,Object.keys(items).join(' · '));body.className='catRows'
   for(let [sub,options] of Object.entries(items)){
-   button(body,pic(options[0])+'<article><strong>'+sub+'</strong><small>'+count(options.length)+'</small></article><span>›</span>',()=>go(()=>category(title),()=>list(title,sub,options)),'catRow',sub)
+   button(body,pic(options[0])+'<article><strong>'+sub+'</strong><small>'+count(options.length)+'</small></article><span>'+icon('M9 18l6-6-6-6')+'</span>',()=>go(()=>category(title),()=>list(title,sub,options)),'catRow',sub)
   }
  }
  function list(title,sub,items){
