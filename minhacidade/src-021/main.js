@@ -1,4 +1,5 @@
-import {tower,bank as shoreline} from './architecture.mjs'
+import {cityRenderer} from './finish.mjs'
+import {squareGarden,residence,storefront,tower,bank as shoreline} from './architecture.mjs'
 import {catalog} from './catalog.mjs'
 import {terrain,premises,streetLightMap} from './scenery.mjs'
 import {rules,policy,unlock,rank,advance} from './balance.mjs'
@@ -23,10 +24,11 @@ function createRenderer(){
  }
 }
 document.body.append(c)
+const drawCity=cityRenderer(r,scene,cam)
 scene.background=new T.Color(0xffdfb8);scene.fog=new T.Fog(0xffdfb8,39,62)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false
 const sun=new T.DirectionalLight(0xffdfae,2.45)
-sun.position.set(-10,7,-4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+sun.position.set(-10,7,-4);sun.castShadow=true;sun.shadow.mapSize.setScalar(Math.min(r.capabilities.maxTextureSize,innerWidth<700?1024:2048))
 Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,far:60})
 sun.shadow.normalBias=.004
 scene.add(sun,new T.HemisphereLight(0xfffaff,0xffcead,1.9))
@@ -1166,10 +1168,14 @@ function refresh(){
  function part(color,x,y,z,w,h,d,a=0,g=0,pitch=0){let m=new M().makeRotationFromEuler(new T.Euler(pitch,a,0,'YXZ')).scale(new V(w,h,d)).setPosition(x,y,z);if(houseScale)m.premultiply(houseScale);parts[g].push([m,gray?new T.Color(color).lerp(new T.Color(0x92979b),.8):color,lotTag])}
  function tree(x,z,h,seed=Math.abs(Math.round(x*17+z*31))){
  part(0x172618,x,.009,z,h*1.67,1,h*1.52,seed,8);let kind=seed%5, shade=(seed*7+Math.floor(seed/5))%6
- part(0x84563e,x,h*.24,z,.048,h*.48,.048)
+ part(0x61452f,x,h*.24,z,.04,h*.48,.04)
+ for(let i=0;i<5;i++){
+   let phi=seed*3.4+i*2.4,R=h*(kind===1?.136:.246)
+   part([0x416038,0x547238,0x597a42,0x7b9049,0x6a8344][i],x+R*Math.sin(phi),h*(.45+i*.094),z+R*Math.cos(phi),h*.36,h*.34,h*.37,phi,3)
+ }
  if(kind===0){
-  part(0x22644e,x,h*.49,z,h*.61,h*.62,h*.61,seed,1)
-  part(0x418963,x,h*.79,z,h*.47,h*.63,h*.47,seed,1)
+  part(0x355330,x,h*.49,z,h*.61,h*.62,h*.61,seed,3)
+  part(0x546e35,x,h*.79,z,h*.47,h*.63,h*.47,seed,3)
  }else{
   let w=h*(kind===1?.39:kind===2?.82:.66),c=[0x6c8c40,0x427156,0x849651,0x617b43,0x476a39,0x758749][shade]
   part([0x457939,0x286e50,0x729337,0x345033,0x347946,0x528637][shade],x,h*.54,z,w,h*.57,w,seed,3)
@@ -1480,6 +1486,12 @@ function refresh(){
  if(straight&&degree===2){
  let h=adj[0]
  part(asphalt,x,.037,z,h?1:w,.012,h?w:1)
+ if(!dirt&&!avenue&&!bay&&u%3===0){
+  let side=u%2?1:-1
+  let X=x+(h?-.275:.396*side),Z=z+(h?.396*side:-.275)
+  part(0x606458,X,.039,Z,.148,.014,.148)
+  tree(X,Z,.453+.052*(u%4),u)
+ }
  for(let side of [-1,1]){
  let d=side*(w/2-.009)
  part(curb,x+(h?0:d),.045,z+(h?d:0),h?1:.018,.005,h?.018:1)
@@ -1559,6 +1571,7 @@ function refresh(){
  }else if(n==='Casa'){
  block(0x758558,0,.016,0,.99,.034,.99);block(0xe7dcc0,0,.038,.31,.18,.014,.38)
  let style=u%5,roof=[0x934b35,0x414751,0xa0684b,0x684437][u%4],glass=night?0xffcf72:0x355d70
+ residence(block,style,roof,u,night)
  block([0xcbb9a6,0xe2ded4,0xa5b5ad,0xc8a78e][u%4],0,.246,-.07,.7,.42,.57)
  if(style===0||style===3){
   block(roof,0,.45,-.07,.79,.225,.66,0,5)
@@ -1648,6 +1661,7 @@ function refresh(){
  }
  block(color,0,.535,.27,.82,.147,.068)
  if(n==='Loja'){
+  storefront(block,u,night)
   for(let side of [-1,1]){
    block(0x8e918e,side*.395,.687,-.08,.033,.081,.7)
    block(0x8e918e,0,.687,side*.333-.08,.812,.081,.032)
@@ -1665,6 +1679,7 @@ function refresh(){
  else for(let j=-2;j<=2;j++)block(0xfff6e0,j*.057,.54,.31,.034,.062,.014)
  if(services[n]){block(color,0,.84,-.08,.75,.36,.65);for(let j=-2;j<=2;j++)block(0x476175,j*.135,.84,.25,.093,.17,.021);block(0xe6dbc8,0,1.04,-.08,.81,.06,.7)}
  tree(x-.37,z+.33,.42)
+ }else if(n==='Praça'){squareGarden(block,tree,x,z,u,night)
  }else if(n==='Bosque'){
   block(0x596f48,0,.005,0,.982,.02,.982)
   for(let j=0;j<4;j++)tree(x+(j%2-.5)*.44,z+(Math.floor(j/2)-.5)*.47,.49+.24*Math.sin(u+j*13),u+3*j+1)
@@ -3042,9 +3057,9 @@ function drawNeeds(now){
 function loop(now){
  biome.timer.value=time
  audioCity.tick(!financePanels.has(panel)&&mode&&rate&&!quote.open&&!draft&&!document.hidden,audibleCity)
- if(quote.open||draft){noticeLayer.hidden=true;last=now;r.render(scene,cam);requestAnimationFrame(loop);return}
+ if(quote.open||draft){noticeLayer.hidden=true;last=now;drawCity();requestAnimationFrame(loop);return}
  if(financePanels.has(panel)){
-  if(dirtyView){r.render(scene,cam);drawNeeds(now);dirtyView=false}
+  if(dirtyView){drawCity();drawNeeds(now);dirtyView=false}
   last=now;requestAnimationFrame(loop);return
  }
  if(!mode){angle+=.00075;view()}
@@ -3058,7 +3073,7 @@ function loop(now){
     ticks-=1/30;time+=1/30;move(1/30);buildZones(1/30)
     if(mode&&!founding())elapsed=advance(elapsed,1/30,cycle)
    }
-  }animateSites();animateWind();drawActors();r.render(scene,cam);drawNeeds(now);requestAnimationFrame(loop)
+  }animateSites();animateWind();drawActors();drawCity();drawNeeds(now);requestAnimationFrame(loop)
 }
 let offer=null
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone

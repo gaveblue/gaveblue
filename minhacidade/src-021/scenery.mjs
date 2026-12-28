@@ -80,16 +80,16 @@ export function streetLightMap(materials){
  canvas.width=canvas.height=1024
  const ctx=canvas.getContext('2d'),map=new T.CanvasTexture(canvas)
  map.flipY=false
- const power={value:0}
+ const power={value:0},surface=materialAtlas()
  for(const material of materials)material.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{streetPower:power,lightAtlas:{value:map}})
+  Object.assign(shader.uniforms,{surfaceAtlas:{value:surface},streetPower:power,lightAtlas:{value:map}})
   shader.vertexShader='varying vec3 cityPos;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
    vec4 cityPoint=vec4(transformed,1.);
    #ifdef USE_INSTANCING
     cityPoint=instanceMatrix*cityPoint;
    #endif
    cityPos=(modelMatrix*cityPoint).xyz;`)
-  shader.fragmentShader='uniform float streetPower;uniform sampler2D lightAtlas; varying vec3 cityPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.fragmentShader='uniform sampler2D surfaceAtlas;uniform float streetPower;uniform sampler2D lightAtlas; varying vec3 cityPos;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    float grain=fract(52.982*fract(dot(floor(cityPos.xz*143.+cityPos.y*99.),vec2(.06711,.005838))));
    float lux=texture2D(lightAtlas,cityPos.xz/42.+.5).r*streetPower;
    outgoingLight+=lux*vec3(1.,.69,.36)*(diffuseColor.rgb+.045)*(1.-smoothstep(.12,.64,cityPos.y));
@@ -97,14 +97,25 @@ export function streetLightMap(materials){
    #ifdef USE_INSTANCING
     vec3 basePaint=diffuseColor.rgb;
     vec3 wn=inverseTransformDirection(normal,viewMatrix);
+    vec2 facade=vec2(dot(cityPos.xz,abs(wn.zx)),cityPos.y);
+    vec3 finish=texture2D(surfaceAtlas,mix(facade,cityPos.xz,step(.55,abs(wn.y)))*1.38).rgb;
+    if(wn.y>.93 && cityPos.y<.052){
+     outgoingLight*=.57+.69*finish.r;
+     if(cityPos.y>.031 && basePaint.r>.37){
+      vec2 edge=abs(fract(cityPos.xz*4.)-.5);
+      outgoingLight*=.85+.15*smoothstep(.0,.022,.5-max(edge.x,edge.y));
+     }
+    }else if(abs(wn.y)<.14&&basePaint.r>.23&&basePaint.r>1.22*basePaint.g){
+     outgoingLight*=.25+.98*finish.g;
+    }else outgoingLight*=.76+.36*finish.b;
     if(cityPos.y>.071 && basePaint.b>basePaint.r*1.9 && basePaint.g>basePaint.r*1.65 && basePaint.b<.255 && abs(wn.y)<.22){
      vec3 ref=reflect(-vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]),wn);
      float across=dot(cityPos.xz,abs(wn.zx));
      float tile=floor((across+ref.x*.25+ref.z*.12)*4.);
      float skyline=.33+1.31*fract(sin(tile*42.)*371.);
      float sky=smoothstep(skyline-.028,skyline+.028,cityPos.y);
-     vec3 color=mix(vec3(.019,.033,.039),vec3(.18,.267,.32),sky);
-     outgoingLight=mix(outgoingLight,color*(1.-streetPower*.48),.48);
+     vec3 color=mix(vec3(.019,.033,.039),vec3(.31,.456,.56),sky);
+     outgoingLight=mix(outgoingLight,color*(1.-streetPower*.48),.57);
     }
     if(cityPos.y>.36 && wn.y>.48 && wn.y<.994 && basePaint.r>basePaint.g*1.65){
      float row=fract(cityPos.y*42.);
@@ -124,4 +135,24 @@ export function streetLightMap(materials){
    ctx.fillStyle=fade;ctx.fillRect(u-24,v-24,48,48)
   }
  }
+}
+
+// Repeatable asphalt aggregate, plaster and brick relief packed into one atlas.
+function materialAtlas(){
+ const N=512,pixels=new Uint8Array(N*N*4)
+ let seed=781
+ function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ let bricks=Array.from({length:512},()=>noise())
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  let row=y>>4,tx=(x+16*(row%2))%N,i=(y*N+x)*4
+  let grit=noise(),stone=noise(),seam=tx%32<2||y%16<2
+  pixels[i]=Math.min(255,69+grit*136+stone*40)
+  pixels[i+1]=seam?85:131+bricks[row*16+(tx>>5)]*72+grit*31
+  pixels[i+2]=73+stone*118+grit*55
+  pixels[i+3]=255
+ }
+ let t=new T.DataTexture(pixels,N,N)
+ t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter
+ t.generateMipmaps=true;t.magFilter=T.LinearFilter;t.needsUpdate=true
+ return t
 }
