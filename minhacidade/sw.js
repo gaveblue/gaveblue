@@ -1,4 +1,4 @@
-const version='minhacidade-0227faixas',local=['./','./manifest.webmanifest','./city-192.png','./city-512.png'].map(p=>new URL(p,self.registration.scope).href)
+const version='minhacidade-0228onibus',local=['./','./manifest.webmanifest','./city-192.png','./city-512.png'].map(p=>new URL(p,self.registration.scope).href)
 self.addEventListener('install',e=>e.waitUntil(caches.open(version).then(c=>c.addAll(local)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('minhacidade-')&&k!==version).map(k=>caches.delete(k)))).then(()=>clients.claim())))
 self.addEventListener('fetch',e=>{
