@@ -80,7 +80,6 @@ function inputError(input){
       ctx.font='bold 9.48px Arial';const width=ctx.measureText(value).width;ctx.font='9.48px Arial';
       if(width+ctx.measureText(suffix).width>481)return 'Nome e documentos excedem a largura do recibo. Abrevie o nome.';
     }
-    if(name==='pagadorEndereco'&&ctx.measureText('Endereço: '+value+', '+field('pagadorCidade').value+' - CEP '+field('pagadorCEP').value+'.').width>480)return 'Endereço e cidade excedem a largura do recibo. Abrevie o endereço.';
   }
   return '';
 }
@@ -170,6 +169,7 @@ function readData(){
   documentInputs().forEach(input=>input.value=formatDocument(input.value));
   const d=Object.fromEntries(new FormData(form));
   for(const key in d)d[key]=String(d[key]).trim();
+  d.placa=d.placa.toUpperCase();
   d.valor=d.valor.replace(/^R\$\s*/, '');
   d.statusCheque=editingRecord?.data.statusCheque||'emitido';
   if(d.formaPagamento==='cheque'&&editingRecord?.data.dataSaque)d.dataSaque=editingRecord.data.dataSaque;
@@ -415,7 +415,7 @@ function resetCompanyForm(){
 }
 function editCompany(company){
   editingCompany=company;const form=byId('company-form');
-  for(const [key,value] of Object.entries({companyName:company.name,companyDocument:formatDocument(company.document),companyRole:company.role,companyAddress:company.address||'',companyCity:company.city||'',companyBank:company.bank||'',companyIE:company.ie||'',companyCEP:company.cep||'',companyAgency:company.agency||'',companyAccount:company.account||''})){const input=form.elements.namedItem(key);if(input)input.value=value;}
+  for(const [key,value] of Object.entries({companyPlate:company.plate||'',companyVehicle:company.vehicle||'',companyName:company.name,companyDocument:formatDocument(company.document),companyRole:company.role,companyAddress:company.address||'',companyCity:company.city||'',companyBank:company.bank||'',companyIE:company.ie||'',companyCEP:company.cep||'',companyAgency:company.agency||'',companyAccount:company.account||''})){const input=form.elements.namedItem(key);if(input)input.value=value;}
   byId('company-form-title').textContent='Alterar parceiro';byId('save-company').textContent='Salvar alterações';byId('cancel-company').hidden=false;statusMessage('');byId('company-dialog').showModal();
 }
 async function deleteCompany(company){
@@ -428,7 +428,7 @@ byId('company-form').addEventListener('submit',async event=>{
   data.name=String(data.companyName||'').trim();data.document=formatDocument(data.companyDocument);data.role=String(data.companyRole||'recebedor');data.address=String(data.companyAddress||'').trim();data.city=String(data.companyCity||'').trim();data.bank=String(data.companyBank||'').trim();
   if(!data.name||!data.document)return statusMessage('Informe nome e CPF/CNPJ da empresa.',true);
   const digits=data.document.replace(/\D/g,'');if(![11,14].includes(digits.length))return statusMessage('O CPF/CNPJ deve ter 11 ou 14 dígitos.',true);
-  try{const company={id:editingCompany?.id||crypto.randomUUID(),createdAt:editingCompany?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),name:data.name,document:data.document,role:data.role,address:data.address,city:data.city,bank:data.bank,ie:String(data.companyIE||'').trim(),cep:String(data.companyCEP||'').trim(),agency:String(data.companyAgency||'').trim(),account:String(data.companyAccount||'').trim()};await transaction('readwrite',store=>store.put(company),'empresas');resetCompanyForm();byId('company-dialog').close();await refresh();setActiveSection('companies','Parceiros');statusMessage('Parceiro salvo no cadastro.');}
+  try{const company={id:editingCompany?.id||crypto.randomUUID(),createdAt:editingCompany?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString(),name:data.name,document:data.document,role:data.role,plate:data.companyPlate.trim().toUpperCase(),vehicle:data.companyVehicle.trim(),address:data.address,city:data.city,bank:data.bank,ie:String(data.companyIE||'').trim(),cep:String(data.companyCEP||'').trim(),agency:String(data.companyAgency||'').trim(),account:String(data.companyAccount||'').trim()};await transaction('readwrite',store=>store.put(company),'empresas');resetCompanyForm();byId('company-dialog').close();await refresh();setActiveSection('companies','Parceiros');statusMessage('Parceiro salvo no cadastro.');}
   catch(error){statusMessage(error.message,true);}
 });
 function closeCompany(){byId('company-dialog').close();resetCompanyForm();statusMessage('');}
@@ -436,7 +436,7 @@ byId('cancel-company').onclick=closeCompany;
 byId('close-company').onclick=closeCompany;
 byId('new-company').onclick=()=>{resetCompanyForm();statusMessage('');byId('company-dialog').showModal();};
 function chooseReceiver(company){
-  for(const [name,value] of Object.entries({nome:company.name,documento:company.document,recebedorEndereco:company.address,recebedorCidade:company.city,depositoTitular:company.name,depositoBanco:company.bank,depositoAgencia:company.agency,depositoConta:company.account,recebedorIE:company.ie,recebedorCEP:company.cep})){
+  for(const [name,value] of Object.entries({nome:company.name,documento:company.document,placa:company.plate,veiculo:company.vehicle,recebedorEndereco:company.address,recebedorCidade:company.city,depositoTitular:company.name,depositoBanco:company.bank,depositoAgencia:company.agency,depositoConta:company.account,recebedorIE:company.ie,recebedorCEP:company.cep})){
     field(name).value=['documento','pagadorDocumento'].includes(name)?formatDocument(value):value||'';clearFieldError(field(name));
   }
   byId('receiver-search').value=company.name;closePartnerResults('receiver');
@@ -517,7 +517,8 @@ async function nextStep() {
     if(previewURL)URL.revokeObjectURL(previewURL);
     previewURL=URL.createObjectURL(draft.pdf);byId('draft-preview').src=previewURL;
     byId('summary').replaceChildren();
-    for(const [label,value] of [['Número',data.numero],['Modelo',modelName(data.tipo)],['Prestador',data.nome],['Documento',data.documento],['Nota fiscal',data.nota],['Valor',money(data.valor)],['Pagamento',paymentName(data.formaPagamento)]]){
+    for(const [label,value] of [['Número',data.numero],['Modelo',modelName(data.tipo)],['Prestador',data.nome],['Documento',data.documento],
+      ...[['Endereço do pagador',partnerAddress(data,'pagador')],['Endereço do prestador',partnerAddress(data,'recebedor')],['Veículo',data.veiculo],['Placa',data.placa]].filter(([,value])=>value),['Nota fiscal',data.nota],['Valor',money(data.valor)],['Pagamento',paymentName(data.formaPagamento)]]){
       const item=document.createElement('div'),title=document.createElement('span'),text=document.createElement('strong');
       title.textContent=label;text.textContent=value||'Não informada';if(label==='Nota fiscal')item.className='receipt-invoice-summary';item.append(title,text);byId('summary').append(item);
     }
@@ -654,6 +655,20 @@ byId('attachment').onchange=async event=>{
 };
 const databaseReady=openDatabase().then(async result=>{db=result;await refresh();});
 databaseReady.catch(error=>{statusMessage(error.message,true);byId('issue').disabled=true;});
+function partnerAddress(data,prefix){
+  const street=[data[prefix+'Endereco'],data[prefix+'Cidade']].filter(Boolean).join(', ');
+  const cep=data[prefix+'CEP'];
+  return [street,cep?'CEP '+cep:''].filter(Boolean).join(' - ');
+}
+function partnerLines(parts,maxLines){
+  const ctx=document.createElement('canvas').getContext('2d');
+  for(let size=9.25;size>=6;size-=.25){
+    ctx.font=size+'px Arial';
+    const lines=parts.filter(Boolean).flatMap(text=>window.receiptInvoice.wrap(text,t=>ctx.measureText(t).width,479));
+    if(lines.length<=maxLines)return {lines,size};
+  }
+  throw new Error('Os dados do parceiro ultrapassam o espaço do recibo. Revise o endereço e o veículo.');
+}
 async function generatePDF(data,options={}) {
   const savedLayout=Object.hasOwn(options,'layout')?options.layout:await window.receiptLayout?.read(data.tipo);
   const customLayout=structuredClone(savedLayout||{version:2,fields:{}});
@@ -666,12 +681,29 @@ async function generatePDF(data,options={}) {
   for(const key of ['localData','assinatura','assinaturaDocumento'])Object.assign(metrics.fields[key],{x:metrics.width/2,align:'center'});
   if(customLayout)for(const [key,settings] of Object.entries(customLayout.fields||{}))if(metrics.fields[key])Object.assign(metrics.fields[key],settings);
   const originalPayer={pagadorNome:'COVRE & CIA LTDA',pagadorDocumento:'28.419.232/0001-06',pagadorIE:'080.989.89-6',pagadorEndereco:'Av. Agenor Luiz Heringer, 463, Centro',pagadorCidade:'Pinheiros/ES',pagadorCEP:'29980-000'};
-  const customPayer=Object.entries(originalPayer).some(([key,value])=>(data[key]??value)!==value);
+  const address=partnerAddress(data,'recebedor');
+  const vehicle=[data.veiculo&&'Veículo: '+data.veiculo,data.placa&&'Placa: '+data.placa.toUpperCase()].filter(Boolean).join('    •    ');
+  const receiver=partnerLines([address&&'Endereço: '+address,vehicle],3);
+  const customPayer=receiver.lines.length>0||Object.entries(originalPayer).some(([key,value])=>(data[key]??value)!==value);
   const method=data.formaPagamento||'cheque';
   const template=data.tipo+(customPayer?'-partners-v2':'-v1')+(method==='cheque'?'':'-payment')+'.pdf';
   const pdf=await PDFLib.PDFDocument.load(await (await getFile('./modelos/'+template)).arrayBuffer());
   const page=pdf.getPages()[0];
   const staticFields=(await (await getFile('./modelos/static-layout.json')).json())[template];
+  // Fit both partners above the service divider, preserving manual layout offsets.
+  if(receiver.lines.length){
+    for(const [key,delta] of Object.entries({linhaRecebedor:16,tituloRecebedor:16,nome:25,documento:26})){
+      const base=metrics.fields[key]||staticFields[key];
+      const settings=customLayout.fields[key]||{};
+      const y=(settings.y??base.y)+delta;
+      if(metrics.fields[key])base.y=y;
+      else customLayout.fields[key]={...settings,y};
+    }
+    const doc=metrics.fields.documento;
+    for(const [i,text] of receiver.lines.entries()){
+      await drawLayoutText(pdf,page,'',text,{x:56.784,y:doc.y-12-i*11,size:receiver.size});
+    }
+  }
   const invoice=window.receiptInvoice.plan(data,metrics,staticFields,customLayout,originalFields);
   if(invoice?.shift){
     const partnerLayout=(await (await getFile('./modelos/partners-layout.json')).json())[data.tipo];
@@ -711,7 +743,7 @@ async function generatePDF(data,options={}) {
     if(x<0||x+width>metrics.width||m.y+m.size>metrics.height||m.y<3)throw new Error('O número do recibo ultrapassa a página. Ajuste a posição ou a fonte.');
     page.drawText(text,{x,y:m.y,size:m.size,font});options.onField?.({key:'numero',text,metric:m,x,y:m.y-2,width,height:m.size+3});
   }
-  if(customPayer)await drawPayer(pdf,page,data,customLayout,options);
+  if(customPayer)await drawPayer(pdf,page,data,customLayout,options,receiver.lines.length>0);
   const fullDate=new Date(data.dataEmissao+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
   const amount=money(data.valor)+' ('+extenso(data.valor).toUpperCase()+')';
   const values={
@@ -814,11 +846,12 @@ async function drawLayoutText(pdf,page,key,text,m,options={},boldPrefix=''){
   const image=await pdf.embedPng(canvas.toDataURL('image/png'));page.drawImage(image,{x,y:m.y-(height-baseline),width:canvas.width/4,height:canvas.height/4});
   options.onField?.({key,text,metric:{...m,align:m.align||'left',weight:m.weight||(boldPrefix?'auto':'normal')},x,y:m.y-(height-baseline),width:canvas.width/4,height:canvas.height/4});
 }
-async function drawPayer(pdf,page,data,customLayout,options={}){
+async function drawPayer(pdf,page,data,customLayout,options={},compact=false){
   const layout=(await (await getFile('./modelos/partners-layout.json')).json())[data.tipo];
   const documentLabel=data.pagadorDocumento.replace(/\D/g,'').length===11?'CPF':'CNPJ';
   const identity=data.pagadorNome+', '+(documentLabel==='CNPJ'?'inscrita':'inscrito(a)')+' no '+documentLabel+' sob nº '+data.pagadorDocumento+(data.pagadorIE?' e I.E. nº '+data.pagadorIE:'')+'.';
-  const address='Endereço: '+[data.pagadorEndereco,data.pagadorCidade].filter(Boolean).join(', ')+(data.pagadorCEP?' - CEP '+data.pagadorCEP:'')+'.';
+  const address=partnerAddress(data,'pagador');
+  const payer=partnerLines([address&&'Endereço: '+address],2);
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   async function line(text,m,boldPrefix='',key){
     if(key&&customLayout?.fields?.[key])return drawLayoutText(pdf,page,key,text,{...m,...customLayout.fields[key]},options,boldPrefix);
@@ -829,7 +862,13 @@ async function drawPayer(pdf,page,data,customLayout,options={}){
     const image=await pdf.embedPng(canvas.toDataURL('image/png'));page.drawImage(image,{x:m.x,y:m.y-4,width:canvas.width/4,height:16});
     if(key)options.onField?.({key,text,metric:{...m,weight:boldPrefix?'auto':'normal',align:'left'},x:m.x,y:m.y-4,width:canvas.width/4,height:16});
   }
-  await line(identity,layout.payer[0],data.pagadorNome,'identidadePagador');await line(address,layout.payer[1],'Endereço:','enderecoPagador');
+  const lift=compact||payer.lines.length>1?14:0;
+  const identityMetric={...layout.payer[0],...customLayout.fields.identidadePagador};
+  await drawLayoutText(pdf,page,'identidadePagador',identity,{...identityMetric,y:identityMetric.y+lift},options,data.pagadorNome);
+  const base={...layout.payer[1],size:payer.size,...customLayout.fields.enderecoPagador};
+  for(const [i,text] of payer.lines.entries()){
+    await drawLayoutText(pdf,page,'enderecoPagador',text,{...base,y:base.y+lift-i*11},i?{}:options,i?'':'Endereço:');
+  }
   const declaration=layout.declarationText.replace('COVRE & CIA LTDA',data.pagadorNome).replace('CNPJ nº 28.419.232/0001-06',documentLabel+' nº '+data.pagadorDocumento);
   ctx.font=layout.declaration[0].size+'px Arial';const lines=[];let current='';
   for(const word of declaration.split(/\s+/)){const candidate=current?current+' '+word:word;if(ctx.measureText(candidate).width>481&&current){lines.push(current);current=word;}else current=candidate;}

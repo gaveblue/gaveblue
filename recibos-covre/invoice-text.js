@@ -73,5 +73,5 @@
       extra.drawText('Página '+number+' de '+count,{x:page.getWidth()/2-30,y:24,size:8,font:regular});
     }
   }
-  window.receiptInvoice={plan,draw,following};
+  window.receiptInvoice={plan,draw,following,wrap};
 })();

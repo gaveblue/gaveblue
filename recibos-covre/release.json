@@ -1,5 +1,5 @@
 {
-  "version": "d522761a67b93253",
+  "version": "3a02598ff0e78889",
   "assets": [
     {
       "file": "style.css",
@@ -35,15 +35,15 @@
     },
     {
       "file": "payment-form.js",
-      "version": "14950d2e1136b18e"
+      "version": "596a9de95843e839"
     },
     {
       "file": "invoice-text.js",
-      "version": "0318bde6afb3ed43"
+      "version": "c3ca1b6d68d4ecb3"
     },
     {
       "file": "app.js",
-      "version": "438b878893057cf8"
+      "version": "cea64fc757916581"
     },
     {
       "file": "cheques.js",

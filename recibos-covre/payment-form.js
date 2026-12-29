@@ -8,7 +8,7 @@
     input.closest('label').append(results);
   }
   for(const name of ['recebedorBanco','recebedorAgencia','recebedorConta'])form.elements.namedItem(name).closest('label').remove();
-  for(const name of ['pagadorIE','pagadorEndereco','pagadorCidade','pagadorCEP','recebedorIE','recebedorEndereco','recebedorCidade','recebedorCEP']){
+  for(const name of ['pagadorIE','recebedorIE']){
     const input=form.elements.namedItem(name);input.closest('label').hidden=true;input.dataset.partnerDetail='true';
   }
   const details=form.querySelector('[data-step="5"]');details.dataset.step='6';
