@@ -26,11 +26,11 @@ body:not(.printing) main{margin-left:var(--rail);padding:26px clamp(18px,2.25vw,
 #periodFilter label{color:#77849b}
 .period-end{position:relative;display:flex;align-items:center;gap:7px;color:#243859;font-weight:600;height:34px}
 #periodFilter .period-end span[data-icon]{margin:0}
-#periodFilter #end{position:absolute;inset:0;min-width:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer;border:none;font-size:13px}
-#periodFilter #end::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:pointer}
+#periodFilter input[type=date]{position:absolute;inset:0;min-width:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer;border:none;font-size:13px}
+#periodFilter input[type=date]::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:0;cursor:pointer}
 .period-end:focus-within{outline:2px solid #a1bcff;border-radius:4px}
-#periodFilter #end:focus-visible{opacity:1;background:white}
-#periodFilter #end:focus-visible::-webkit-calendar-picker-indicator{position:static;width:14px;height:14px;opacity:.6}
+#periodFilter input[type=date]:focus-visible{opacity:1;background:white}
+#periodFilter input[type=date]:focus-visible::-webkit-calendar-picker-indicator{position:static;width:14px;height:14px;opacity:.6}
 .scenario-control{min-width:144px;flex-direction:row;max-width:220px}
 .scenario-control label{position:absolute;left:12px;pointer-events:none}
 .scenario-control #currentScenario{min-height:38px;height:38px;background:transparent;padding:0 10px 0 35px;min-width:142px;max-width:100%;font-size:13px;color:#263652;font-weight:600;border:none;text-overflow:ellipsis;width:100%}

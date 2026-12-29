@@ -20,8 +20,8 @@ function reportData(section){
    rows:dates.map(d=>[formatDate(d),money(state.receipts[d]||0)]),totalLabel:"Total previsto",total:money(total)};
  }
  const a=totals();
- return {...base,title:"Fluxo de caixa projetado",filename:"fluxo_de_caixa",subtitle:"Período de "+formatDate(startDate())+" a "+formatDate(state.end),
-  summary:[["Saldo inicial",money(state.opening)],["A receber",money(a.orc)],["A pagar",money(a.pay)],["Saldo final",money(a.last.bal)]],
+ return {...base,title:"Fluxo de caixa projetado",filename:"fluxo_de_caixa",subtitle:"Período de "+formatDate(a.f[0].d)+" a "+formatDate(state.end),
+  summary:[["Saldo inicial",money(a.f[0].opening)],["A receber",money(a.orc)],["A pagar",money(a.pay)],["Saldo final",money(a.last.bal)]],
   columns:[{name:"Data",width:.16},{name:"Saldo inicial",width:.21,right:true},{name:"A receber",width:.21,right:true},{name:"A pagar",width:.21,right:true},{name:"Saldo",width:.21,right:true}],
   rows:a.f.map(t=>[formatDate(t.d),money(t.opening),money(t.rc),money(t.sp),money(t.bal)]),
   totalLabel:"Saldo final em "+formatDate(state.end),total:money(a.last.bal)};

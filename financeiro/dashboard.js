@@ -223,11 +223,13 @@ const FinanceView=(()=>{
     $("periodFilter").classList.toggle("hidden",!relevant);
     $("exampleNote").classList.toggle("hidden",!demo);
     $("firstUse").classList.add("hidden");
+    $("periodStart").disabled=demo;
     $("end").disabled=demo;
     $("newTop").disabled=demo;
     if(!relevant){a=null;return}
-    a=demo?example():CashAnalysis.summarize(flow(),paymentRows(),state.receipts);
-    $("startDisplay").textContent=formatDate(a.start);
+    a=demo?example():CashAnalysis.summarize(projectionFlow(),paymentRows(),state.receipts);
+    $("periodStart").min=demo?a.start:startDate();$("periodStart").max=a.end;$("periodStart").value=a.start;
+    $("startDisplay").textContent=formatDate(a.start);$("end").min=a.start;
     $("end").value=a.end;$("endDisplay").textContent=formatDate(a.end);
     $("ask").placeholder="Ex. Qual o saldo em "+short(a.low.d)+"?";
     const blank=a.empty&&!demo;
@@ -236,7 +238,7 @@ const FinanceView=(()=>{
       $("firstUse").classList.remove("hidden");
       const hasData=baseTitles().length||Object.keys(state.receipts).length;
       $("firstUseTitle").textContent=hasData?"Sem movimentos neste período":"Seu fluxo de caixa começa aqui";
-      $("firstUseCopy").textContent=hasData?"Ajuste a data final para incluir outros vencimentos ou registre novos valores.":"Importe uma planilha ou faça um lançamento para ver o saldo diário e identificar os dias de maior pressão no caixa.";
+      $("firstUseCopy").textContent=hasData?"Ajuste as datas do período para incluir outros vencimentos ou registre novos valores.":"Importe uma planilha ou faça um lançamento para ver o saldo diário e identificar os dias de maior pressão no caixa.";
       CashCharts.paint($("sampleGraph"),{data:example().f,mini:true});return;
     }
     if(view==="dashboard")overview();else renderAnalysis();
