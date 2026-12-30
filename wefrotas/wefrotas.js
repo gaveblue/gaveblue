@@ -6913,18 +6913,41 @@
     }
 
     function getVehicleCurrentKm(vehicleId) {
-      const entries = allFinanceEntries
-        .filter(entry => !entry.groupedIntoId && getEntryImmediateVehicleId(entry) === vehicleId)
-        .flatMap(entry => isFuelGroupEntry(entry) ? getFuelGroupChildren(entry) : [entry])
-        .filter(entry => entry && entry.km !== undefined && entry.km !== null && String(entry.km).trim() !== '' && getFinanceEntryDate(entry))
-        .sort((a, b) => {
-          const dateCompare = String(getFinanceEntryDate(b)).localeCompare(String(getFinanceEntryDate(a)));
-          if (dateCompare !== 0) return dateCompare;
-          return Number(b.km || 0) - Number(a.km || 0);
-        });
+      const id = String(vehicleId || '');
+      if (!id) return null;
+      // Only committed Finance readings contribute to the odometer. Central
+      // approval commits the reviewed reading; raw submissions never count.
+      const centralById = new Map(centralPendingRecords.map(record => [getCentralPendingRecordId(record), record]));
+      const centralByFinanceId = new Map(centralPendingRecords
+        .filter(record => record.lancamentoFinanceiroId)
+        .map(record => [String(record.lancamentoFinanceiroId), record]));
+      let currentKm = null;
+      for (const entry of allFinanceEntries) {
+        // Grouped children are the original readings, not the group itself.
+        if (!entry || isFinanceGroupEntry(entry)) continue;
+        // The OS pays the cost but does not identify the physical fuel vehicle.
+        const physicalId = String(isFuelEntry(entry) ? (entry.vehicleId || '') : getEntryImmediateVehicleId(entry));
+        if (physicalId !== id || !getFinanceEntryDate(entry)) continue;
+        const entryId = String(entry.id || '');
+        const sourceId = String(entry.centralRecordId || (entryId.startsWith('central-') ? entryId.slice(8) : ''));
+        const source = (sourceId && centralById.get(sourceId)) || centralByFinanceId.get(String(entry.id || ''));
+        // Approved financial history may predate the loaded Central page.
+        // If its Central source is available, explicit non-approval wins.
+        if (source && getCentralPendingStatus(source).className !== 'approved') continue;
+        if (entry.km == null || String(entry.km).trim() === '') continue;
+        const km = Number(entry.km);
+        if (!Number.isSafeInteger(km) || km < 0) continue;
+        // A later expense/payment or an approval out of order must not
+        // roll back the physical odometer. Corrections stay in the history.
+        currentKm = currentKm === null ? km : Math.max(currentKm, km);
+      }
+      return currentKm;
+    }
 
-      if (!entries.length) return null;
-      return Number(entries[0].km || 0);
+    function refreshCurrentMileageViews() {
+      renderHomeCards();
+      renderVehicles();
+      renderReports();
     }
 
     function getVehicleFuelKmRange(vehicleId, start = '', end = '') {
@@ -10928,6 +10951,7 @@
         centralPendingRecords = nextRecords;
         centralPendingLoaded = true;
         renderPushIndividualRecipients();
+        if (changed) refreshCurrentMileageViews();
         shouldRenderAfterLoad = changed;
       } catch (error) {
         if (centralPendingRefreshRequest === request && request.contextKey === getCentralPendingContextKey()) {
@@ -10973,6 +10997,7 @@
       trackCentralPendingRefreshChange(rowId, { ...record, ...updated, ...data }, updated.$updatedAt || '');
       if (getCentralPendingStatus({ ...record, ...updated, ...data }).className !== 'pending') selectedCentralPending.delete(rowId);
       renderCentralPendingRecords();
+      refreshCurrentMileageViews();
     }
 
     function setCentralPendingRecordStatusLocally(record, data) {
@@ -10981,6 +11006,7 @@
       trackCentralPendingRefreshChange(rowId, { ...record, ...data }, data?.$updatedAt || '');
       selectedCentralPending.delete(rowId);
       renderCentralPendingRecords();
+      refreshCurrentMileageViews();
     }
 
     async function returnDeletedEntriesToCentral(entries = []) {
@@ -11033,6 +11059,7 @@
       if (!rowId) return;
       const deleted = (event?.events || []).some(name => /\.delete$/.test(String(name)));
       const index = centralPendingRecords.findIndex(item => String(item?.$id || item?.id || '') === rowId);
+      const priorStatus = index >= 0 ? getCentralPendingStatus(centralPendingRecords[index]).className : '';
       const timestamp = deleted ? event?.commitTimestamp : record.$updatedAt;
       const eventVersion = getCentralPendingServerVersion(timestamp);
       const recentChange = centralPendingRefreshRequest?.contextKey === getCentralPendingContextKey()
@@ -11046,6 +11073,8 @@
       centralPendingLoaded = true;
       renderCentralPendingRecords();
       renderPushIndividualRecipients();
+      const nextStatus = deleted ? '' : getCentralPendingStatus(centralPendingRecords.find(item => getCentralPendingRecordId(item) === rowId)).className;
+      if (priorStatus !== nextStatus && (priorStatus === 'approved' || nextStatus === 'approved')) refreshCurrentMileageViews();
     }
 
     async function persistApprovedCentralFinance(record, entry) {
