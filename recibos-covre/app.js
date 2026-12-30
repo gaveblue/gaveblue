@@ -169,7 +169,8 @@ function readData(){
   documentInputs().forEach(input=>input.value=formatDocument(input.value));
   const d=Object.fromEntries(new FormData(form));
   for(const key in d)d[key]=String(d[key]).trim();
-  d.placa=d.placa.toUpperCase();
+  if(d.tipo==='covre')d.placa=d.placa.toUpperCase();
+  else {delete d.placa;delete d.veiculo;}
   d.valor=d.valor.replace(/^R\$\s*/, '');
   d.statusCheque=editingRecord?.data.statusCheque||'emitido';
   if(d.formaPagamento==='cheque'&&editingRecord?.data.dataSaque)d.dataSaque=editingRecord.data.dataSaque;
@@ -549,8 +550,12 @@ form.addEventListener('submit',async event=>{
 });
 function updateType() {
   const freight=field('tipo').value==='covre',service=field('tipo').value==='servico';
-  byId('destination-field').hidden=!freight;field('destino').disabled=!freight;
-  if(!freight)clearFieldError(field('destino'));
+  for(const name of ['destino','placa','veiculo']){
+    const input=field(name);
+    input.closest('label').hidden=!freight;
+    input.disabled=!freight;
+    if(!freight)clearFieldError(input);
+  }
   byId('service-label').textContent=freight?'Tipo de entrega':service?'Descrição do serviço':'Tipo de serviço';
   field('servico').placeholder=freight?'Ex.: Venda':service?'Ex.: Manutenção de equipamentos':'Ex.: Descarga de mercadoria de compra';
   field('nota').required=!service;byId('invoice-label').textContent=service?'Nota fiscal (opcional)':'Nota fiscal';
@@ -682,7 +687,7 @@ async function generatePDF(data,options={}) {
   if(customLayout)for(const [key,settings] of Object.entries(customLayout.fields||{}))if(metrics.fields[key])Object.assign(metrics.fields[key],settings);
   const originalPayer={pagadorNome:'COVRE & CIA LTDA',pagadorDocumento:'28.419.232/0001-06',pagadorIE:'080.989.89-6',pagadorEndereco:'Av. Agenor Luiz Heringer, 463, Centro',pagadorCidade:'Pinheiros/ES',pagadorCEP:'29980-000'};
   const address=partnerAddress(data,'recebedor');
-  const vehicle=[data.veiculo&&'Veículo: '+data.veiculo,data.placa&&'Placa: '+data.placa.toUpperCase()].filter(Boolean).join('    •    ');
+  const vehicle=data.tipo==='covre'&&[data.veiculo&&'Veículo: '+data.veiculo,data.placa&&'Placa: '+data.placa.toUpperCase()].filter(Boolean).join('    •    ');
   const receiver=partnerLines([address&&'Endereço: '+address,vehicle],3);
   const customPayer=receiver.lines.length>0||Object.entries(originalPayer).some(([key,value])=>(data[key]??value)!==value);
   const method=data.formaPagamento||'cheque';

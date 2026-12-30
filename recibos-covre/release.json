@@ -1,5 +1,5 @@
 {
-  "version": "3a02598ff0e78889",
+  "version": "4b868dc49b6b9919",
   "assets": [
     {
       "file": "style.css",
@@ -43,7 +43,7 @@
     },
     {
       "file": "app.js",
-      "version": "cea64fc757916581"
+      "version": "d7327b85b608a7c8"
     },
     {
       "file": "cheques.js",
